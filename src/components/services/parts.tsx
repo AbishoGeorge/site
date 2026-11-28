@@ -317,7 +317,8 @@ export function ServiceCard({ service, detailed, headingLevel = 'h3' }: { servic
         <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg ${serviceTile(service)}`}>
           <Icon className="h-6 w-6" />
         </span>
-        <Pill>{service.timelineShort ?? service.timeline}</Pill>
+        {/* Only the detailed card on /services/ shows the timeline; the short cards keep to what each service is. */}
+        {detailed && <Pill>{service.timeline}</Pill>}
       </div>
       <p className={`mt-5 text-xs font-semibold uppercase tracking-[0.14em] ${a.text}`}>{service.kicker}</p>
       <Heading className="mt-1 text-xl font-bold text-slate-900 sm:text-[1.4rem]">

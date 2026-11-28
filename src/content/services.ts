@@ -69,8 +69,6 @@ export interface ServiceLine {
   whoFor: string;
   /** How long it takes, or how often it delivers. */
   timeline: string;
-  /** A shorter timeline for small badges, when `timeline` is long. */
-  timelineShort?: string;
   /** "Program", "One-time or monthly", "Ongoing" and so on. */
   format: string;
   /** How the work reaches you. */
@@ -100,7 +98,7 @@ export const services: ServiceLine[] = [
     summary:
       "A complete go-to-market intelligence program. We define who you should sell to, find those accounts when they're ready to buy, watch your named target list, and give your team the evidence, the contacts and the first message for each.",
     teaser: 'Targeting, fresh accounts and monitoring, run for you as one program.',
-    whoFor: 'B2B teams with 2–15 salespeople who do outbound and have no in-house research team.',
+    whoFor: 'B2B teams with 2 to 15 salespeople who do outbound and have no in-house research team.',
     timeline: '3 or 6 months',
     format: 'Program',
     delivery: 'Your CRM, your inbox or a shared sheet',
@@ -116,13 +114,13 @@ export const services: ServiceLine[] = [
     phases: [
       {
         name: 'Foundation',
-        when: 'Weeks 1–2',
+        when: 'Weeks 1 to 2',
         text: 'ICP & Trigger Discovery: we study your past wins, define your ICP, rank the buying triggers and build the scoring model.',
         builtOn: [{ service: 'icp-trigger-discovery', label: 'ICP & Trigger Discovery' }],
       },
       {
         name: 'Launch',
-        when: 'Weeks 3–4',
+        when: 'Weeks 3 to 4',
         text: 'Your first 25 accounts in a buying window, delivered as an Account Sprint.',
         builtOn: [{ service: 'account-intelligence', format: 'sprint', label: 'Account Sprint' }],
       },
@@ -158,14 +156,14 @@ export const services: ServiceLine[] = [
       'Our core service: finding companies that are in a buying window right now, and showing why. It comes in two formats, a one-time Account Sprint or a monthly Retainer.',
     teaser: 'In-window accounts with evidence, contacts and a first message. One-time or monthly.',
     whoFor: 'Sales teams that want accounts ready for outreach, without doing the research themselves.',
-    timeline: '7–10 days, or weekly',
+    timeline: '7 to 10 days, or weekly',
     format: 'One-time Sprint or monthly Retainer',
     delivery: 'A shared sheet or a CRM import',
     includesTitle: 'What you get for each account',
     includes: [
       'The buying signal, with its source link and date',
       'A short "why now" note explaining the context and urgency',
-      '2–3 mapped contacts (champion, decision maker, budget owner) with verified email and phone',
+      '2 to 3 mapped contacts (champion, decision maker, budget owner) with verified email and phone',
       'A first outreach draft built on the signal',
       'A relevance score from 1 to 5',
     ],
@@ -175,7 +173,7 @@ export const services: ServiceLine[] = [
         id: 'sprint',
         name: 'Account Sprint',
         badge: 'One-time',
-        timeline: '7–10 days',
+        timeline: '7 to 10 days',
         summary: "A single delivery of 25 in-window accounts, ready for outreach. It's the best way to try Databery.",
         pickIf: 'You want to judge the quality before you commit.',
         includes: ['25 in-window accounts', 'Every account in the format above', 'A 20-minute walkthrough call'],
@@ -201,7 +199,7 @@ export const services: ServiceLine[] = [
           'The Sprint, running continuously. New in-window accounts arrive every week, so your team never runs out of good reasons to reach out.',
         pickIf: 'You need a steady flow of fresh accounts every week.',
         includes: [
-          '20–40 new accounts a month, in the same format as the Sprint',
+          '20 to 40 new accounts a month, in the same format as the Sprint',
           'Weekly drops, so signals are fresh when reps act on them',
           'No duplicates of accounts already in your CRM',
           'A monthly review of what converted, with signals re-tuned to match',
@@ -225,9 +223,8 @@ export const services: ServiceLine[] = [
     summary:
       'Monitoring for a fixed list of accounts you already want to win. We tell you when an account becomes ready to buy.',
     teaser: 'We watch your target list and tell you which accounts just moved.',
-    whoFor: 'ABM teams and enterprise sellers with 50–200 target accounts.',
+    whoFor: 'ABM teams and enterprise sellers with 50 to 200 target accounts.',
     timeline: 'Weekly digest, monthly ranking',
-    timelineShort: 'Weekly',
     format: 'Ongoing',
     delivery: 'Your inbox, your CRM or a shared sheet',
     includes: [
@@ -263,15 +260,15 @@ export const services: ServiceLine[] = [
     delivery: 'A findings report, presented on a call',
     includes: [
       'An ICP definition built on evidence: industry, size, region, tech stack and buying roles',
-      '5–8 ranked buying triggers for your market',
+      '5 to 8 ranked buying triggers for your market',
       'An account scoring model you can reuse',
       'A short findings report with recommendations',
     ],
     steps: [
-      { title: 'Collect deals', text: '10–20 recent won deals, plus a few lost ones if available.' },
+      { title: 'Collect deals', text: '10 to 20 recent won deals, plus a few lost ones if available.' },
       {
         title: 'Research each one',
-        text: 'What each company looked like, and what changed in the 3–6 months before the deal.',
+        text: 'What each company looked like, and what changed in the 3 to 6 months before the deal.',
       },
       { title: 'Find the patterns', text: 'The shared patterns in firmographics and triggers.' },
       { title: 'Build and present', text: 'We build the scoring model and present the findings on a call.' },
@@ -288,7 +285,7 @@ export const services: ServiceLine[] = [
     summary: 'Research for companies expanding into a new country or region.',
     teaser: 'The market, the competitors and your first 50 accounts in a new region.',
     whoFor: 'B2B companies expanding into a new country or region.',
-    timeline: '3–4 weeks',
+    timeline: '3 to 4 weeks',
     format: 'One-time project',
     delivery: 'A final report, presented on a call',
     includes: [
@@ -335,7 +332,7 @@ export const chooser: { situation: string; service: ServiceId; format?: string; 
     label: 'Account Intelligence Retainer',
   },
   {
-    situation: 'You already have a list of 50–200 target accounts',
+    situation: 'You already have a list of 50 to 200 target accounts',
     service: 'signal-watch',
     label: 'Named-Account Signal Watch',
   },

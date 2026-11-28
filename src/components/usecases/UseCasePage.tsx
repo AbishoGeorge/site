@@ -172,7 +172,7 @@ function UseCase({
               <a href={`${servicePath(service.id)}#sprint`} className="font-semibold text-white underline-offset-2 hover:underline">
                 Account Sprint
               </a>
-              : 25 in-window accounts in 7–10 days.
+              : 25 in-window accounts in 7 to 10 days.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">

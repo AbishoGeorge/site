@@ -2,7 +2,7 @@
 export const faqs = [
   {
     q: 'Which service should I start with?',
-    a: 'Most teams start with an Account Sprint: 25 accounts in a buying window, delivered in 7–10 days, so you can judge the quality before you commit. If you want targeting, fresh accounts and monitoring handled together, the Ready-to-Buy Program covers all three. If you already have a list of 50–200 target accounts, Named-Account Signal Watch tells you when each one becomes ready to buy.',
+    a: 'Most teams start with an Account Sprint: 25 accounts in a buying window, delivered in 7 to 10 days, so you can judge the quality before you commit. If you want targeting, fresh accounts and monitoring handled together, the Ready-to-Buy Program covers all three. If you already have a list of 50 to 200 target accounts, Named-Account Signal Watch tells you when each one becomes ready to buy.',
   },
   {
     q: 'How is this different from a lead database?',
@@ -22,7 +22,7 @@ export const faqs = [
   },
   {
     q: 'How often do new accounts arrive?',
-    a: 'It depends on the service. The Account Sprint is a single delivery. The Retainer sends new accounts every week, 20–40 a month. The Ready-to-Buy Program sends new accounts every Monday and a Thursday digest of which named accounts moved. Signal Watch sends a weekly digest and a monthly heat ranking of your whole list.',
+    a: 'It depends on the service. The Account Sprint is a single delivery. The Retainer sends new accounts every week, 20 to 40 a month. The Ready-to-Buy Program sends new accounts every Monday and a Thursday digest of which named accounts moved. Signal Watch sends a weekly digest and a monthly heat ranking of your whole list.',
   },
   {
     q: 'Which industries do you work with?',

@@ -278,7 +278,7 @@ function WeeklyDigest() {
 
 const profile = [
   { label: 'Industry', value: 'Fintech and payments' },
-  { label: 'Size', value: '200–1,000 staff' },
+  { label: 'Size', value: '200 to 1,000 staff' },
   { label: 'Region', value: 'UK and Ireland' },
   { label: 'Tech stack', value: 'Salesforce, NetSuite' },
   { label: 'Buying roles', value: 'CFO, Head of Finance Ops' },
