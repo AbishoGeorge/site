@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import Services from './components/Services';
+import ServicesOverview from './components/services/ServicesOverview';
 import Industries from './components/Industries';
 import LiveAccounts from './components/LiveAccounts';
 import WhatYouGet from './components/WhatYouGet';
@@ -14,7 +14,10 @@ import Footer from './components/Footer';
 import AccountsFlow from './components/accounts/AccountsFlow';
 import BookDemo from './components/demo/BookDemo';
 import UseCasePage from './components/usecases/UseCasePage';
-import { RouteProvider, storyIdFromPath } from './route';
+import ServicesPage from './components/services/ServicesPage';
+import ServicePage from './components/services/ServicePage';
+import EnginePage from './components/services/EnginePage';
+import { RouteProvider, storyIdFromPath, viewFor, type View } from './route';
 
 /**
  * The whole site. `path` is given when the page is rendered to HTML at build time; in the browser it comes from
@@ -25,6 +28,7 @@ export default function App({ path }: { path?: string }) {
   const route = useMemo(
     () => ({
       path: current,
+      view: viewFor(current),
       useCase: storyIdFromPath(current),
       go: (to: string) => {
         window.history.replaceState(null, '', to);
@@ -38,15 +42,7 @@ export default function App({ path }: { path?: string }) {
       <MotionConfig reducedMotion="user">
         <Navbar />
         <main className="pt-20">
-          <Hero />
-          <Services />
-          <Industries />
-          <LiveAccounts />
-          <WhatYouGet />
-          <UseCases />
-          <About />
-          <FAQ />
-          <FinalCTA />
+          <Page view={route.view} />
         </main>
         <Footer />
         <AccountsFlow />
@@ -55,4 +51,30 @@ export default function App({ path }: { path?: string }) {
       </MotionConfig>
     </RouteProvider>
   );
+}
+
+function Page({ view }: { view: View }) {
+  switch (view.kind) {
+    case 'services':
+      return <ServicesPage />;
+    case 'service':
+      return <ServicePage id={view.id} />;
+    case 'engine':
+      return <EnginePage />;
+    default:
+      // The home page; a use case's own page shows it too, with the use case open over it.
+      return (
+        <>
+          <Hero />
+          <ServicesOverview />
+          <Industries />
+          <LiveAccounts />
+          <WhatYouGet />
+          <UseCases />
+          <About />
+          <FAQ />
+          <FinalCTA />
+        </>
+      );
+  }
 }

@@ -1,8 +1,9 @@
 import { useEffect, type MouseEvent, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Building2, Check } from 'lucide-react';
-import { serviceName, stories, storiesFor, type Story } from '../../content/stories';
-import { demoHref, demoLinkProps, eventHref } from '../../brand';
+import { stories, type Story } from '../../content/stories';
+import { demoHref, demoLinkProps } from '../../brand';
+import { serviceById, servicePath } from '../../content/services';
 import OverlayShell from '../overlay/OverlayShell';
 import { useHashOverlay } from '../overlay/useHashOverlay';
 import { TOP_ACCOUNTS_HASH } from '../accounts/AccountsFlow';
@@ -24,9 +25,7 @@ export default function UseCasePage() {
   const routeId = route.useCase;
   const id = hash.open ? hash.param : routeId;
   const story = stories.find((s) => s.id === id);
-  // "Next" stays within the same service.
-  const siblings = story ? storiesFor(story.service) : [];
-  const next = story ? siblings[(siblings.indexOf(story) + 1) % siblings.length] : undefined;
+  const next = story ? stories[(stories.indexOf(story) + 1) % stories.length] : undefined;
   const asPage = !hash.open && !!routeId;
   const { go } = route;
 
@@ -92,7 +91,7 @@ function UseCase({
   const NextIcon = industryIcon[next.icon];
   const a = accentStyle[item.accent];
   const story = item.useCase;
-  const events = item.service === 'events';
+  const service = serviceById('account-intelligence');
 
   return (
     <article className="mx-auto max-w-4xl px-4 pb-16 pt-2 sm:px-6">
@@ -107,7 +106,7 @@ function UseCase({
             >
               <Icon className="h-3.5 w-3.5" />
             </span>
-            {serviceName[item.service]} · {item.tag}
+            {service.name} · {item.tag}
           </motion.span>
           <Title
             {...rise(0.06)}
@@ -136,7 +135,7 @@ function UseCase({
         </Step>
         <Step heading={Sub} n={2} tone={`bg-gradient-to-br ${a.tile}`} title="How we solve it" delay={0.24}>
           <p>{story.solution}</p>
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label={events ? 'What you get' : 'Signals we use'}>
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Signals we use">
             {story.signals.map((s) => {
               const SIcon = signalIcon(s);
               return (
@@ -167,22 +166,21 @@ function UseCase({
         <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgba(129,140,248,0.4),transparent)]" />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <Sub className="text-xl font-bold sm:text-2xl">
-              {events ? 'Going to an event soon?' : 'See these signals in your market'}
-            </Sub>
+            <Sub className="text-xl font-bold sm:text-2xl">See these signals in your market</Sub>
             <p className="mt-1 text-slate-300">
-              {events
-                ? "Tell us which one. We'll show you the buyers in the room and how to reach them."
-                : 'Preview your top accounts in a minute, or talk it through with us.'}
+              Preview your top accounts in a minute, or start with an{' '}
+              <a href={`${servicePath(service.id)}#sprint`} className="font-semibold text-white underline-offset-2 hover:underline">
+                Account Sprint
+              </a>
+              : 25 in-window accounts in 7–10 days.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <a
-              href={events ? eventHref : `#${TOP_ACCOUNTS_HASH}`}
-              {...(events ? demoLinkProps : {})}
+              href={`#${TOP_ACCOUNTS_HASH}`}
               className="group inline-flex items-center justify-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 font-semibold text-slate-900 transition-transform hover:-translate-y-0.5"
             >
-              {events ? 'Plan my next event' : 'See my top accounts'}
+              See my top accounts
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white transition-transform duration-300 group-hover:rotate-45">
                 <ArrowUpRight className="h-4 w-4" />
               </span>

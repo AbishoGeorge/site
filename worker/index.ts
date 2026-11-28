@@ -15,7 +15,7 @@ interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-type Kind = 'demo' | 'event' | 'top-accounts';
+type Kind = 'demo' | 'top-accounts';
 
 /** The fields each form sends, in the order they appear in the email. */
 interface Field {
@@ -45,19 +45,9 @@ const FIELDS: Record<Kind, Field[]> = {
       max: 20,
       check: (v) => (TEAM_SIZES.includes(v) ? null : 'Pick a team size from the list.'),
     },
+    // The service the visitor asked about, when they came from a service's page.
+    { key: 'interest', label: 'Interested in', max: 100 },
     { key: 'message', label: 'Message', max: 2000 },
-  ],
-  event: [
-    { key: 'name', label: 'Name', required: true, max: 100 },
-    { key: 'email', label: 'Email', required: true, max: 254, check: email },
-    { key: 'website', label: 'Website', required: true, max: 253, check: domain },
-    {
-      key: 'teamSize',
-      label: 'Sales team size',
-      max: 20,
-      check: (v) => (TEAM_SIZES.includes(v) ? null : 'Pick a team size from the list.'),
-    },
-    { key: 'event', label: 'Event', max: 300 },
   ],
   'top-accounts': [
     { key: 'name', label: 'Name', required: true, max: 100 },
@@ -69,7 +59,6 @@ const FIELDS: Record<Kind, Field[]> = {
 
 const SUBJECTS: Record<Kind, string> = {
   demo: 'Demo request',
-  event: 'Event intelligence request',
   'top-accounts': 'Top accounts request',
 };
 
@@ -112,6 +101,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   let replyTo = '';
   let name = '';
   let website = '';
+  let interest = '';
   for (const field of FIELDS[kind]) {
     const rawValue = body[field.key];
     if (rawValue !== undefined && typeof rawValue !== 'string') {
@@ -131,6 +121,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     if (field.key === 'email') replyTo = value;
     if (field.key === 'name') name = value;
     if (field.key === 'website') website = value;
+    if (field.key === 'interest') interest = value;
   }
 
   if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
@@ -139,7 +130,8 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   // Names never go into the subject line raw: strip anything that could break the header.
-  const subject = `${SUBJECTS[kind]} from ${name.replace(/[\r\n]+/g, ' ')}${website ? ` (${website})` : ''}`;
+  const about = interest ? `: ${interest.replace(/[\r\n]+/g, ' ')}` : '';
+  const subject = `${SUBJECTS[kind]}${about} from ${name.replace(/[\r\n]+/g, ' ')}${website ? ` (${website})` : ''}`;
   const text = values.map(({ label, value }) => `${label}: ${value}`).join('\n');
   const html = `<h2 style="font-family:sans-serif">${escapeHtml(SUBJECTS[kind])}</h2><table style="font-family:sans-serif;border-collapse:collapse">${values
     .map(

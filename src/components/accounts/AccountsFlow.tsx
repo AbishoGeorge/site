@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, Check, Search, Sparkles } from 'lucide-react';
 import OverlayShell from '../overlay/OverlayShell';
 import { useHashOverlay } from '../overlay/useHashOverlay';
+import { useRoute } from '../../route';
 import CompanyLogo from './CompanyLogo';
 import ResultsStep from './ResultsStep';
 import { toDomain } from './domain';
@@ -31,13 +32,15 @@ export default function AccountsFlow() {
   }, [openCount]);
 
   const stepIndex = step === 'website' ? 0 : step === 'scan' ? 1 : 2;
+  // Closing returns to the page underneath, which is only the home page on the home page.
+  const leave = useRoute().view.kind === 'home' ? 'Home' : 'Back';
 
   return (
     <OverlayShell
       open={open}
       onClose={close}
       onBack={step === 'website' ? close : () => setStep('website')}
-      backLabel={step === 'website' ? 'Home' : step === 'scan' ? 'Cancel' : 'Change website'}
+      backLabel={step === 'website' ? leave : step === 'scan' ? 'Cancel' : 'Change website'}
       label="See your top accounts"
       steps={['Your website', 'Scan', 'Your top 10']}
       step={stepIndex}

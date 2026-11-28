@@ -1,7 +1,9 @@
 import { brand } from './brand';
 import { faqs } from './content/faqs';
 import { industries } from './content/industries';
-import { serviceName, stories, type Story } from './content/stories';
+import { ENGINE_NAME, ENGINE_PATH, buyingRoles, engineSteps, scoring, signalSources } from './content/engine';
+import { SERVICES_PATH, chooser, serviceById, servicePath, services, type ServiceLine } from './content/services';
+import { stories, type Story } from './content/stories';
 import { pathToUseCase } from './components/usecases/links';
 
 /**
@@ -12,42 +14,15 @@ import { pathToUseCase } from './components/usecases/links';
 const site = brand.siteUrl;
 export const HOME_TITLE = "Databery | Know who's ready to buy";
 const HOME_DESCRIPTION =
-  'Databery finds the B2B accounts that are ready to buy and why. We track funding, hiring, leadership changes, tech changes and filings, and hand you each account with its evidence and the right person to contact. For teams in the UK and India.';
+  'Databery finds the B2B accounts that are ready to buy and why. We track funding, hiring, leadership changes, expansion, filings and tenders, and hand you each account with its evidence, the right people to contact and a first message. For teams in the UK and India.';
+const SERVICES_DESCRIPTION =
+  'Databery services: the Ready-to-Buy Program, Account Intelligence (Account Sprint and Retainer), Named-Account Signal Watch, ICP & Trigger Discovery and Market Entry Research.';
+const ENGINE_DESCRIPTION =
+  'How Databery finds accounts that are ready to buy: public signal sources, scoring on fit and timing, verification at the source, people mapping and delivery with a first message.';
 
-/** What we sell, as the site, the structured data and llms.txt describe it. */
-export const offerings = [
-  {
-    name: serviceName.accounts,
-    description:
-      'Accounts showing buying signals right now, each with the evidence behind it (source and date), the right person to contact and a first outreach draft.',
-  },
-  {
-    name: serviceName.events,
-    description:
-      'Before a conference or trade show, the attendees who match your ideal customer, why each is likely to buy now, and their verified email and phone.',
-  },
-  {
-    name: 'ERP buying-intent research',
-    description:
-      'Companies planning ERP migrations, go-lives and upgrades on SAP, Oracle, Microsoft Dynamics and other ERP systems, found from public signals, for ERP testing, QA and services firms.',
-  },
-  {
-    name: 'Qualified prospect databases',
-    description:
-      'Prospect lists researched against your ideal customer, with verified contacts at the accounts that fit, delivered to your CRM, your inbox or as a shared list.',
-  },
-];
-
-export const signals = [
-  'Funding and grant announcements',
-  'Hiring and job postings',
-  'Leadership changes',
-  'Technology changes',
-  'Regulatory filings',
-  'Earnings calls',
-  'Tenders',
-  'Company news',
-];
+/** One line per service, as the structured data and llms.txt describe it. */
+const describe = (s: ServiceLine) =>
+  `${s.summary} For ${s.whoFor.charAt(0).toLowerCase()}${s.whoFor.slice(1)} Timeline: ${s.timeline}.`;
 
 export const markets = ['United Kingdom', 'India'];
 
@@ -55,6 +30,8 @@ export interface Page {
   path: string;
   title: string;
   description: string;
+  /** Open Graph type: "website" for the home and services pages, "article" for use cases. */
+  type?: 'website' | 'article';
   jsonLd: object[];
 }
 
@@ -86,19 +63,50 @@ const organization = {
   },
 };
 
-const services = offerings.map((o) => ({
+const serviceLd = (s: ServiceLine) => ({
   '@type': 'Service',
-  name: o.name,
-  serviceType: o.name,
-  description: o.description,
+  '@id': `${abs(servicePath(s.id))}#service`,
+  name: s.name,
+  serviceType: s.kicker,
+  description: describe(s),
   provider: { '@id': `${site}/#organization` },
   areaServed: markets.map((name) => ({ '@type': 'Country', name })),
-  audience: {
-    '@type': 'BusinessAudience',
-    audienceType: 'B2B sales and marketing teams',
-  },
-  url: `${site}/#services`,
-}));
+  audience: { '@type': 'BusinessAudience', audienceType: s.whoFor },
+  url: abs(servicePath(s.id)),
+  ...(s.formats && {
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: `${s.name} formats`,
+      itemListElement: s.formats.map((f) => ({
+        '@type': 'Offer',
+        name: f.name,
+        description: `${f.summary} Timeline: ${f.timeline}.`,
+        url: `${abs(servicePath(s.id))}#${f.id}`,
+      })),
+    },
+  }),
+  ...(s.plans && {
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: `${s.name} options`,
+      itemListElement: s.plans.map((p) => ({
+        '@type': 'Offer',
+        name: `${p.name} (${p.term})`,
+        description: `${p.newAccounts} new accounts per month; up to ${p.watched} named accounts watched.`,
+      })),
+    },
+  }),
+});
+
+const breadcrumbs = (trail: { name: string; path: string }[]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Home', path: '/' }, ...trail].map((t, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: t.name,
+    item: abs(t.path),
+  })),
+});
 
 function homePage(): Page {
   return {
@@ -114,7 +122,7 @@ function homePage(): Page {
         name: brand.name,
         publisher: { '@id': `${site}/#organization` },
       },
-      ...services,
+      ...services.map(serviceLd),
       {
         '@type': 'FAQPage',
         mainEntity: faqs.map((f) => ({
@@ -127,13 +135,82 @@ function homePage(): Page {
   };
 }
 
+function servicesPage(): Page {
+  return {
+    path: SERVICES_PATH,
+    title: `Services | ${brand.name}`,
+    description: clip(SERVICES_DESCRIPTION, 200),
+    jsonLd: [
+      organization,
+      {
+        '@type': 'CollectionPage',
+        name: `${brand.name} services`,
+        description: SERVICES_DESCRIPTION,
+        url: abs(SERVICES_PATH),
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: services.map((s, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: s.name,
+            url: abs(servicePath(s.id)),
+          })),
+        },
+      },
+      breadcrumbs([{ name: 'Services', path: SERVICES_PATH }]),
+    ],
+  };
+}
+
+function servicePage(s: ServiceLine): Page {
+  const path = servicePath(s.id);
+  return {
+    path,
+    title: `${s.name}: ${s.headline.replace(/\.$/, '')} | ${brand.name}`,
+    description: clip(`${s.summary} For ${s.whoFor.charAt(0).toLowerCase()}${s.whoFor.slice(1)}`),
+    jsonLd: [
+      organization,
+      serviceLd(s),
+      breadcrumbs([
+        { name: 'Services', path: SERVICES_PATH },
+        { name: s.name, path },
+      ]),
+    ],
+  };
+}
+
+function enginePage(): Page {
+  return {
+    path: ENGINE_PATH,
+    title: `How it works: ${ENGINE_NAME} | ${brand.name}`,
+    description: clip(ENGINE_DESCRIPTION),
+    jsonLd: [
+      organization,
+      {
+        '@type': 'HowTo',
+        name: `${ENGINE_NAME}: how ${brand.name} finds accounts that are ready to buy`,
+        description: ENGINE_DESCRIPTION,
+        step: engineSteps.map((st, i) => ({
+          '@type': 'HowToStep',
+          position: i + 1,
+          name: st.title,
+          text: st.text,
+          url: `${abs(ENGINE_PATH)}#${st.id}`,
+        })),
+      },
+      breadcrumbs([{ name: 'How it works', path: ENGINE_PATH }]),
+    ],
+  };
+}
+
 function useCasePage(story: Story): Page {
   const path = pathToUseCase(story.id);
-  const service = offerings.find((o) => o.name === serviceName[story.service])!;
+  const service = serviceById('account-intelligence');
   return {
     path,
     title: `${story.useCase.title} | ${brand.name}`,
     description: clip(`${story.tag}: ${story.useCase.problem}`),
+    type: 'article',
     jsonLd: [
       organization,
       {
@@ -143,7 +220,8 @@ function useCasePage(story: Story): Page {
         about: {
           '@type': 'Service',
           name: service.name,
-          description: service.description,
+          description: service.summary,
+          url: abs(servicePath(service.id)),
           provider: { '@id': `${site}/#organization` },
         },
         author: { '@id': `${site}/#organization` },
@@ -154,25 +232,21 @@ function useCasePage(story: Story): Page {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'Use cases',
-            item: `${site}/#use-cases`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: story.useCase.title,
-            item: abs(path),
-          },
+          { '@type': 'ListItem', position: 2, name: 'Use cases', item: `${site}/#use-cases` },
+          { '@type': 'ListItem', position: 3, name: story.useCase.title, item: abs(path) },
         ],
       },
     ],
   };
 }
 
-export const pages: Page[] = [homePage(), ...stories.map(useCasePage)];
+export const pages: Page[] = [
+  homePage(),
+  servicesPage(),
+  ...services.map(servicePage),
+  enginePage(),
+  ...stories.map(useCasePage),
+];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -188,7 +262,7 @@ export function headTags(page: Page) {
     `<title>${esc(page.title)}</title>`,
     `<meta name="description" content="${esc(page.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<meta property="og:type" content="${page.path === '/' ? 'website' : 'article'}" />`,
+    `<meta property="og:type" content="${page.type ?? 'website'}" />`,
     `<meta property="og:site_name" content="${brand.name}" />`,
     `<meta property="og:title" content="${esc(page.title)}" />`,
     `<meta property="og:description" content="${esc(page.description)}" />`,
@@ -232,55 +306,90 @@ export function robotsTxt() {
   ].join('\n');
 }
 
+/** Sitemap priority: the home page first, then the services pages, then the use cases. */
+const priority = (p: Page) => (p.path === '/' ? '1.0' : p.type === 'article' ? '0.6' : '0.8');
+
 export function sitemapXml(lastmod: string) {
   const urls = pages
     .map(
       (p) =>
-        `  <url>\n    <loc>${abs(p.path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${p.path === '/' ? '1.0' : '0.7'}</priority>\n  </url>`
+        `  <url>\n    <loc>${abs(p.path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority(p)}</priority>\n  </url>`
     )
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
 export function llmsTxt() {
-  const byService = (service: Story['service']) =>
-    stories
-      .filter((s) => s.service === service)
-      .map((s) => `- [${s.useCase.title}](${abs(pathToUseCase(s.id))}): ${s.tag}. ${clip(s.useCase.problem, 180)}`);
+  const serviceBlock = (s: ServiceLine) => {
+    const lines = [
+      `### [${s.name}](${abs(servicePath(s.id))}) (${s.kicker})`,
+      '',
+      s.summary,
+      '',
+      `- For: ${s.whoFor}`,
+      `- Timeline: ${s.timeline}`,
+      `- Delivered as: ${s.delivery}`,
+    ];
+    if (s.phases) {
+      lines.push('', 'Phases:', ...s.phases.map((p) => `- ${p.name} (${p.when}): ${p.text}`));
+    }
+    if (s.plans) {
+      lines.push(
+        '',
+        'Options:',
+        ...s.plans.map((p) => `- ${p.name} (${p.term}): ${p.newAccounts} new accounts per month, up to ${p.watched} named accounts watched.`)
+      );
+    }
+    lines.push('', `${s.includesTitle ?? 'What you get'}:`, ...s.includes.map((i) => `- ${i}`));
+    for (const f of s.formats ?? []) {
+      lines.push(
+        '',
+        `Format: ${f.name} (${f.badge}, ${f.timeline}). ${f.summary}`,
+        ...f.includes.map((i) => `- ${i}`),
+        `How it works: ${f.steps.map((st) => `${st.title}: ${st.text}`).join(' ')}`
+      );
+    }
+    if (s.steps.length) {
+      lines.push('', `How it works: ${s.steps.map((st, i) => `${i + 1}. ${st.title}: ${st.text}`).join(' ')}`);
+    }
+    return lines.join('\n');
+  };
+
   return `# ${brand.name}
 
-> ${brand.name} (${brand.tagline}) tells B2B sales and marketing teams which accounts are ready to buy and why. We track public buying signals, score accounts against your ideal customer, and hand over each account with its evidence, the right person to contact and how to reach them. We work with B2B teams in the UK and India.
+> ${brand.name} (${brand.tagline}) tells B2B sales and marketing teams which accounts are ready to buy and why. We track public buying signals, score accounts on fit and timing, verify every signal at its source, and hand over each account with its evidence, the champion, decision maker and budget owner, and a first message. We work with B2B teams in the UK and India.
 
-## What we offer
+## Services
 
-${offerings.map((o) => `- **${o.name}**: ${o.description}`).join('\n')}
+${services.map(serviceBlock).join('\n\n')}
 
-## Signals we track
+## Where to start
 
-${signals.map((s, i) => (i ? s.toLowerCase() : s)).join(', ')}. Every signal on an account links back to where it was found, with its date.
+${chooser.map((c) => `- ${c.situation}: ${c.label}.`).join('\n')}
+
+## How it works: ${ENGINE_NAME}
+
+Every service runs on the same process ([details](${abs(ENGINE_PATH)})).
+
+1. Signal sources (all public): ${signalSources.map((src) => `${src.title.toLowerCase()} (${src.examples.toLowerCase()})`).join('; ')}.
+2. Scoring: fit (${scoring.fit.toLowerCase().replace(/\.$/, '')}) and timing (${scoring.timing.toLowerCase().replace(/\.$/, '')}). ${scoring.rule}
+3. Verification: every signal is checked against its original source and dated; if a signal can't be shown, it isn't sent. Contacts are verified before delivery.
+4. People mapping: ${buyingRoles.map((r) => r.role.toLowerCase()).join(', ')} for each account, not just one name.
+5. Delivery: to your CRM, your inbox or a shared sheet, with a first message written from each account's signal. Wrong signals and bounced emails are replaced free.
 
 ## Markets
 
 ${markets.join(' and ')}. Industries we serve: ${industries.map((i) => i.name).join(', ')}.
 
-## How it works
+## Use cases
 
-1. Tell us who you sell to, or enter your website for a free preview of your top 10 accounts.
-2. We research the full list for your company: accounts showing buying signals now, scored on fit and on how many independent signals point to a buying window.
-3. Each account reaches your team in your CRM, your inbox or as a shared list, with its evidence, suggested contacts and a first outreach draft.
-
-## Use cases: ${serviceName.accounts}
-
-${byService('accounts').join('\n')}
-
-## Use cases: ${serviceName.events}
-
-${byService('events').join('\n')}
+${stories.map((st) => `- [${st.useCase.title}](${abs(pathToUseCase(st.id))}): ${st.tag}. ${clip(st.useCase.problem, 180)}`).join('\n')}
 
 ## Links
 
 - [Home](${site}/)
-- [Services](${site}/#services)
+- [Services](${abs(SERVICES_PATH)})
+- [How it works](${abs(ENGINE_PATH)})
 - [FAQ](${site}/#faq)
 - [Book a demo](${site}/#book-demo)
 - [See your top accounts (free preview)](${site}/#top-accounts)

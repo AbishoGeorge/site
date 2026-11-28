@@ -1,19 +1,11 @@
-import { ArrowRight, Radar, Ticket, type LucideIcon } from 'lucide-react';
-import { serviceName, storiesFor, type Service, type Story } from '../../content/stories';
+import { ArrowRight } from 'lucide-react';
+import { stories as list, type Story } from '../../content/stories';
 import { IndustryArt } from './IndustryArt';
 import { industryIcon } from './industryStyle';
 import { openUseCase, pathToUseCase } from './links';
-import { showUseCases, useShownService } from './serviceTab';
 
-const services: { id: Service; icon: LucideIcon }[] = [
-  { id: 'accounts', icon: Radar },
-  { id: 'events', icon: Ticket },
-];
-
-/** Use case cards running on a loop, one service at a time. Hovering or focusing a card pauses the strip. */
+/** Use case cards running on a loop, one per industry. Hovering or focusing a card pauses the strip. */
 export default function UseCases() {
-  const service = useShownService();
-  const list = storiesFor(service);
   // Short lists repeat so the strip is always wider than the screen; the second half repeats the first so the loop
   // has no seam.
   const half = Array.from({ length: Math.max(1, Math.ceil(8 / list.length)) }, () => list).flat();
@@ -25,40 +17,15 @@ export default function UseCases() {
         <div className="max-w-2xl">
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">See how it works for teams like yours</h2>
           <p className="mt-3 text-slate-600">
-            Each story follows one company through one specific problem, and how we solve it. Pick a service, then a
-            story.
+            Each story follows one company through one specific problem, and how we solve it with the signals that
+            matter in its market.
           </p>
-        </div>
-        <div
-          role="tablist"
-          aria-label="Service"
-          className="flex w-full rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200 sm:w-auto"
-        >
-          {services.map(({ id, icon: Icon }) => {
-            const selected = service === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => showUseCases(id)}
-                className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition-colors sm:flex-none ${
-                  selected ? 'bg-slate-900 text-white shadow' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {serviceName[id]}
-              </button>
-            );
-          })}
         </div>
       </div>
 
       <div className="group/strip relative mt-10 overflow-hidden motion-reduce:overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]">
         {/* Each card carries its own right padding (no flex gap) so the duplicated half lines up exactly. */}
         <ul
-          key={service}
           style={{ animationDuration: `${half.length * 10}s` }}
           className="flex w-max max-w-none animate-[marquee_linear_infinite] py-3 pl-3 group-hover/strip:[animation-play-state:paused] group-focus-within/strip:[animation-play-state:paused]"
         >
