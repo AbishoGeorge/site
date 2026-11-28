@@ -68,8 +68,9 @@ const SUBJECTS: Record<Kind, string> = {
   'top-accounts': 'Top accounts request',
 };
 
-// The honeypot input is hidden from people; anything typed into it came from a bot.
-const HONEYPOT = 'company_fax';
+// The honeypot input is hidden from people; anything typed into it came from a bot. Must match HONEYPOT_FIELD in
+// src/components/overlay/lead.ts.
+const HONEYPOT = 'leave_blank';
 const MAX_BODY = 16_000;
 
 const json = (body: unknown, status = 200) =>
@@ -98,10 +99,17 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   // Quietly accept bot submissions so they don't retry, but send nothing.
-  if (typeof body[HONEYPOT] === 'string' && body[HONEYPOT].trim() !== '') return json({ ok: true });
+  if (typeof body[HONEYPOT] === 'string' && body[HONEYPOT].trim() !== '') {
+    // Logged, so a real message dropped by mistake shows up in the Worker's logs.
+    console.warn('Dropped a form submission: the hidden honeypot field was filled in.', { type: body.type });
+    return json({ ok: true });
+  }
 
   const kind = body.type as Kind;
-  if (!(kind in FIELDS)) return json({ error: 'Unknown form.' }, 400);
+  if (!(kind in FIELDS)) {
+    console.warn('Rejected a form submission of unknown type', kind);
+    return json({ error: 'Unknown form.' }, 400);
+  }
 
   const values: { label: string; value: string }[] = [];
   let replyTo = '';
@@ -168,6 +176,9 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     console.error('Resend rejected the email', res.status, await res.text());
     return json({ error: "We couldn't send your message right now. Please try again." }, 502);
   }
+  // Resend's id for the email, to look it up in the Resend dashboard (Emails) and see whether it was delivered.
+  const sent = (await res.json().catch(() => null)) as { id?: string } | null;
+  console.log('Form submission emailed through Resend', { type: kind, id: sent?.id });
   return json({ ok: true });
 }
 
