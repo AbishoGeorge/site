@@ -11,7 +11,7 @@ export default function ServicesOverview() {
           center
           eyebrow="Services"
           title="From one Sprint to a full program"
-          text="Every service runs on the same engine and ends the same way: accounts that are ready to buy, the evidence, the right people and a first message. We work with B2B teams in the UK and India."
+          text="Every service runs on the same engine and ends the same way: accounts that are ready to buy, the evidence, the right people and a first message. We work with B2B teams worldwide."
         />
 
         <Reveal className="mt-12">

@@ -12,19 +12,20 @@ import { pathToUseCase } from './components/usecases/links';
  */
 
 const site = brand.siteUrl;
-export const HOME_TITLE = "Databery | Know who's ready to buy";
+export const HOME_TITLE = "Databery™ | Know who's ready to buy";
 const HOME_DESCRIPTION =
-  'Databery finds the B2B accounts that are ready to buy and why. We track funding, hiring, leadership changes, expansion, filings and tenders, and hand you each account with its evidence, the right people to contact and a first message. For teams in the UK and India.';
+  'Databery™ finds the B2B accounts that are ready to buy and why. We track funding, hiring, leadership changes, expansion, filings and tenders, and hand you each account with its evidence, the right people to contact and a first message. For B2B teams worldwide.';
 const SERVICES_DESCRIPTION =
-  'Databery services: the Ready-to-Buy Program, Account Intelligence (Account Sprint and Retainer), Named-Account Signal Watch, ICP & Trigger Discovery and Market Entry Research.';
+  'Databery™ services: the Ready-to-Buy Program, Account Intelligence (Account Sprint and Retainer), Named-Account Signal Watch, ICP & Trigger Discovery and Market Entry Research.';
 const ENGINE_DESCRIPTION =
-  'How Databery finds accounts that are ready to buy: public signal sources, scoring on fit and timing, verification at the source, people mapping and delivery with a first message.';
+  'How Databery™ finds accounts that are ready to buy: public signal sources, scoring on fit and timing, verification at the source, people mapping and delivery with a first message.';
 
 /** One line per service, as the structured data and llms.txt describe it. */
 const describe = (s: ServiceLine) =>
   `${s.summary} For ${s.whoFor.charAt(0).toLowerCase()}${s.whoFor.slice(1)} Timeline: ${s.timeline}.`;
 
-export const markets = ['United Kingdom', 'India'];
+/** We work with B2B teams anywhere in the world. */
+const areaServed = { '@type': 'Place', name: 'Worldwide' };
 
 export interface Page {
   path: string;
@@ -54,12 +55,12 @@ const organization = {
   description: HOME_DESCRIPTION,
   email: brand.email,
   sameAs: [brand.linkedin],
-  areaServed: markets.map((name) => ({ '@type': 'Country', name })),
+  areaServed,
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'sales',
     email: brand.email,
-    areaServed: ['GB', 'IN'],
+    areaServed,
   },
 };
 
@@ -70,7 +71,7 @@ const serviceLd = (s: ServiceLine) => ({
   serviceType: s.kicker,
   description: describe(s),
   provider: { '@id': `${site}/#organization` },
-  areaServed: markets.map((name) => ({ '@type': 'Country', name })),
+  areaServed,
   audience: { '@type': 'BusinessAudience', audienceType: s.whoFor },
   url: abs(servicePath(s.id)),
   ...(s.formats && {
@@ -138,7 +139,7 @@ function homePage(): Page {
 function servicesPage(): Page {
   return {
     path: SERVICES_PATH,
-    title: `Services | ${brand.name}`,
+    title: `Services | ${brand.tm}`,
     description: clip(SERVICES_DESCRIPTION, 200),
     jsonLd: [
       organization,
@@ -166,7 +167,7 @@ function servicePage(s: ServiceLine): Page {
   const path = servicePath(s.id);
   return {
     path,
-    title: `${s.name}: ${s.headline.replace(/\.$/, '')} | ${brand.name}`,
+    title: `${s.name}: ${s.headline.replace(/\.$/, '')} | ${brand.tm}`,
     description: clip(`${s.summary} For ${s.whoFor.charAt(0).toLowerCase()}${s.whoFor.slice(1)}`),
     jsonLd: [
       organization,
@@ -182,7 +183,7 @@ function servicePage(s: ServiceLine): Page {
 function enginePage(): Page {
   return {
     path: ENGINE_PATH,
-    title: `How it works: ${ENGINE_NAME} | ${brand.name}`,
+    title: `How it works: ${ENGINE_NAME} | ${brand.tm}`,
     description: clip(ENGINE_DESCRIPTION),
     jsonLd: [
       organization,
@@ -208,7 +209,7 @@ function useCasePage(story: Story): Page {
   const service = serviceById('account-intelligence');
   return {
     path,
-    title: `${story.useCase.title} | ${brand.name}`,
+    title: `${story.useCase.title} | ${brand.tm}`,
     description: clip(`${story.tag}: ${story.useCase.problem}`),
     type: 'article',
     jsonLd: [
@@ -263,14 +264,14 @@ export function headTags(page: Page) {
     `<meta name="description" content="${esc(page.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
     `<meta property="og:type" content="${page.type ?? 'website'}" />`,
-    `<meta property="og:site_name" content="${brand.name}" />`,
+    `<meta property="og:site_name" content="${brand.tm}" />`,
     `<meta property="og:title" content="${esc(page.title)}" />`,
     `<meta property="og:description" content="${esc(page.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${brand.name}: ${esc(brand.tagline)}" />`,
+    `<meta property="og:image:alt" content="${brand.tm}: ${esc(brand.tagline)}" />`,
     `<meta property="og:locale" content="en_US" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(page.title)}" />`,
@@ -355,9 +356,9 @@ export function llmsTxt() {
     return lines.join('\n');
   };
 
-  return `# ${brand.name}
+  return `# ${brand.tm}
 
-> ${brand.name} (${brand.tagline}) tells B2B sales and marketing teams which accounts are ready to buy and why. We track public buying signals, score accounts on fit and timing, verify every signal at its source, and hand over each account with its evidence, the champion, decision maker and budget owner, and a first message. We work with B2B teams in the UK and India.
+> ${brand.tm} (${brand.tagline}) tells B2B sales and marketing teams which accounts are ready to buy and why. We track public buying signals, score accounts on fit and timing, verify every signal at its source, and hand over each account with its evidence, the champion, decision maker and budget owner, and a first message. We work with B2B teams worldwide, wherever their buyers are.
 
 ## Services
 
@@ -379,7 +380,7 @@ Every service runs on the same process ([details](${abs(ENGINE_PATH)})).
 
 ## Markets
 
-${markets.join(' and ')}. Industries we serve: ${industries.map((i) => i.name).join(', ')}.
+Worldwide: we work with B2B teams in any country and track signals wherever their buyers are. Industries we serve: ${industries.map((i) => i.name).join(', ')}.
 
 ## Use cases
 
