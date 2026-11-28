@@ -1,5 +1,6 @@
 import { ArrowUp, ArrowUpRight, Linkedin } from 'lucide-react';
 import { brand, demoHref, demoLinkProps } from '../brand';
+import { CONTACT_PATH } from '../content/contact';
 import { ENGINE_PATH } from '../content/engine';
 import { SERVICES_PATH, servicePath, services } from '../content/services';
 import { useHomeLink, useRoute } from '../route';
@@ -25,6 +26,7 @@ export default function Footer() {
         { href: home('use-cases'), label: 'Use cases' },
         { href: home('about'), label: 'About' },
         { href: home('faq'), label: 'FAQ' },
+        { href: CONTACT_PATH, label: 'Contact' },
         { href: `#${TOP_ACCOUNTS_HASH}`, label: 'See my top accounts' },
       ],
     },

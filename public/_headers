@@ -16,6 +16,9 @@
 /how-it-works/
   Cache-Control: no-cache
   Cloudflare-CDN-Cache-Control: no-store
+/contact/
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
 /robots.txt
   Cache-Control: no-cache
 /sitemap.xml

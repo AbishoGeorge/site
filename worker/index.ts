@@ -8,6 +8,8 @@
  *   CONTACT_FROM_EMAIL  the sender, on a domain verified in Resend, e.g. "Databery <abisho@databery.com>"
  */
 
+import { services } from '../src/content/services';
+
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   RESEND_API_KEY?: string;
@@ -15,7 +17,7 @@ interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-type Kind = 'demo' | 'top-accounts';
+type Kind = 'contact' | 'top-accounts';
 
 /** The fields each form sends, in the order they appear in the email. */
 interface Field {
@@ -32,21 +34,25 @@ const PHONE = /^[+()\d\s.-]{5,40}$/;
 const TEAM_SIZES = ['Just me', '2-10', '11-50', '51-200', '200+'];
 
 const email = (v: string) => (EMAIL.test(v) ? null : 'Enter a valid email address.');
+/** The services a visitor can pick on the contact page, sent as their names joined with ", ". */
+const SERVICE_NAMES = services.map((s) => s.name);
+const interest = (v: string) =>
+  v.split(', ').every((name) => SERVICE_NAMES.includes(name)) ? null : 'Pick services from the list.';
 const domain = (v: string) => (DOMAIN.test(v) ? null : 'Enter a website like yourcompany.com.');
 
 const FIELDS: Record<Kind, Field[]> = {
-  demo: [
+  contact: [
     { key: 'name', label: 'Name', required: true, max: 100 },
     { key: 'email', label: 'Email', required: true, max: 254, check: email },
     { key: 'website', label: 'Website', required: true, max: 253, check: domain },
+    // The services the visitor picked, if any.
+    { key: 'interest', label: 'Interested in', max: 300, check: interest },
     {
       key: 'teamSize',
       label: 'Sales team size',
       max: 20,
       check: (v) => (TEAM_SIZES.includes(v) ? null : 'Pick a team size from the list.'),
     },
-    // The service the visitor asked about, when they came from a service's page.
-    { key: 'interest', label: 'Interested in', max: 100 },
     { key: 'message', label: 'Message', max: 2000 },
   ],
   'top-accounts': [
@@ -58,7 +64,7 @@ const FIELDS: Record<Kind, Field[]> = {
 };
 
 const SUBJECTS: Record<Kind, string> = {
-  demo: 'Demo request',
+  contact: 'Contact request',
   'top-accounts': 'Top accounts request',
 };
 
@@ -101,7 +107,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   let replyTo = '';
   let name = '';
   let website = '';
-  let interest = '';
+  let interests = '';
   for (const field of FIELDS[kind]) {
     const rawValue = body[field.key];
     if (rawValue !== undefined && typeof rawValue !== 'string') {
@@ -121,7 +127,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     if (field.key === 'email') replyTo = value;
     if (field.key === 'name') name = value;
     if (field.key === 'website') website = value;
-    if (field.key === 'interest') interest = value;
+    if (field.key === 'interest') interests = value;
   }
 
   if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
@@ -130,7 +136,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   // Names never go into the subject line raw: strip anything that could break the header.
-  const about = interest ? `: ${interest.replace(/[\r\n]+/g, ' ')}` : '';
+  const about = interests ? `: ${interests.replace(/[\r\n]+/g, ' ')}` : '';
   const subject = `${SUBJECTS[kind]}${about} from ${name.replace(/[\r\n]+/g, ' ')}${website ? ` (${website})` : ''}`;
   const text = values.map(({ label, value }) => `${label}: ${value}`).join('\n');
   const html = `<h2 style="font-family:sans-serif">${escapeHtml(SUBJECTS[kind])}</h2><table style="font-family:sans-serif;border-collapse:collapse">${values

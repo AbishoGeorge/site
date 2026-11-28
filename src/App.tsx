@@ -12,11 +12,12 @@ import FAQ from './components/FAQ';
 import FinalCTA from './components/FinalCTA';
 import Footer from './components/Footer';
 import AccountsFlow from './components/accounts/AccountsFlow';
-import BookDemo from './components/demo/BookDemo';
 import UseCasePage from './components/usecases/UseCasePage';
 import ServicesPage from './components/services/ServicesPage';
 import ServicePage from './components/services/ServicePage';
 import EnginePage from './components/services/EnginePage';
+import ContactPage from './components/contact/ContactPage';
+import { useOldBookingLinks } from './components/contact/legacyLinks';
 import { RouteProvider, storyIdFromPath, viewFor, type View } from './route';
 
 /**
@@ -25,6 +26,7 @@ import { RouteProvider, storyIdFromPath, viewFor, type View } from './route';
  */
 export default function App({ path }: { path?: string }) {
   const [current, setCurrent] = useState(() => path ?? window.location.pathname);
+  useOldBookingLinks();
   const route = useMemo(
     () => ({
       path: current,
@@ -46,7 +48,6 @@ export default function App({ path }: { path?: string }) {
         </main>
         <Footer />
         <AccountsFlow />
-        <BookDemo />
         <UseCasePage />
       </MotionConfig>
     </RouteProvider>
@@ -61,6 +62,8 @@ function Page({ view }: { view: View }) {
       return <ServicePage id={view.id} />;
     case 'engine':
       return <EnginePage />;
+    case 'contact':
+      return <ContactPage />;
     default:
       // The home page; a use case's own page shows it too, with the use case open over it.
       return (

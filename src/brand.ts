@@ -1,3 +1,5 @@
+import { CONTACT_PATH, contactPathFor } from './content/contact';
+
 // Placeholder brand details. Replace these before launch; every page reads from here.
 export const brand = {
   name: 'Databery',
@@ -10,20 +12,20 @@ export const brand = {
   linkedin: 'https://www.linkedin.com/company/databery/',
   /**
    * Calendar or booking link for every "Book a demo" button, e.g. a Calendly URL.
-   * Leave empty to use the on-site booking form instead.
+   * Leave empty to use the contact page at /contact/ instead.
    */
   demoUrl: '',
   year: 2026,
 };
 
-/** Where every "Book a demo" button points: the booking link if set, otherwise the on-site booking page. */
-export const demoHref = brand.demoUrl || '#book-demo';
+/** Where every "Book a demo" button points: the booking link if set, otherwise the contact page. */
+export const demoHref = brand.demoUrl || CONTACT_PATH;
 
 /**
- * "Book a call" for one service: the booking link if set, otherwise the on-site booking page, which then says which
- * service the visitor asked about and passes it on with the form.
+ * "Book a call" for one service: the booking link if set, otherwise the contact page with that service already
+ * selected in the form.
  */
-export const bookServiceHref = (serviceId: string) => brand.demoUrl || `#book-demo-${serviceId}`;
+export const bookServiceHref = (serviceId: string) => brand.demoUrl || contactPathFor(serviceId);
 
 /** External booking links open in a new tab. */
 export const demoLinkProps = /^https?:\/\//.test(brand.demoUrl) ? { target: '_blank', rel: 'noopener noreferrer' } : {};

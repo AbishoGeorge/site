@@ -6,7 +6,7 @@
   "main": "worker/index.ts",
   "assets": {
     // `npm run build` writes every public page to dist as finished HTML (/, /services/, /services/<id>/,
-    // /how-it-works/, /use-cases/<id>/), plus robots.txt, sitemap.xml and llms.txt. Panels inside the page open from
+    // /how-it-works/, /contact/, /use-cases/<id>/), plus robots.txt, sitemap.xml and llms.txt. Panels inside the page open from
     // the URL hash, so no index.html fallback is needed.
     "directory": "./dist",
     "binding": "ASSETS",

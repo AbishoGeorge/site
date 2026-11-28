@@ -1,6 +1,7 @@
 import { brand } from './brand';
 import { faqs } from './content/faqs';
 import { industries } from './content/industries';
+import { CONTACT_PATH } from './content/contact';
 import { ENGINE_NAME, ENGINE_PATH, buyingRoles, engineSteps, scoring, signalSources } from './content/engine';
 import { SERVICES_PATH, chooser, serviceById, servicePath, services, type ServiceLine } from './content/services';
 import { stories, type Story } from './content/stories';
@@ -204,6 +205,26 @@ function enginePage(): Page {
   };
 }
 
+function contactPage(): Page {
+  const description = `Talk to ${brand.tm} about finding the accounts that are ready to buy. Tell us what you sell, pick the services you're interested in, and we'll set up a short call.`;
+  return {
+    path: CONTACT_PATH,
+    title: `Contact | ${brand.tm}`,
+    description: clip(description),
+    jsonLd: [
+      organization,
+      {
+        '@type': 'ContactPage',
+        name: `Contact ${brand.name}`,
+        description,
+        url: abs(CONTACT_PATH),
+        about: { '@id': `${site}/#organization` },
+      },
+      breadcrumbs([{ name: 'Contact', path: CONTACT_PATH }]),
+    ],
+  };
+}
+
 function useCasePage(story: Story): Page {
   const path = pathToUseCase(story.id);
   const service = serviceById('account-intelligence');
@@ -246,6 +267,7 @@ export const pages: Page[] = [
   servicesPage(),
   ...services.map(servicePage),
   enginePage(),
+  contactPage(),
   ...stories.map(useCasePage),
 ];
 
@@ -392,7 +414,7 @@ ${stories.map((st) => `- [${st.useCase.title}](${abs(pathToUseCase(st.id))}): ${
 - [Services](${abs(SERVICES_PATH)})
 - [How it works](${abs(ENGINE_PATH)})
 - [FAQ](${site}/#faq)
-- [Book a demo](${site}/#book-demo)
+- [Contact us or book a demo](${abs(CONTACT_PATH)})
 - [See your top accounts (free preview)](${site}/#top-accounts)
 - [LinkedIn](${brand.linkedin})
 

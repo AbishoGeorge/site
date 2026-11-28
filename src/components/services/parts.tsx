@@ -108,6 +108,8 @@ export function PageHeader({
   children,
   actions,
   aside,
+  wideAside,
+  below,
 }: {
   crumbs: { href?: string; label: string }[];
   kicker: string;
@@ -118,6 +120,10 @@ export function PageHeader({
   children?: ReactNode;
   actions?: ReactNode;
   aside?: ReactNode;
+  /** A wider aside that lines up with the top of the text, for a form. */
+  wideAside?: boolean;
+  /** More content under the text on wide screens, and under the aside on narrow ones, so a form comes first there. */
+  below?: ReactNode;
 }) {
   return (
     <section className="px-2 pt-2 sm:px-4 sm:pt-4">
@@ -126,7 +132,11 @@ export function PageHeader({
           <div className="absolute -right-[10%] -top-[30%] h-[130%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.8),rgba(255,255,255,0.3)_55%,transparent)]" />
           <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(67,56,202,0.18)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_15%_30%,black,transparent_65%)]" />
         </div>
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.3fr_1fr] lg:gap-14 lg:py-16 xl:px-12">
+        <div
+          className={`mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-10 sm:py-14 lg:gap-14 lg:py-16 xl:px-12 ${
+            wideAside ? 'items-start lg:grid-cols-[1fr_1.1fr]' : 'items-center lg:grid-cols-[1.3fr_1fr]'
+          } ${below ? 'lg:grid-rows-[auto_1fr]' : ''}`}
+        >
           <div>
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-1 text-sm text-slate-600">
@@ -178,10 +188,12 @@ export function PageHeader({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1, ease }}
+              className={below ? 'lg:col-start-2 lg:row-span-2 lg:row-start-1' : undefined}
             >
               {aside}
             </motion.div>
           )}
+          {below && <div className="lg:col-start-1">{below}</div>}
         </div>
       </div>
     </section>
