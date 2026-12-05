@@ -1,11 +1,6 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Search } from 'lucide-react';
-import SignalGlobe from './globe/SignalGlobe';
-import { demoHref, demoLinkProps } from '../brand';
-import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
-import { useRoute } from '../route';
-
-const headline = ["Know who's", 'ready to buy.', 'And exactly why.'];
+import { hero } from '../content/home';
+import { TalkButton } from './ui';
 
 const fadeUp = (delay: number) => ({
   initial: { opacity: 0, y: 18 },
@@ -13,64 +8,35 @@ const fadeUp = (delay: number) => ({
   transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
 });
 
+/**
+ * The message and the one action. The example account that follows overlaps the bottom of this panel, so the
+ * panel leaves room for it.
+ */
 export default function Hero() {
-  // On a use case's own page that use case's title is the page's h1, so the hero steps down a level.
-  const Heading = useRoute().useCase ? 'h2' : 'h1';
   return (
     <section id="top" className="scroll-mt-20 px-2 pt-2 sm:px-4 sm:pt-4">
-      <div className="relative isolate mx-auto flex max-w-[1600px] flex-col overflow-hidden rounded-[28px] bg-[color:var(--hero-bg)] ring-1 ring-indigo-200/70 xl:block xl:h-[clamp(700px,calc(100svh-104px),860px)]">
-        {/* One soft light behind the globe and a faint vignette: a calm, slightly deeper backdrop. */}
+      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-[color:var(--hero-bg)] px-6 pb-44 pt-16 text-center ring-1 ring-indigo-200/70 sm:px-10 sm:pb-56 sm:pt-24">
+        {/* One soft light and a faint dot grid: a calm backdrop that leaves the words to do the work. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute left-[38%] top-[-5%] h-[110%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.85),rgba(255,255,255,0.35)_55%,transparent)] animate-[drift-a_26s_ease-in-out_infinite] xl:left-[42%]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_90%_at_60%_45%,transparent_55%,rgba(67,56,202,0.12))]" />
-          <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(67,56,202,0.18)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_20%_40%,black,transparent_60%)]" />
+          <div className="absolute left-1/2 top-[-30%] h-[120%] w-[90%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.9),rgba(255,255,255,0.35)_55%,transparent)]" />
+          <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(67,56,202,0.18)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_50%_40%,black,transparent_65%)]" />
         </div>
 
-        {/* Globe stage: full-bleed behind the copy on wide screens, its own block below the copy otherwise. */}
-        <div className="relative order-2 h-[600px] sm:h-[700px] xl:absolute xl:inset-0 xl:h-auto">
-          <SignalGlobe />
-        </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[50%] bg-[linear-gradient(to_right,var(--hero-bg)_0%,color-mix(in_srgb,var(--hero-bg)_88%,transparent)_45%,transparent_100%)] xl:block" />
-
-        <div className="relative z-10 order-1 px-6 pt-14 sm:px-10 sm:pt-20 xl:flex xl:h-full xl:max-w-[700px] xl:flex-col xl:justify-center xl:px-16 xl:pb-10 xl:pt-0">
-          <Heading className="text-[2.35rem] font-bold leading-[1.04] tracking-[-0.035em] text-slate-900 min-[400px]:text-[2.6rem] sm:text-6xl xl:text-[4.25rem]">
-            {headline.map((line, i) => (
-              <motion.span
-                key={line}
-                initial={{ opacity: 0, y: 26, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.8, delay: 0.1 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className={`block w-fit ${
-                  i === headline.length - 1
-                    ? 'bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 bg-clip-text pb-[0.06em] text-transparent'
-                    : ''
-                }`}
-              >
-                {line}
-              </motion.span>
-            ))}
-          </Heading>
-
-          <motion.div {...fadeUp(0.45)} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a
-              href={demoHref}
-              {...demoLinkProps}
-              className="group inline-flex items-center justify-between gap-4 rounded-full bg-slate-900 py-1.5 pl-6 pr-1.5 font-semibold text-white shadow-[0_12px_30px_-10px_rgba(49,46,129,0.55)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-            >
-              Book a demo
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-900 transition-transform duration-300 group-hover:rotate-45">
-                <ArrowUpRight className="h-5 w-5" />
-              </span>
-            </a>
-            <a
-              href={`#${TOP_ACCOUNTS_HASH}`}
-              className="group relative inline-flex items-center justify-center gap-2 rounded-full bg-white/80 px-6 py-3.5 font-semibold text-slate-800 shadow-sm ring-1 ring-indigo-200 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:ring-indigo-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-            >
-              <Search className="h-4 w-4 text-indigo-600" />
-              See my top accounts
-            </a>
-          </motion.div>
-        </div>
+        <motion.h1
+          {...fadeUp(0.05)}
+          className="mx-auto max-w-5xl text-[2.35rem] font-bold leading-[1.06] tracking-[-0.035em] text-slate-900 min-[400px]:text-[2.6rem] sm:text-6xl xl:text-7xl"
+        >
+          {hero.title}{' '}
+          <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 bg-clip-text pb-[0.06em] text-transparent">
+            {hero.titleEnd}
+          </span>
+        </motion.h1>
+        <motion.p {...fadeUp(0.2)} className="mx-auto mt-6 max-w-2xl text-balance text-lg leading-relaxed text-slate-600 sm:text-xl">
+          {hero.lead}
+        </motion.p>
+        <motion.div {...fadeUp(0.35)} className="mt-10 flex justify-center">
+          <TalkButton>{hero.cta}</TalkButton>
+        </motion.div>
       </div>
     </section>
   );

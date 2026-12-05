@@ -1,14 +1,12 @@
 /**
- * Worker in front of the static site. POST /api/contact validates a form submission and emails it through Resend;
- * every other request is served from the built site in dist/ exactly as before.
+ * Worker in front of the static site. POST /api/contact validates the contact form and emails it through Resend;
+ * every other request is served from the built site in dist/.
  *
  * Secrets and variables (set in the Cloudflare dashboard, never in code):
  *   RESEND_API_KEY      secret: the Resend API key
  *   CONTACT_TO_EMAIL    where submissions are sent
  *   CONTACT_FROM_EMAIL  the sender, on a domain verified in Resend, e.g. "Databery <abisho@databery.com>"
  */
-
-import { services } from '../src/content/services';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -17,9 +15,7 @@ interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-type Kind = 'contact' | 'top-accounts';
-
-/** The fields each form sends, in the order they appear in the email. */
+/** The fields the contact form sends, in the order they appear in the email. */
 interface Field {
   key: string;
   label: string;
@@ -30,46 +26,32 @@ interface Field {
 
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 const DOMAIN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
-const PHONE = /^[+()\d\s.-]{5,40}$/;
-const TEAM_SIZES = ['Just me', '2-10', '11-50', '51-200', '200+'];
 
-const email = (v: string) => (EMAIL.test(v) ? null : 'Enter a valid email address.');
-/** The services a visitor can pick on the contact page, sent as their names joined with ", ". */
-const SERVICE_NAMES = services.map((s) => s.name);
-const interest = (v: string) =>
-  v.split(', ').every((name) => SERVICE_NAMES.includes(name)) ? null : 'Pick services from the list.';
-const domain = (v: string) => (DOMAIN.test(v) ? null : 'Enter a website like yourcompany.com.');
+const FIELDS: Field[] = [
+  { key: 'name', label: 'Name', required: true, max: 100 },
+  {
+    key: 'email',
+    label: 'Email',
+    required: true,
+    max: 254,
+    check: (v) => (EMAIL.test(v) ? null : 'Enter a valid email address.'),
+  },
+  // Taken from the work email by the form, or typed in when the email is a personal one.
+  {
+    key: 'website',
+    label: 'Website',
+    required: true,
+    max: 253,
+    check: (v) => (DOMAIN.test(v) ? null : 'Enter a website like yourcompany.com.'),
+  },
+  // The answer to "What do you sell?", if given.
+  { key: 'message', label: 'Message', max: 2000 },
+];
 
-const FIELDS: Record<Kind, Field[]> = {
-  contact: [
-    { key: 'name', label: 'Name', required: true, max: 100 },
-    { key: 'email', label: 'Email', required: true, max: 254, check: email },
-    { key: 'website', label: 'Website', required: true, max: 253, check: domain },
-    // The services the visitor picked, if any.
-    { key: 'interest', label: 'Interested in', max: 300, check: interest },
-    {
-      key: 'teamSize',
-      label: 'Sales team size',
-      max: 20,
-      check: (v) => (TEAM_SIZES.includes(v) ? null : 'Pick a team size from the list.'),
-    },
-    { key: 'message', label: 'Message', max: 2000 },
-  ],
-  'top-accounts': [
-    { key: 'name', label: 'Name', required: true, max: 100 },
-    { key: 'email', label: 'Email', required: true, max: 254, check: email },
-    { key: 'phone', label: 'Phone', max: 40, check: (v) => (PHONE.test(v) ? null : 'Enter a valid phone number.') },
-    { key: 'website', label: 'Website', required: true, max: 253, check: domain },
-  ],
-};
-
-const SUBJECTS: Record<Kind, string> = {
-  contact: 'Contact request',
-  'top-accounts': 'Top accounts request',
-};
+const SUBJECT = 'Contact request';
 
 // The honeypot input is hidden from people; anything typed into it came from a bot. Must match HONEYPOT_FIELD in
-// src/components/overlay/lead.ts.
+// src/components/contact/lead.ts.
 const HONEYPOT = 'leave_blank';
 const MAX_BODY = 16_000;
 
@@ -105,9 +87,8 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     return json({ ok: true });
   }
 
-  const kind = body.type as Kind;
-  if (!(kind in FIELDS)) {
-    console.warn('Rejected a form submission of unknown type', kind);
+  if (body.type !== 'contact') {
+    console.warn('Rejected a form submission of unknown type', body.type);
     return json({ error: 'Unknown form.' }, 400);
   }
 
@@ -115,8 +96,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   let replyTo = '';
   let name = '';
   let website = '';
-  let interests = '';
-  for (const field of FIELDS[kind]) {
+  for (const field of FIELDS) {
     const rawValue = body[field.key];
     if (rawValue !== undefined && typeof rawValue !== 'string') {
       return json({ error: `${field.label} must be text.`, field: field.key }, 400);
@@ -135,7 +115,6 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     if (field.key === 'email') replyTo = value;
     if (field.key === 'name') name = value;
     if (field.key === 'website') website = value;
-    if (field.key === 'interest') interests = value;
   }
 
   if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
@@ -144,10 +123,9 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   // Names never go into the subject line raw: strip anything that could break the header.
-  const about = interests ? `: ${interests.replace(/[\r\n]+/g, ' ')}` : '';
-  const subject = `${SUBJECTS[kind]}${about} from ${name.replace(/[\r\n]+/g, ' ')}${website ? ` (${website})` : ''}`;
+  const subject = `${SUBJECT} from ${name.replace(/[\r\n]+/g, ' ')} (${website})`;
   const text = values.map(({ label, value }) => `${label}: ${value}`).join('\n');
-  const html = `<h2 style="font-family:sans-serif">${escapeHtml(SUBJECTS[kind])}</h2><table style="font-family:sans-serif;border-collapse:collapse">${values
+  const html = `<h2 style="font-family:sans-serif">${SUBJECT}</h2><table style="font-family:sans-serif;border-collapse:collapse">${values
     .map(
       ({ label, value }) =>
         `<tr><td style="padding:6px 16px 6px 0;color:#64748b;vertical-align:top">${escapeHtml(label)}</td><td style="padding:6px 0;white-space:pre-wrap">${escapeHtml(value)}</td></tr>`
@@ -178,7 +156,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
   // Resend's id for the email, to look it up in the Resend dashboard (Emails) and see whether it was delivered.
   const sent = (await res.json().catch(() => null)) as { id?: string } | null;
-  console.log('Form submission emailed through Resend', { type: kind, id: sent?.id });
+  console.log('Contact form emailed through Resend', { id: sent?.id });
   return json({ ok: true });
 }
 

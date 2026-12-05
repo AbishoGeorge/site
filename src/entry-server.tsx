@@ -2,13 +2,13 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App';
 
-/** The page's HTML for one address, as the build writes it to dist. */
-export function render(path: string) {
+/** The page's HTML, as the build writes it to dist/index.html. */
+export function render() {
   return renderToString(
     <StrictMode>
-      <App path={path} />
+      <App />
     </StrictMode>
   );
 }
 
-export { pages, headTags, robotsTxt, sitemapXml, llmsTxt } from './seo';
+export { page, headTags, robotsTxt, sitemapXml, llmsTxt } from './seo';

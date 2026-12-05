@@ -1,4 +1,7 @@
-import { useLayoutEffect, useRef, type InputHTMLAttributes } from 'react';
+import { useEffect, useLayoutEffect, useRef, type InputHTMLAttributes } from 'react';
+
+// The page is also rendered to HTML at build time, where layout effects can't run (and React warns about them).
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 type Tone = 'light' | 'dark';
 
@@ -90,7 +93,7 @@ export function FloatTextArea({
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = 'auto';
