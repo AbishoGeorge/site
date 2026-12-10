@@ -1,7 +1,22 @@
-# The page must never be served from an old copy: browsers and Cloudflare's edge check for a new version on every
+# Pages must never be served from an old copy: browsers and Cloudflare's edge check for a new version on every
 # request (the ETag makes that cheap). Cloudflare-CDN-Cache-Control applies to Cloudflare's cache only, so a
 # "Cache Everything" rule can't pin an old homepage either.
 /
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
+/use-cases/*
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
+/services/
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
+/services/*
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
+/how-it-works/
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
+/contact/
   Cache-Control: no-cache
   Cloudflare-CDN-Cache-Control: no-store
 /robots.txt

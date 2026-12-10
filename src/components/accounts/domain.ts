@@ -9,3 +9,12 @@ export function toDomain(input: string): string | null {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) && !host.startsWith('-') ? host : null;
 }
 
+/** A readable name from a domain: "lead-strategus.com" -> "Lead Strategus". */
+export function companyName(domain: string): string {
+  return domain
+    .split('.')[0]
+    .split('-')
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join(' ');
+}

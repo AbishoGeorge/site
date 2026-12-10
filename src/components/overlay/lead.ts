@@ -1,4 +1,5 @@
-export type ContactResult = { status: 'sent' } | { status: 'error'; message?: string };
+export type LeadKind = 'contact' | 'top-accounts';
+export type LeadResult = { status: 'sent' } | { status: 'error'; message?: string };
 
 /**
  * Name of the hidden honeypot input; must match HONEYPOT in worker/index.ts. It must not contain anything browsers
@@ -8,15 +9,15 @@ export type ContactResult = { status: 'sent' } | { status: 'error'; message?: st
 export const HONEYPOT_FIELD = 'leave_blank';
 
 /**
- * Send the contact form to the site's Worker at /api/contact, which checks it and emails it through Resend. Returns
- * the Worker's own error message when it has one (for example "Enter a valid email address."), so the form can show it.
+ * Send a form to the site's Worker at /api/contact, which checks it and emails it through Resend. Returns the
+ * Worker's own error message when it has one (for example "Enter a valid email address."), so the form can show it.
  */
-export async function sendContact(data: Record<string, string>): Promise<ContactResult> {
+export async function submitLead(kind: LeadKind, data: Record<string, string>): Promise<LeadResult> {
   try {
     const res = await fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ type: 'contact', ...data }),
+      body: JSON.stringify({ type: kind, ...data }),
     });
     if (res.ok) return { status: 'sent' };
     const body = (await res.json().catch(() => null)) as { error?: string } | null;

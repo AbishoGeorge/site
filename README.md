@@ -1,8 +1,6 @@
-# Databery site
+# Signal globe site
 
-A one-page site with one message and one action. The page tells B2B teams which companies are ready to buy, and why. An example account card does most of the selling, and every "Talk to us" button leads to the contact section at the bottom.
-
-The page, top to bottom: hero, one example account, what you get, how we work, what we believe, four FAQs, contact.
+A one-page marketing site for an account-intelligence service. The hero is a live globe that flies between countries, drops a pin, and opens an evidence-backed account card for each one.
 
 ## Run it
 
@@ -11,13 +9,13 @@ npm install
 npm run dev
 ```
 
-`npm run build` type-checks the app and the Worker, builds the app, then renders the page to finished HTML in `dist/index.html` (`scripts/prerender.mjs`). Search engines, AI tools and anything else that doesn't run JavaScript get the full text. In the browser, React takes over the same HTML (`src/entry-client.tsx`).
+`npm run build` type-checks, builds the app, then renders every public page to finished HTML in `dist/` (`scripts/prerender.mjs`): the home page, the services overview at `/services/`, one page per service at `/services/<id>/`, the engine at `/how-it-works/`, the contact page at `/contact/` and one page per use case at `/use-cases/<id>/`. Search engines, AI tools and anything else that doesn't run JavaScript get the full text; in the browser React takes over the same HTML (`src/entry-client.tsx`). Any static host can serve `dist/`.
 
-The build also writes `robots.txt`, `sitemap.xml` and `llms.txt`. The page's title, description, canonical link, Open Graph and Twitter tags and JSON-LD (Organization, WebSite, Service, FAQPage) come from `src/seo.ts`. Canonical URLs use `brand.siteUrl` in `src/brand.ts`, so update it if the live domain changes. The share image is `public/og-image.png`.
+The build also writes `robots.txt`, `sitemap.xml` and `llms.txt`. Each page's title, description, canonical link, Open Graph and Twitter tags and JSON-LD (Organization, Service, FAQPage, Article) come from `src/seo.ts`; canonical URLs use `brand.siteUrl` in `src/brand.ts`, so update it if the live domain changes. The share image is `public/og-image.png`.
 
 ### Deploying to Cloudflare Workers
 
-`wrangler.jsonc` serves `dist/` as static assets on a Worker named `site`. With Workers Builds connected to this repo, use build command `npm run build`, deploy command `npx wrangler deploy` and root directory `/`. To check the config locally: `npm run build && npx wrangler deploy --dry-run`. To run the site and the Worker together locally: `npm run build && npx wrangler dev`.
+`wrangler.jsonc` serves `dist/` as static assets on a Worker named `site`. With Workers Builds connected to this repo, use build command `npm run build`, deploy command `npx wrangler deploy` and root directory `/`. To check the config locally: `npm run build && npx wrangler deploy --dry-run`.
 
 The Worker needs these in the Cloudflare dashboard (Workers & Pages → site → Settings → Variables and Secrets):
 
@@ -27,14 +25,17 @@ The Worker needs these in the Cloudflare dashboard (Workers & Pages → site →
 
 `keep_vars` in `wrangler.jsonc` stops deploys from removing the dashboard variables. For `npx wrangler dev`, copy `.dev.vars.example` to `.dev.vars` (it is gitignored).
 
-### Old addresses
-
-The site used to have more pages. `public/_redirects` sends them to this page with a permanent (301) redirect: `/contact/` to `#contact`, `/how-it-works/` to `#how-we-work`, and `/services/...` and `/use-cases/...` to the top. Old `#book-demo` and `#top-accounts` links scroll to the contact section (`src/legacyLinks.ts`).
-
 ## Make it yours
 
-- **All the page's words:** `src/content/home.ts` holds the hero, the example account, what you get, how we work, the markets line, what we believe and the contact line. The FAQ is in `src/content/faqs.ts`. The page, the structured data and `llms.txt` all read from these two files, so they always agree. House style: no en or em dashes.
-- **The example account:** `exampleAccount` in `src/content/home.ts`, drawn by `src/components/ExampleAccount.tsx`. Brightwell Pay and its people are invented, and the caption under the card says so. Swap in a real account only once the customer agrees.
-- **Brand name, tagline, email and LinkedIn:** `src/brand.ts`. The Databery mark is drawn in `src/components/BerryMark.tsx` (used by `Logo.tsx`, and copied into `public/favicon.svg`). The navbar's turning berry is `src/components/BerryMini.tsx`.
-- **The sections:** one component each in `src/components/` (`Hero`, `ExampleAccount`, `WhatYouGet`, `HowWeWork`, `Beliefs`, `FAQ`, `contact/Contact`), put in order in `src/App.tsx`.
-- **Contact form:** `src/components/contact/ContactForm.tsx`. It asks for name and work email, plus an optional "What do you sell?". It takes the company website from the work email, and asks for it only when someone uses a personal address. It posts JSON to `/api/contact`. `worker/index.ts` checks it (required fields, email and website format, length limits, a hidden honeypot field), then emails it through Resend with reply-to set to the visitor.
+- **Brand name, tagline, email and demo link:** `src/brand.ts`. The Databery mark is drawn in `src/components/BerryMark.tsx` (used by `Logo.tsx`, and copied into `public/favicon.svg`); the 3D berry in Who we are is `src/components/BerryOrb.tsx`.
+- **Accounts shown on the globe:** `src/components/globe/signals.ts`. The companies there are fictional examples. Each entry's `country` must match a name in `world-atlas/countries-110m.json`, and `zoom` sets how far the globe zooms in.
+- **Globe timing and look:** constants at the top of `src/components/globe/GlobeEngine.ts`.
+- **Service lines:** `src/content/services.ts` holds every service: the Ready-to-Buy Program (flagship, with its phases and the Launch and Scale options), Account Intelligence (the Account Sprint and Retainer formats), Named-Account Signal Watch, ICP & Trigger Discovery and Market Entry Research. Each entry has what it is, who it's for, the timeline, what you get and how it works, and the `chooser` list below it feeds "Where to start". The home page's Services section (`src/components/services/ServicesOverview.tsx`), the overview at `/services/` (`ServicesPage.tsx`), each service's page at `/services/<id>/` (`ServicePage.tsx`), the navbar's Services menu, the footer, the structured data and llms.txt all read from it, so a change there shows up everywhere. The example beside each service's "What you get" list is in `src/components/services/ServiceVisuals.tsx`; the companies and people in them are invented.
+- **How it works:** `src/content/engine.ts` describes the Account Intelligence Engine (signal sources, scoring, verification, people mapping, delivery), shown in full at `/how-it-works/` (`src/components/services/EnginePage.tsx`) and as a five-step strip on the services pages.
+- **Contact page:** `/contact/` (`src/components/contact/`), with its copy in `src/content/contact.ts`. Every "Book a demo" and "Book a call" button leads there. The form asks for name and work email, and optionally which services the visitor is interested in (any number, or none), their sales team size and a message. It takes the company website from the work email and asks for it only when someone uses a personal address. "Book a call" on a service's page opens `/contact/?service=<id>`, with that service already selected. Old `#book-demo` links forward to the contact page. Set `demoUrl` in `src/brand.ts` to send every "Book a demo" and "Book a call" button to a booking link (for example Calendly) instead.
+- **Forms (contact, unlock top accounts):** both post JSON to `/api/contact`, which `worker/index.ts` validates (required fields, email and website format, length limits, services from the list, a hidden honeypot field) and emails through Resend, with reply-to set to the visitor. A contact email's subject names the services picked.
+- **Industries and use cases:** `src/content/industries.ts`. One entry per industry (nine, including ERP testing) feeds both the "Different markets send different signals" explorer and the use cases strip, and gives each industry its own use case page (`/use-cases/<id>/`; links inside the site open it as a panel at `#use-case-<id>`). Each entry holds what we watch in that market and who we help you reach, plus a `useCase`: one company described by what it sells, its specific problem, how we solve it, the signals used and the outcome. There are no client names or results figures; add real ones only once customers approve them. Icons and accent colors are in `src/components/usecases/industryStyle.ts`, the generated artwork in `src/components/usecases/IndustryArt.tsx`, and the icon for each signal is picked in `src/components/signalIcon.ts`.
+- **Who we are:** `src/components/About.tsx`. The copy describes the product's approach; add your own story (when and why you started, the team, where you work).
+- **Accounts in the "This is what your active targets look like" carousel:** `src/components/LiveAccounts.tsx`. They show the format of an account brief; the companies and people are invented, and the caption says the names are illustrative.
+- **"See my top accounts" flow:** `src/components/accounts/`. The scan steps are in `AccountsFlow.tsx` and the locked preview rows in `ResultsStep.tsx`. It opens from the URL hash (`#top-accounts`), so any link can open it and the browser's Back button closes it.
+- **Company logo on the scan screen:** loaded from Google's public favicon service using the website the visitor typed, with a lettered tile as fallback.
