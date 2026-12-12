@@ -63,17 +63,10 @@
       0 30px 38px -20px rgba(0, 0, 0, 0.5);
     text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 8px rgba(0, 0, 0, 0.7);
     outline: none;
+    overflow: hidden;
   }
-  /* Gloss band across the top; it slides as the button tilts. */
-  .talk::before {
-    content: '';
-    position: absolute;
-    left: 7%; right: 7%; top: 4px; height: 44%;
-    border-radius: 999px;
-    background: linear-gradient(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.05) 70%, rgba(255, 255, 255, 0));
-    transform: translateX(var(--gx));
-    pointer-events: none;
-  }
+  /* The skin: shapes drift beneath the surface and the gloss ripples over them (drawn by the script). */
+  .skin { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
   /* Curved glint on the left end. */
   .talk::after {
     content: '';
@@ -120,7 +113,7 @@
 <body>
   <div class="stage">
     <div class="floor" id="floor"></div>
-    <a class="talk" id="talk" href="/#book-demo"><i class="spec"></i><span>let’s talk</span></a>
+    <a class="talk" id="talk" href="/#book-demo"><canvas class="skin" id="skin" aria-hidden="true"></canvas><i class="spec"></i><span>let’s talk</span></a>
   </div>
   <!-- The goo at the root is drawn soft and then thresholded, so it fuses like a real liquid. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -137,9 +130,9 @@
 <script>
 {
   const $ = (id) => document.getElementById(id);
-  const btn = $('talk'), floor = $('floor'), cur = $('cursor');
+  const btn = $('talk'), floor = $('floor'), cur = $('cursor'), skin = $('skin');
   const gooCv = $('goo'), silkCv = $('silk'), frontCv = $('front');
-  const g = gooCv.getContext('2d'), sk = silkCv.getContext('2d'), fr = frontCv.getContext('2d');
+  const g = gooCv.getContext('2d'), sk = silkCv.getContext('2d'), fr = frontCv.getContext('2d'), sc = skin.getContext('2d');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // While the venom holds the cursor, the real one is hidden and a look-alike is drawn where the venom drags it.
@@ -153,12 +146,17 @@
   const BODY = isMac ? { x: 6, y: 10 } : { x: 4.5, y: 8 };
 
   const TAU = Math.PI * 2;
-  const INK = '#070707';
+  const INK = '#060607';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const rand = (a, b) => a + Math.random() * (b - a);
   const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (x) => x * x * (3 - 2 * x);
 
-  let W = 0, H = 0, dpr = 1;
+  let W = 0, H = 0, dpr = 1, SW = 0, SH = 0;
+  function sizeSkin() {
+    SW = btn.offsetWidth; SH = btn.offsetHeight;
+    skin.width = Math.round(SW * dpr); skin.height = Math.round(SH * dpr);
+  }
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
@@ -166,9 +164,12 @@
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
       c.style.width = W + 'px'; c.style.height = H + 'px';
     }
+    sizeSkin();
   }
   resize();
   addEventListener('resize', resize);
+  const skinObserver = new ResizeObserver(sizeSkin);
+  skinObserver.observe(btn);
 
   /* ---------- pointer ---------- */
   const ptr = { x: -999, y: -999, present: false, down: false, touch: false };
@@ -192,7 +193,7 @@
   function pill() {
     const r = btn.getBoundingClientRect();
     const rad = r.height / 2;
-    return { x1: r.left + rad, x2: r.right - rad, cy: r.top + rad, r: rad };
+    return { x1: r.left + rad, x2: r.right - rad, cy: r.top + rad, r: rad, left: r.left, top: r.top, w: r.width, h: r.height };
   }
   function nearest(p, x, y) {
     const cx = clamp(x, p.x1, p.x2);
@@ -202,84 +203,158 @@
     return { x: cx + nx * p.r, y: p.cy + ny * p.r, nx, ny, d: d - p.r };
   }
 
-  /* ---------- tentacles: ropes of particles; the big ones coil around the cursor ---------- */
-  const SEG = 20, COIL = 5;
+  /* ---------- the living button: shapes drifting under its skin ---------- */
+  const blobs = [0, 1, 2].map(() => ({
+    ax: rand(0.32, 0.44), fx: rand(0.16, 0.3), px: rand(0, TAU),
+    ay: rand(0.2, 0.32), fy: rand(0.25, 0.45), py: rand(0, TAU),
+    r: rand(0.36, 0.52), fr: rand(0.4, 0.8), pr: rand(0, TAU),
+    u: 0.5, v: 0.5, rad: 0.4,
+  }));
+  const ripples = [];
+  let nextRipple = 2;
+  function updateRipples(dt) {
+    if (reduceMotion) return;
+    nextRipple -= dt;
+    if (nextRipple <= 0) { ripples.push({ u: rand(0.25, 0.75), v: rand(0.45, 0.7), age: 0, life: rand(2.2, 3) }); nextRipple = rand(3, 5.5); }
+    for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].age += dt; if (ripples[i].age > ripples[i].life) ripples.splice(i, 1); }
+  }
+  function updateBlobs(t, pull, pu, pv) {
+    blobs.forEach((b, i) => {
+      const u = 0.5 + b.ax * Math.sin(t * b.fx + b.px), v = 0.5 + b.ay * Math.sin(t * b.fy + b.py);
+      const k = i === 0 ? pull : pull * 0.45;      // they gather where the venom is about to leave
+      b.u = lerp(u, pu, k); b.v = lerp(v, pv, k);
+      b.rad = b.r * (0.85 + 0.15 * Math.sin(t * b.fr + b.pr)) * (1 + 0.2 * k);
+    });
+  }
+  function drawSkin(t) {
+    sc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sc.clearRect(0, 0, SW, SH);
+    for (const b of blobs) {
+      const x = b.u * SW, y = b.v * SH, r = b.rad * SH;
+      let gr = sc.createRadialGradient(x, y + r * 0.4, 0, x, y + r * 0.4, r * 1.15);
+      gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      sc.fillStyle = gr; sc.fillRect(0, 0, SW, SH);
+      gr = sc.createRadialGradient(x - r * 0.15, y - r * 0.42, 0, x - r * 0.15, y - r * 0.42, r * 0.85);
+      gr.addColorStop(0, 'rgba(255,255,255,0.26)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      sc.fillStyle = gr; sc.fillRect(0, 0, SW, SH);
+      // a sharp wet glint on its crown
+      sc.save();
+      sc.translate(x - r * 0.12, y - r * 0.5);
+      sc.scale(1, 0.32);
+      gr = sc.createRadialGradient(0, 0, 0, 0, 0, r * 0.42);
+      gr.addColorStop(0, 'rgba(255,255,255,0.42)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      sc.fillStyle = gr;
+      sc.beginPath(); sc.arc(0, 0, r * 0.42, 0, TAU); sc.fill();
+      sc.restore();
+    }
+    // now and then a slow ripple spreads across the surface
+    for (const rp of ripples) {
+      const k = rp.age / rp.life;
+      if (k >= 1) continue;
+      const R = (0.15 + k * 0.9) * SW * 0.5;
+      sc.save();
+      sc.translate(rp.u * SW, rp.v * SH);
+      sc.scale(1, 0.42);
+      sc.strokeStyle = `rgba(255,255,255,${0.16 * Math.sin(Math.PI * k)})`;
+      sc.lineWidth = 2.2;
+      sc.beginPath(); sc.arc(0, 0, R, Math.PI * 1.05, Math.PI * 1.95); sc.stroke();
+      sc.restore();
+    }
+    // the gloss across the top ripples, and bends where something swells underneath
+    sc.save();
+    sc.beginPath();
+    if (sc.roundRect) sc.roundRect(SW * 0.06, 4, SW * 0.88, SH * 0.56, SH * 0.26); else sc.rect(SW * 0.06, 4, SW * 0.88, SH * 0.56);
+    sc.clip();
+    sc.beginPath();
+    sc.moveTo(0, 0);
+    for (let i = 0; i <= 28; i++) {
+      const x = (i / 28) * SW;
+      let y = SH * 0.42 + Math.sin((x / SW) * TAU * 1.3 - t * 0.9) * 3.2;
+      for (const b of blobs) {
+        const dx = (x - b.u * SW) / (b.rad * SH);
+        y += Math.exp(-dx * dx * 1.6) * (1 - b.v) * 9;
+      }
+      sc.lineTo(x, y);
+    }
+    sc.lineTo(SW, 0);
+    sc.closePath();
+    const lg = sc.createLinearGradient(0, 4, 0, SH * 0.55);
+    lg.addColorStop(0, 'rgba(255,255,255,0.3)'); lg.addColorStop(0.7, 'rgba(255,255,255,0.05)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    sc.fillStyle = lg;
+    sc.fill();
+    sc.restore();
+  }
+
+  /* ---------- tentacles: ropes of particles, three of them ending in claws ---------- */
+  const SEG = 18;
   const DEF = [
-    // each coil is a tilted, flattened loop around a different part of the arrow, like a band wrapped round it
-    { w0: 12, w1: 2.4, spread: -0.25, coil: 1, r: 15, ratio: 0.42, rot: -0.5, cox: 1, coy: -3, sweep: 4.4, eOff: -0.4, stiff: 320, delay: 0 },
-    { w0: 11, w1: 2.2, spread: 0.3, coil: -1, r: 16, ratio: 0.45, rot: 0.65, cox: 2, coy: 7, sweep: 4, eOff: 0.5, stiff: 300, delay: 0.05 },
-    { w0: 9, w1: 2, spread: 0.05, coil: 1, r: 13, ratio: 0.5, rot: 1.4, cox: 0, coy: 2, sweep: 3.6, eOff: 0.1, stiff: 340, delay: 0.09 },
-    { w0: 5, w1: 1, spread: -0.8, coil: -1, r: 19, ratio: 0.4, rot: -1.2, cox: 3, coy: 4, sweep: 3, eOff: -0.9, stiff: 380, delay: 0.12 },
-    { w0: 4.5, w1: 0.9, spread: 0.85, coil: 1, r: 20, ratio: 0.36, rot: 0.2, cox: 1, coy: 10, sweep: 2.8, eOff: 1, stiff: 380, delay: 0.15 },
-    { w0: 4, w1: 0.8, spread: -0.5, coil: 0, stiff: 420, delay: 0.17, snapAt: 0.55 },
-    { w0: 3.5, w1: 0.7, spread: 0.6, coil: 0, stiff: 420, delay: 0.2, snapAt: 0.7 },
+    // one arm ends in a clawed hand; two more tentacles fuse into its wrist
+    { kind: 'grip', w0: 14, w1: 4.6, spread: 0, gOff: 0, gripR: 14, fingers: [-1, -0.35, 0.35, 1], stiff: 260, delay: 0 },
+    { kind: 'merge', w0: 10, w1: 2.6, spread: 0.55, mj: SEG - 2, mo: 1.5, stiff: 240, delay: 0.06 },
+    { kind: 'merge', w0: 8.5, w1: 2.2, spread: -0.6, mj: SEG - 3, mo: -1.5, stiff: 250, delay: 0.1 },
   ];
   const strands = DEF.map((d) => ({
     ...d,
-    F: d.coil ? SEG - COIL : SEG,            // particles before the coil
-    curl: rand(-0.6, 0.6), slack: rand(1.03, 1.2), phase: rand(0, TAU),
-    wAmp: rand(0.6, 1.5), wLen: rand(0.8, 1.6), wSpd: rand(0.4, 0.8) * (Math.random() < 0.5 ? -1 : 1),
-    offX: rand(-10, 10), offY: rand(-8, 12),
+    curl: rand(-0.4, 0.4), slack: rand(1.03, 1.12), phase: rand(0, TAU),
+    wAmp: rand(0.7, 1.3), wLen: rand(0.8, 1.4), wSpd: rand(0.35, 0.7) * (Math.random() < 0.5 ? -1 : 1),
+    // a few small spines along the thick ones
+    cilia: d.kind !== 'feeler' ? [0.24, 0.42, 0.6].map((s, i) => ({ s: s + rand(-0.04, 0.04), side: i % 2 ? -1 : 1, len: rand(5, 8), ph: rand(0, TAU) })) : [],
     x: new Float32Array(SEG + 1), y: new Float32Array(SEG + 1),
     ox: new Float32Array(SEG + 1), oy: new Float32Array(SEG + 1),
-    p0x: new Float32Array(COIL + 1), p0y: new Float32Array(COIL + 1),
-    p1x: new Float32Array(COIL + 1), p1y: new Float32Array(COIL + 1),
-    r0x: 0, r0y: 0, r1x: 0, r1y: 0,
-    mode: 'off', t: 0, reach: 0, reachV: 0, nat: 0, wrap: 0, te: 0, tm: 0, ccx: 0, ccy: 0,
+    r0x: 0, r0y: 0, r1x: 0, r1y: 0, t0x: 0, t0y: 0, t1x: 0, t1y: 0,
+    mode: 'off', t: 0, reach: 0, reachV: 0, nat: 0, grip: 0, gx: 0, gy: 0, mx: 0, my: 0, mInit: false,
   }));
-  const WSUM = strands.reduce((s, st) => s + st.w0, 0);
+  const WSUM = strands.reduce((s, st) => s + (st.kind !== 'feeler' ? st.w0 : 0), 0);
+  const HAND = strands[0];
   const drops = [];
 
   function place(st, x, y) {
     st.x.fill(x); st.y.fill(y); st.ox.fill(x); st.oy.fill(y);
-    st.p0x.fill(x); st.p0y.fill(y); st.p1x.fill(x); st.p1y.fill(y);
-    st.r0x = st.r1x = x; st.r0y = st.r1y = y;
+    st.r0x = st.r1x = st.t0x = st.t1x = x;
+    st.r0y = st.r1y = st.t0y = st.t1y = y;
   }
-  function ropeLength(st, to = SEG) {
+  function ropeLength(st) {
     let len = 0;
-    for (let j = 0; j < to; j++) len += Math.hypot(st.x[j + 1] - st.x[j], st.y[j + 1] - st.y[j]);
+    for (let j = 0; j < SEG; j++) len += Math.hypot(st.x[j + 1] - st.x[j], st.y[j + 1] - st.y[j]);
     return len;
   }
 
   let hPrev = 1 / 240;
   function snapStrand(st, quiet) {
     if (st.mode === 'off' || st.mode === 'recoil') return;
-    st.nat = ropeLength(st) * 0.9;
     st.mode = 'recoil';
-    if (quiet || st.w0 < 4) return;
+    if (quiet || st.kind === 'feeler') return;
     const inv = 0.5 / hPrev;
-    for (let j = st.F - 4; j <= SEG; j += 2) {
+    for (let j = SEG - 6; j <= SEG; j += 2) {
       drops.push({
         x: st.x[j], y: st.y[j],
         vx: (st.x[j] - st.ox[j]) * inv + rand(-60, 60), vy: (st.y[j] - st.oy[j]) * inv - rand(20, 90),
-        r: rand(2.2, st.w0 > 8 ? 3.6 : 2.8), life: rand(0.8, 1.2),
+        r: rand(2.2, st.w0 > 9 ? 3.6 : 2.8), life: rand(0.8, 1.2),
       });
     }
   }
 
   function stepRope(st, h, ratio, f) {
-    const damp = Math.pow(0.08, h);
-    const grav = 380 * h * h;
+    const damp = Math.pow(0.07, h);
+    const grav = 360 * h * h;
     const free = st.mode === 'recoil';
     st.x[0] = lerp(st.r0x, st.r1x, f); st.y[0] = lerp(st.r0y, st.r1y, f);
     st.ox[0] = st.x[0]; st.oy[0] = st.y[0];
-    const firstPin = free ? SEG + 1 : st.F;
-    for (let j = firstPin; j <= SEG; j++) {
-      const k = j - st.F;
-      st.ox[j] = st.x[j]; st.oy[j] = st.y[j];
-      st.x[j] = lerp(st.p0x[k], st.p1x[k], f); st.y[j] = lerp(st.p0y[k], st.p1y[k], f);
+    if (!free) {
+      st.ox[SEG] = st.x[SEG]; st.oy[SEG] = st.y[SEG];
+      st.x[SEG] = lerp(st.t0x, st.t1x, f); st.y[SEG] = lerp(st.t0y, st.t1y, f);
     }
-    const lastFree = Math.min(firstPin - 1, SEG);
-    for (let j = 1; j <= lastFree; j++) {
+    const last = free ? SEG : SEG - 1;
+    for (let j = 1; j <= last; j++) {
       const vx = (st.x[j] - st.ox[j]) * damp * ratio, vy = (st.y[j] - st.oy[j]) * damp * ratio;
       st.ox[j] = st.x[j]; st.oy[j] = st.y[j];
       st.x[j] += vx; st.y[j] += vy + grav;
     }
-    const rest = Math.max(st.nat, 0.5) / (free ? SEG : st.F);
+    const rest = Math.max(st.nat, 0.5) / SEG;
     for (let it = 0; it < 6; it++) {
       for (let j = 0; j < SEG; j++) {
-        const wa = j === 0 || j >= firstPin ? 0 : 1;
-        const wb = j + 1 >= firstPin ? 0 : 1;
+        const wa = j === 0 ? 0 : 1;
+        const wb = j + 1 === SEG && !free ? 0 : 1;
         if (!(wa + wb)) continue;
         const dx = st.x[j + 1] - st.x[j], dy = st.y[j + 1] - st.y[j];
         const d = Math.hypot(dx, dy) || 1e-6;
@@ -293,6 +368,7 @@
   /* ---------- shapes ---------- */
   const SUB = 3, MAXS = SEG * SUB + 1;
   const sx = new Float32Array(MAXS), sy = new Float32Array(MAXS), sw = new Float32Array(MAXS), gw = new Float32Array(MAXS);
+  const LX = -0.42, LY = -0.91;   // light from above, a little to the left
   function sample(st) {
     let m = 0;
     const X = st.x, Y = st.y;
@@ -308,18 +384,18 @@
     sx[m] = X[SEG]; sy[m] = Y[SEG];
     return m + 1;
   }
-  function fillRange(c, m, from, to, wArr) {
+  // a tapered ribbon through points X,Y with widths Wd; off/scale shift and narrow it toward the light
+  function ribbon(c, X, Y, Wd, from, to, n, off = 0, scale = 1) {
     c.beginPath();
     let nx = 0, ny = 0;
     for (let pass = 0; pass < 2; pass++) {
       for (let q = from; q <= to; q++) {
         const k = pass === 0 ? q : to + from - q;
-        const a = Math.max(0, k - 1), b = Math.min(m - 1, k + 1);
-        const tx = sx[b] - sx[a], ty = sy[b] - sy[a];
-        const tl = Math.hypot(tx, ty);
-        if (tl > 1e-4) { nx = -ty / tl; ny = tx / tl; }
-        const o = wArr[k] * (pass === 0 ? 0.5 : -0.5);
-        const x = sx[k] + nx * o, y = sy[k] + ny * o;
+        const a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1);
+        const tx = X[b] - X[a], ty = Y[b] - Y[a], tl = Math.hypot(tx, ty);
+        if (tl > 1e-4) { nx = -ty / tl; ny = tx / tl; if (off && nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; } }
+        const o = Wd[k] * (off + (pass === 0 ? 0.5 : -0.5) * scale);
+        const x = X[k] + nx * o, y = Y[k] + ny * o;
         if (q === from && pass === 0) c.moveTo(x, y); else c.lineTo(x, y);
       }
     }
@@ -328,86 +404,160 @@
   }
 
   // state the drawing reads
-  let heave = 0, gulpS = -1, strain = 0;
+  let heave = 0, gulpS = -1, strain = 0, amt = 0;
 
-  function shapeStrand(st, t, writhe) {
+  function shapeStrand(st, t) {
     const m = sample(st);
-    const fEnd = st.mode === 'recoil' ? m - 1 : st.F * SUB;
-    // living undulation along the free part (drawn, not simulated, so it stays perfectly smooth)
-    if (writhe > 0 && st.mode !== 'recoil' && fEnd > 3) {
+    const fEnd = m - 1;
+    // a living undulation, drawn rather than simulated so it stays perfectly smooth
+    if (st.mode !== 'recoil') {
       const dx = sx[fEnd] - sx[0], dy = sy[fEnd] - sy[0], dl = Math.hypot(dx, dy) || 1;
       const nx = -dy / dl, ny = dx / dl;
-      const A = (st.w0 > 8 ? 3.5 : 3) * st.wAmp * writhe * Math.min(1, dl / 60);
+      const calm = st.kind !== 'feeler' ? 1 - 0.7 * strain : 1;
+      const A = (st.kind !== 'feeler' ? 3 : 4) * st.wAmp * calm * amt * Math.min(1, dl / 60) * (reduceMotion ? 0 : 1);
       for (let k = 1; k < fEnd; k++) {
         const u = k / fEnd;
         const o = A * Math.sin(TAU * (u * st.wLen - t * st.wSpd) + st.phase) * Math.sin(Math.PI * u);
         sx[k] += nx * o; sy[k] += ny * o;
       }
     }
-    const freeLen = ropeLength(st, Math.min(st.F, SEG));
-    const cStart = st.F * SUB;
-    const thin = st.mode === 'hold' ? clamp(Math.sqrt(Math.max(st.nat, 1) / Math.max(freeLen, 1)), 0.55, 1.05) : 1;
+    const len = ropeLength(st);
+    const thin = st.mode === 'hold' ? clamp(Math.sqrt(Math.max(st.nat, 1) / Math.max(len, 1)), 0.55, 1.05) : 1;
     for (let k = 0; k < m; k++) {
       const s = k / (m - 1);
-      let w = (st.w1 + (st.w0 - st.w1) * Math.pow(1 - s, 1.35)) * thin;
-      if (st.coil && st.mode !== 'recoil' && k >= cStart) {
-        // the coil itself is lean, so the cursor stays visible inside it
-        const u = (k - cStart) / Math.max(1, m - 1 - cStart);
-        w = lerp(st.w0 > 8 ? 2.8 : 1.5, st.w1 * 0.8, u);
-      }
-      // each tug: the muscles thicken and a gulp travels down toward the button
-      if (st.w0 > 8 && gulpS > -0.2) w *= 1 + 0.45 * Math.exp(-(((s - gulpS) / 0.07) ** 2));
-      w *= 1 + 0.12 * heave;
-      sw[k] = Math.max(0.6, w);
+      let w = (st.w1 + (st.w0 - st.w1) * Math.pow(1 - s, 1.3)) * thin;
+      // each draw: the muscle thickens and a gulp travels down toward the button
+      if (st.kind !== 'feeler' && gulpS > -0.2) w *= 1 + 0.38 * Math.exp(-(((s - gulpS) / 0.08) ** 2));
+      if (st.kind !== 'feeler') w *= 1 + 0.1 * heave;
+      sw[k] = Math.max(0.5, w);
     }
     return m;
   }
   function gooBase(st, m) {
     let end = 1, acc = 0;
-    const cap = Math.min(26, ropeLength(st) * 0.3);
+    const cap = Math.min(24, ropeLength(st) * 0.3);
     while (end < m - 1 && acc < cap) { acc += Math.hypot(sx[end] - sx[end - 1], sy[end] - sy[end - 1]); end++; }
-    for (let k = 0; k <= end; k++) gw[k] = (st.w0 * 1.3 + 4) * Math.pow(1 - k / end, 1.3) + sw[k];
-    fillRange(g, m, 0, end, gw);
+    for (let k = 0; k <= end; k++) gw[k] = (st.w0 * 1.2 + 4) * Math.pow(1 - k / end, 1.3) + sw[k];
+    g.fillStyle = INK;
+    ribbon(g, sx, sy, gw, 0, end, m);
   }
-  function shine(m, to, alpha) {
-    sk.strokeStyle = `rgba(255,255,255,${alpha})`;
-    sk.lineWidth = 1.3;
-    sk.beginPath();
-    let started = false;
-    for (let k = 2; k < Math.min(m - 1, to); k++) {
-      const tx = sx[k + 1] - sx[k - 1], ty = sy[k + 1] - sy[k - 1], tl = Math.hypot(tx, ty);
-      if (tl < 1e-4) continue;
-      let nx = -ty / tl, ny = tx / tl;
-      if (ny > 0) { nx = -nx; ny = -ny; }
-      if (sw[k] < 5) { started = false; continue; }
-      const o = sw[k] * 0.24;
-      if (!started) { sk.moveTo(sx[k] + nx * o, sy[k] + ny * o); started = true; } else sk.lineTo(sx[k] + nx * o, sy[k] + ny * o);
+  // body, a soft sheen, glints that slide along it, and an oily, faintly iridescent rim
+  function drawTentacle(st, m, t) {
+    if (st.kind !== 'feeler') { g.fillStyle = INK; ribbon(g, sx, sy, sw, 0, m - 2, m); }
+    sk.fillStyle = INK;
+    ribbon(sk, sx, sy, sw, 0, m - 1, m);
+    if (st.mode === 'off') return;
+    const big = st.w0 > 6;
+    if (big) {
+      sk.fillStyle = `rgba(255,255,255,${0.07 * amt})`;
+      ribbon(sk, sx, sy, sw, 1, Math.floor(m * 0.85), m, 0.18, 0.32);
+      sk.strokeStyle = `rgba(255,255,255,${0.36 * amt})`;
+      sk.lineWidth = 1;
+      sk.beginPath();
+      let on = false;
+      for (let k = 2; k < m - 2; k++) {
+        const s = k / (m - 1);
+        const lit = sw[k] > 4 && Math.sin(s * 11 - t * 1.6 + st.phase) > 0.55;
+        if (!lit) { on = false; continue; }
+        const tx = sx[k + 1] - sx[k - 1], ty = sy[k + 1] - sy[k - 1], tl = Math.hypot(tx, ty) || 1;
+        let nx = -ty / tl, ny = tx / tl;
+        if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; }
+        const x = sx[k] + nx * sw[k] * 0.27, y = sy[k] + ny * sw[k] * 0.27;
+        if (!on) { sk.moveTo(x, y); on = true; } else sk.lineTo(x, y);
+      }
+      sk.stroke();
     }
-    sk.stroke();
+    if (!big) return;
+    sk.lineWidth = 1.4;
+    for (let k0 = 1; k0 < m - 2; k0 += 4) {
+      const k1 = Math.min(m - 2, k0 + 4);
+      if (sw[k0] < 2.2) continue;
+      const s = k0 / (m - 1);
+      const hue = 215 + 30 * Math.sin(s * 3.2 + t * 0.5 + st.phase);
+      sk.strokeStyle = `hsla(${hue.toFixed(0)},45%,70%,${0.2 * amt})`;
+      sk.beginPath();
+      for (let k = k0; k <= k1; k++) {
+        const tx = sx[k + 1] - sx[k - 1], ty = sy[k + 1] - sy[k - 1], tl = Math.hypot(tx, ty) || 1;
+        let nx = -ty / tl, ny = tx / tl;
+        if (nx * LX + ny * LY > 0) { nx = -nx; ny = -ny; }
+        const x = sx[k] + nx * sw[k] * 0.4, y = sy[k] + ny * sw[k] * 0.4;
+        if (k === k0) sk.moveTo(x, y); else sk.lineTo(x, y);
+      }
+      sk.stroke();
+    }
   }
-  // the part of a coil that passes in front of the cursor
-  function drawFront(st, m) {
-    if (!st.coil || st.w0 < 8 || st.mode !== 'hold' || st.wrap < 0.2) return;
-    const from = st.F * SUB;
-    let run = -1;
-    for (let k = from; k <= m; k++) {
-      let front = false;
-      if (k < m) {
-        // angle in the loop's own (tilted, flattened) frame
-        const dx = sx[k] - st.ccx, dy = sy[k] - st.ccy, c = Math.cos(st.rot), s = Math.sin(st.rot);
-        front = Math.cos(Math.atan2((-s * dx + c * dy) / st.ratio, c * dx + s * dy) - st.tm) > 0.55;
+  const cx_ = new Float32Array(7), cy_ = new Float32Array(7), cw_ = new Float32Array(7);
+  function drawCilia(st, m, t) {
+    if (st.mode !== 'hold' || amt < 0.3) return;
+    sk.fillStyle = INK;
+    for (const ci of st.cilia) {
+      const k = clamp(Math.round(ci.s * (m - 1)), 1, m - 2);
+      if (sw[k] < 3) continue;
+      const tx = sx[k + 1] - sx[k - 1], ty = sy[k + 1] - sy[k - 1], tl = Math.hypot(tx, ty) || 1;
+      const ux = tx / tl, uy = ty / tl, nx = -uy * ci.side, ny = ux * ci.side;
+      const bx = sx[k] + nx * sw[k] * 0.42, by = sy[k] + ny * sw[k] * 0.42;
+      const sway = reduceMotion ? 0 : 0.35 * Math.sin(t * 2.1 + ci.ph);
+      for (let i = 0; i <= 6; i++) {
+        const u = i / 6;
+        const a = -0.75 * ci.side + sway * u - 0.5 * u * ci.side;     // leans back toward the button, curling
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const dx = nx * ca - ny * sa, dy = nx * sa + ny * ca;
+        cx_[i] = bx + dx * ci.len * u; cy_[i] = by + dy * ci.len * u;
+        cw_[i] = lerp(1.8, 0.3, u);
       }
-      if (front && run < 0) run = k;
-      if (!front && run >= 0) {
-        if (k - 1 > run) fillRange(fr, m, Math.max(from, run - 1), k - 1, sw);
-        run = -1;
+      ribbon(sk, cx_, cy_, cw_, 0, 6, 7);
+    }
+  }
+  // claws: open while reaching, then the fingers close round the cursor (inner ones pass in front of it)
+  const FN = 10;
+  const fx = new Float32Array(FN + 1), fy = new Float32Array(FN + 1), fw = new Float32Array(FN + 1);
+  function drawClaw(st) {
+    if (st.kind !== 'grip' || st.mode === 'off') return;
+    const ex = st.x[SEG], ey = st.y[SEG];
+    const gripE = smooth(clamp(st.grip, 0, 1));
+    const open = st.mode === 'recoil' ? clamp(st.nat / 60, 0, 1) : 1;
+    const Gx = st.gx, Gy = st.gy;
+    const dGx = Gx - ex, dGy = Gy - ey, dl = Math.hypot(dGx, dGy) || 1;
+    const ux = dGx / dl, uy = dGy / dl;
+    const thE = Math.atan2(ey - Gy, ex - Gx);
+    for (const s of st.fingers) {
+      const side = s < 0 ? -1 : 1, as = Math.abs(s);
+      const Rf = (8 + 3 * as) * (1 - 0.07 * heave);
+      const sweep = 1.95 - 0.5 * as;
+      const L = (13 + 4 * (1 - as)) * open;
+      const spl = side * (0.45 + 0.7 * as);
+      const ox = ux * Math.cos(spl) - uy * Math.sin(spl), oy = ux * Math.sin(spl) + uy * Math.cos(spl);
+      for (let k = 0; k <= FN; k++) {
+        const u = k / FN;
+        const ci = -side * u * u * 0.7;
+        const dx = ox * Math.cos(ci) - oy * Math.sin(ci), dy = ox * Math.sin(ci) + oy * Math.cos(ci);
+        const opx = ex + dx * L * u, opy = ey + dy * L * u;
+        const e = smooth(Math.min(1, u * 2.2));
+        const ang = thE + side * sweep * u;
+        const rad = lerp(dl, Rf, e);
+        const clx = Gx + Math.cos(ang) * rad * lerp(1, 0.85, e), cly = Gy + Math.sin(ang) * rad * lerp(1, 1.05, e);
+        fx[k] = lerp(opx, clx, gripE); fy[k] = lerp(opy, cly, gripE);
+        fw[k] = lerp(st.w1 * 0.72, 0.55, Math.pow(u, 0.75));
+      }
+      const front = as < 0.6 && gripE > 0.35;
+      const c = front ? fr : sk;
+      c.fillStyle = INK;
+      ribbon(c, fx, fy, fw, 0, FN, FN + 1);
+      if (front) {
+        // a wet glint on the fingers that cross the cursor
+        c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 0.7;
+        c.beginPath(); c.moveTo(fx[3], fy[3] - 0.6);
+        for (let k = 4; k <= 7; k++) c.lineTo(fx[k], fy[k] - 0.6);
+        c.stroke();
       }
     }
+    sk.fillStyle = INK;
+    sk.beginPath(); sk.arc(ex, ey, st.w1 * 0.62, 0, TAU); sk.fill();
   }
 
   /* ---------- state ---------- */
   let state = 'idle';      // idle → attached → cooldown → idle
-  let stateT = 0, amt = 0, pressAmt = 0;
+  let stateT = 0, pressAmt = 0;
   let q = null, a = null;
   let caught = false, caughtT = 0, reel = 0, consumed = false;
   const fake = { ret: false, retT: 0, x: 0, y: 0, vx: 0, vy: 0 };
@@ -415,17 +565,12 @@
   const tug = { x: 0, y: 0, vx: 0, vy: 0, s: 1, vs: 0 };
   const tilt = { rx: 0, vrx: 0, ry: 0, vry: 0 };
 
-  function coilPoint(st, ang, rad) {
-    const c = Math.cos(st.rot), s = Math.sin(st.rot);
-    const lx = Math.cos(ang) * rad, ly = Math.sin(ang) * rad * st.ratio;
-    return [st.ccx + c * lx - s * ly, st.ccy + s * lx + c * ly];
-  }
   function showFake(on) {
     document.documentElement.classList.toggle('caught', on);
     cur.style.display = on ? 'block' : 'none';
   }
   function rootOf(st) {
-    const spread = 2 + 13 * amt;
+    const spread = 2 + 12 * amt;
     return { x: a.x - a.nx * 4 - a.ny * st.spread * spread, y: a.y - a.ny * 4 + a.nx * st.spread * spread };
   }
   function releaseAll(quiet) {
@@ -434,7 +579,7 @@
     state = 'cooldown'; stateT = 0;
   }
 
-  // pulled onto the button: a click anywhere presses it
+  // reeled onto the button: a click anywhere presses it
   let forwarding = false;
   document.addEventListener('click', (e) => {
     if (forwarding || !caught || ptr.touch) return;
@@ -449,6 +594,7 @@
     const dt = Math.min((now - last) / 1000, 1 / 20);
     last = now;
     const t = now / 1000;
+    const tb = reduceMotion ? 0 : t;
     stateT += dt;
 
     const ENGAGE = 110;
@@ -462,48 +608,47 @@
     const distM = ptr.present ? nearest(p, ptr.x, ptr.y).d : Infinity;
     if (!isFinite(prevDist)) prevDist = distM;
 
-    // the venom reels the cursor in, a tug at a time
+    // reeling: a steady draw that swells and eases, about once a second
+    let gripMax = 0;
+    for (const st of strands) if (st.kind === 'grip' && st.mode === 'hold') gripMax = Math.max(gripMax, st.grip);
     if (caught && !ptr.touch) {
       caughtT += dt;
-      const P = 0.95, ph = (caughtT % P) / P;
-      heave = reduceMotion ? 0.3 : ph < 0.32 ? Math.sin(Math.PI * ph / 0.32) : 0;
-      gulpS = !reduceMotion && ph < 0.32 ? 1 - (ph / 0.32) * 1.15 : -1;
-      const away = Math.max(0, (distM - prevDist) / Math.max(dt, 1e-3));   // pulling away wins some ground back
-      reel = clamp(reel + dt * (heave * 140 - 8) - away * dt * 0.6, 0, 220);
+      const ph = (caughtT % 1.1) / 1.1;
+      heave = reduceMotion ? 0.4 : 0.5 - 0.5 * Math.cos(TAU * ph);
+      gulpS = reduceMotion ? -1 : 1.05 - ph * 1.25;
+      const away = Math.max(0, (distM - prevDist) / Math.max(dt, 1e-3));   // pulling away wins ground back
+      reel = clamp(reel + dt * (8 + 36 * heave) * smooth(gripMax) - away * dt * 0.6, 0, 220);
       const am = nearest(p, ptr.x, ptr.y);
       const gap = Math.hypot(am.x - ptr.x, am.y - ptr.y) || 1;
-      const reach = gap + 8;                       // a little past the edge: onto the button
+      const reach = gap + 8;
       const O = Math.min(reel, reach);
       consumed = reel >= reach - 1;
       const tx = ptr.x + ((am.x - ptr.x) / gap) * O, ty = ptr.y + ((am.y - ptr.y) / gap) * O;
-      const k = 160, c = 2 * 0.8 * Math.sqrt(k);
+      const k = 90, c = 2 * 0.95 * Math.sqrt(k);
       fake.vx += (k * (tx - fake.x) - c * fake.vx) * dt; fake.x += fake.vx * dt;
       fake.vy += (k * (ty - fake.y) - c * fake.vy) * dt; fake.y += fake.vy * dt;
       strain = clamp(Math.hypot(ptr.x - fake.x, ptr.y - fake.y) / 150, 0, 1);
     } else {
       heave = 0; gulpS = -1; strain = 0; consumed = false;
     }
-    // let go: the cursor springs back to where the mouse really is
+    // let go: the cursor glides back to where the mouse really is
     if (fake.ret) {
       fake.retT += dt;
-      const k = 520, c = 2 * 0.65 * Math.sqrt(k);
+      const k = 300, c = 2 * 0.9 * Math.sqrt(k);
       fake.vx += (k * (ptr.x - fake.x) - c * fake.vx) * dt; fake.x += fake.vx * dt;
       fake.vy += (k * (ptr.y - fake.y) - c * fake.vy) * dt; fake.y += fake.vy * dt;
-      if ((Math.hypot(ptr.x - fake.x, ptr.y - fake.y) < 1 && Math.hypot(fake.vx, fake.vy) < 40) || fake.retT > 0.5 || !ptr.present) {
+      if ((Math.hypot(ptr.x - fake.x, ptr.y - fake.y) < 0.8 && Math.hypot(fake.vx, fake.vy) < 30) || fake.retT > 0.6 || !ptr.present) {
         fake.ret = false; showFake(false);
       }
     }
     const fakeOn = (caught && !ptr.touch) || fake.ret;
-    const shake = reduceMotion ? 0 : strain * strain * 1.6;
-    const C = fakeOn
-      ? { x: fake.x + Math.sin(t * 47) * shake, y: fake.y + Math.sin(t * 53 + 1) * shake }
-      : { x: ptr.x, y: ptr.y };
+    const C = fakeOn ? { x: fake.x, y: fake.y } : { x: ptr.x, y: ptr.y };
     if (fakeOn) cur.style.transform = `translate(${(C.x - HOT).toFixed(2)}px, ${(C.y - HOT).toFixed(2)}px)`;
-    const Cc = ptr.touch ? C : { x: C.x + BODY.x, y: C.y + BODY.y };
+    const G = ptr.touch ? C : { x: C.x + BODY.x, y: C.y + BODY.y };
 
     // the anchor slides smoothly over the button's edge toward the cursor
     if (ptr.present) {
-      const raw = nearest(p, Cc.x, Cc.y);
+      const raw = nearest(p, G.x, G.y);
       const qx = raw.x + raw.nx * 30, qy = raw.y + raw.ny * 30;
       if (!q) q = { x: qx, y: qy };
       const k = Math.min(1, dt * 12);
@@ -516,20 +661,20 @@
       state = 'attached'; stateT = 0;
       for (const st of strands) {
         const r = rootOf(st);
-        if (st.mode === 'off') { place(st, r.x, r.y); st.reach = 0; st.t = 0; }
+        if (st.mode === 'off') { place(st, r.x, r.y); st.reach = 0; st.t = 0; st.grip = 0; st.mInit = false; }
         else {
-          const d = Math.hypot(Cc.x - r.x, Cc.y - r.y) || 1;
+          const d = Math.hypot(G.x - r.x, G.y - r.y) || 1;
           st.reach = clamp(Math.hypot(st.x[SEG] - r.x, st.y[SEG] - r.y) / d, 0, 1);
           st.t = st.delay;
         }
-        st.mode = 'reach'; st.reachV = 0; st.wrap = 0;
+        st.mode = 'reach'; st.reachV = 0;
       }
     } else if (state === 'attached') {
       if (!ptr.present) { releaseAll(true); fake.ret = false; showFake(false); }
       else if (over) releaseAll(true);
       else if (!caught) {
         if (distM > SNAP) releaseAll(false);
-        else if (strands.some((st) => st.coil && st.mode === 'hold')) {
+        else if (strands.some((st) => st.kind === 'grip' && st.mode === 'hold')) {
           caught = true; caughtT = 0; reel = 0;
           fake.x = ptr.x; fake.y = ptr.y; fake.vx = fake.vy = 0; fake.ret = false;
           if (!ptr.touch) showFake(true);
@@ -537,8 +682,8 @@
       } else if (!ptr.touch) {
         // break free by pulling far enough, or by yanking hard
         const gap = Math.hypot(ptr.x - fake.x, ptr.y - fake.y);
-        if (distM > SNAP || gap > 150 || (mspeed > 2400 && gap > 45)) releaseAll(false);
-        else for (const st of strands) if (!st.coil && strain > st.snapAt) snapStrand(st, false);
+        if (distM > SNAP || gap > 150 || (mspeed > 2600 && gap > 50)) releaseAll(false);
+        else for (const st of strands) if (st.kind === 'feeler' && strain > st.snapAt) snapStrand(st, false);
       } else if (distM > SNAP) releaseAll(false);
     } else if (state === 'cooldown' && stateT > 0.3 && !fake.ret && strands.every((st) => st.mode === 'off')) {
       state = 'idle'; stateT = 0;
@@ -550,49 +695,54 @@
       if (st.mode === 'off' || !a) continue;
       const r = rootOf(st);
       st.r0x = st.r1x; st.r0y = st.r1y; st.r1x = r.x; st.r1y = r.y;
-      st.p0x.set(st.p1x); st.p0y.set(st.p1y);
+      st.t0x = st.t1x; st.t0y = st.t1y;
+      if (st.mode !== 'recoil') { st.gx = G.x; st.gy = G.y; }
+      const rl = Math.hypot(r.x - G.x, r.y - G.y) || 1;
+      const urx = (r.x - G.x) / rl, ury = (r.y - G.y) / rl;
       let ex, ey;
-      if (st.coil) {
-        st.ccx = Cc.x + st.cox; st.ccy = Cc.y + st.coy;
-        st.te = Math.atan2(r.y - st.ccy, r.x - st.ccx) - st.rot + st.eOff;   // it meets the cursor on the side facing the button
-        [ex, ey] = coilPoint(st, st.te, st.r);
+      if (st.kind === 'merge') {
+        // fuse into the hand's wrist (smoothed, so it never jumps while the hand is still reaching)
+        const j = HAND.mode === 'hold' ? st.mj : SEG;
+        const hx = HAND.x[j], hy = HAND.y[j];
+        const hx2 = HAND.x[j - 1], hy2 = HAND.y[j - 1], hl = Math.hypot(hx - hx2, hy - hy2) || 1;
+        const tx = hx + (-(hy - hy2) / hl) * st.mo, ty = hy + ((hx - hx2) / hl) * st.mo;
+        if (!st.mInit) { st.mx = tx; st.my = ty; st.mInit = true; }
+        const k = Math.min(1, dt * 30);
+        st.mx += (tx - st.mx) * k; st.my += (ty - st.my) * k;
+        ex = st.mx; ey = st.my;
       } else {
-        ex = Cc.x + st.offX; ey = Cc.y + st.offY;
+        let ang, rad;
+        if (st.kind === 'grip') { ang = st.gOff; rad = st.gripR * (1 - 0.06 * heave); }
+        else { ang = st.orbit + 0.45 * Math.sin(tb * 0.8 + st.phase); rad = st.oR + 7 * Math.sin(tb * 1.25 + st.phase * 1.7); }
+        ex = G.x + (urx * Math.cos(ang) - ury * Math.sin(ang)) * rad;
+        ey = G.y + (urx * Math.sin(ang) + ury * Math.cos(ang)) * rad;
       }
       const dx = ex - r.x, dy = ey - r.y;
       const d = Math.hypot(dx, dy) || 1;
       if (st.mode === 'reach') {
         st.t += dt;
         if (st.t > st.delay) {
-          const c = 2 * 0.5 * Math.sqrt(st.stiff);    // a strike: fast, with a little overshoot
+          const c = 2 * 0.62 * Math.sqrt(st.stiff);
           st.reachV += (st.stiff * (1 - st.reach) - c * st.reachV) * dt;
           st.reach += st.reachV * dt;
         }
-        const rr = clamp(st.reach, 0, 1.12);
-        const arc = reduceMotion ? 0 : Math.sin(Math.PI * clamp(rr, 0, 1)) * st.curl * Math.min(d * 0.35, 50);
-        const tx = r.x + dx * rr - (dy / d) * arc, ty = r.y + dy * rr + (dx / d) * arc;
-        st.p1x.fill(tx); st.p1y.fill(ty);
-        st.nat = Math.hypot(tx - r.x, ty - r.y) * st.slack + 1;
-        if (st.t > st.delay + 0.12 && Math.abs(st.reach - 1) < 0.05 && Math.abs(st.reachV) < 2) { st.mode = 'hold'; st.wrap = 0; }
+        const rr = clamp(st.reach, 0, 1.08);
+        const arc = reduceMotion ? 0 : Math.sin(Math.PI * clamp(rr, 0, 1)) * st.curl * Math.min(d * 0.3, 40);
+        st.t1x = r.x + dx * rr - (dy / d) * arc;
+        st.t1y = r.y + dy * rr + (dx / d) * arc;
+        st.nat = Math.hypot(st.t1x - r.x, st.t1y - r.y) * 1.02 + 1;
+        if (st.t > st.delay + 0.15 && Math.abs(st.reach - 1) < 0.04 && Math.abs(st.reachV) < 1.5) st.mode = 'hold';
       } else if (st.mode === 'hold') {
-        if (st.coil) {
-          st.wrap = Math.min(1, st.wrap + dt / 0.22);
-          const w = st.wrap * st.wrap * (3 - 2 * st.wrap);
-          for (let k = 0; k <= COIL; k++) {
-            const u = k / COIL;
-            const [px, py] = coilPoint(st, st.te + st.coil * st.sweep * w * u, st.r * (1 - 0.25 * u));
-            st.p1x[k] = px; st.p1y[k] = py;
-          }
-          st.tm = st.te + st.coil * st.sweep * w * 0.5;
-        } else { st.p1x[0] = ex; st.p1y[0] = ey; }
-        // the muscles contract on each tug
-        const want = d * (st.slack - heave * 0.1);
-        st.nat += (want - st.nat) * Math.min(1, dt * (heave > 0.05 ? 7 : 2));
+        st.t1x = ex; st.t1y = ey;
+        if (st.kind === 'grip') st.grip = Math.min(1, st.grip + dt / 0.35);
+        const want = d * (st.slack - (st.kind !== 'feeler' ? 0.08 * heave : 0));
+        st.nat += (want - st.nat) * Math.min(1, dt * 2.5);
       } else if (st.mode === 'recoil') {
+        st.grip = Math.max(0, st.grip - dt / 0.12);
         st.nat = Math.max(0, st.nat * Math.exp(-dt * 5) - dt * 50);
         if (st.nat < 1.5) { st.mode = 'off'; continue; }
       }
-      wOut += st.w0 * (st.mode === 'recoil' ? clamp(st.nat / 50, 0, 1) : st.mode === 'reach' ? clamp(st.reach * 1.4, 0, 1) : 1);
+      if (st.kind !== 'feeler') wOut += st.w0 * (st.mode === 'recoil' ? clamp(st.nat / 50, 0, 1) : st.mode === 'reach' ? clamp(st.reach * 1.4, 0, 1) : 1);
     }
     amt += (clamp((wOut / WSUM) * 1.2, 0, 1) - amt) * Math.min(1, dt * 10);
 
@@ -605,11 +755,11 @@
     }
     hPrev = h;
 
-    // button: dragged toward the cursor by the strain, a jolt on each tug, 3D tilt and a gentle float
+    // button: drawn toward the cursor by the strain and each draw, 3D tilt and a gentle float
     pressAmt += ((ptr.down ? 1 : 0) - pressAmt) * Math.min(1, dt * 20);
-    const pull = state === 'attached' && a ? (2 + 9 * strain + 4 * heave) * amt : 0;
+    const pull = state === 'attached' && a ? (2 + 8 * strain + 3 * heave) * amt : 0;
     const tgx = a ? a.nx * pull : 0, tgy = a ? a.ny * pull : 0;
-    const tgs = consumed ? 1.05 + heave * 0.025 : (over ? 1.04 : 1) * (ptr.down && over ? 0.95 : 1);
+    const tgs = consumed ? 1.05 + heave * 0.02 : (over ? 1.04 : 1) * (ptr.down && over ? 0.95 : 1);
     tug.vx += (220 * (tgx - tug.x) - 13 * tug.vx) * dt; tug.x += tug.vx * dt;
     tug.vy += (220 * (tgy - tug.y) - 13 * tug.vy) * dt; tug.y += tug.vy * dt;
     tug.vs += (380 * (tgs - tug.s) - 18 * tug.vs) * dt; tug.s += tug.vs * dt;
@@ -629,65 +779,85 @@
     floor.style.setProperty('--fs', (1 + fy * 0.03).toFixed(3));
     floor.style.setProperty('--fo', (0.85 + fy * 0.04).toFixed(3));
 
+    /* ---------- the living surface ---------- */
+    let antic = 0;
+    if (state === 'idle' && ptr.present && distM > 0 && a) antic = clamp(1 - (distM - ENGAGE) / 90, 0, 1);
+    let pu = 0.5, pv = 0.5;
+    if (a) {
+      pu = clamp((a.x - a.nx * 0.18 * p.h - p.left) / p.w, 0.08, 0.92);
+      pv = clamp((a.y - a.ny * 0.18 * p.h - p.top) / p.h, 0.15, 0.85);
+    }
+    updateRipples(dt);
+    updateBlobs(tb, Math.max(antic, amt * 0.7), pu, pv);
+    drawSkin(tb);
+
     /* ---------- draw ---------- */
     for (const c of [g, sk, fr]) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); c.fillStyle = INK; c.lineCap = 'round'; c.lineJoin = 'round'; }
 
-    let antic = 0;
-    if (state === 'idle' && ptr.present && distM > 0 && a) antic = clamp(1 - (distM - ENGAGE) / 80, 0, 1);
-    const anyOut = strands.some((st) => st.mode !== 'off') || drops.length || antic > 0;
+    // the button's outline in the goo layer (hidden behind the real button) gives the venom and the bulges a liquid join
+    g.beginPath();
+    // (inset, so the tilted button's corners never show it)
+    g.moveTo(p.x1, p.cy - p.r + 7);
+    g.lineTo(p.x2, p.cy - p.r + 7);
+    g.arc(p.x2, p.cy, p.r - 7, -Math.PI / 2, Math.PI / 2);
+    g.lineTo(p.x1, p.cy + p.r - 7);
+    g.arc(p.x1, p.cy, p.r - 7, Math.PI / 2, Math.PI * 1.5);
+    g.fill();
 
-    if (a && anyOut) {
-      // the button's outline in the goo layer (hidden behind the real button) gives the venom a liquid join
-      g.beginPath();
-      g.moveTo(p.x1, p.cy - p.r + 3);
-      g.lineTo(p.x2, p.cy - p.r + 3);
-      g.arc(p.x2, p.cy, p.r - 3, -Math.PI / 2, Math.PI / 2);
-      g.lineTo(p.x1, p.cy + p.r - 3);
-      g.arc(p.x1, p.cy, p.r - 3, Math.PI / 2, Math.PI * 1.5);
-      g.fill();
-
-      if (antic > 0) {
-        const wob = reduceMotion ? 0 : Math.sin(t * 5) * 1.2;
-        const R = 9 + 3 * antic;
-        const out = antic * (8 + wob) - R + 3;
-        g.beginPath();
-        g.arc(a.x + a.nx * out, a.y + a.ny * out, R, 0, TAU);
-        g.fill();
+    // something under the skin pushes the edge out as it passes
+    {
+      const b = blobs[0];
+      const bx = p.left + b.u * p.w, by = p.top + b.v * p.h, rr = b.rad * p.h;
+      const e = nearest(p, bx, by);
+      const prot = smooth(clamp(1 - -e.d / (rr * 0.9), 0, 1)) * Math.max(antic, amt);
+      if (prot > 0.02) {
+      // a broad, shallow swelling of the edge rather than a bead
+      const R = 15 + 9 * prot;
+      const out = prot * 6.5 - R;
+      const ccx = e.x + e.nx * out, ccy = e.y + e.ny * out;
+      g.beginPath(); g.arc(ccx, ccy, R, 0, TAU); g.fill();
+      if (prot > 0.25) {
+        let mid = Math.atan2(e.ny, e.nx);
+        let diff = -Math.PI / 2 - mid;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        mid += clamp(diff, -0.8, 0.8);
+        sk.strokeStyle = `rgba(255,255,255,${0.3 * prot})`;
+        sk.lineWidth = 1.3;
+        sk.beginPath(); sk.arc(ccx, ccy, R * 0.72, mid - 0.45, mid + 0.45); sk.stroke();
       }
+      }
+    }
 
+    if (a && strands.some((st) => st.mode !== 'off')) {
+      let mx = 0, my = 0, mw = 0;
+      for (const st of strands) if (st.mode !== 'off' && st.kind !== 'feeler') { mx += st.x[3] * st.w0; my += st.y[3] * st.w0; mw += st.w0; }
       let neck = null;
-      if (amt > 0.02) {
-        let mx = 0, my = 0, mw = 0;
-        for (const st of strands) if (st.mode !== 'off') { mx += st.x[3] * st.w0; my += st.y[3] * st.w0; mw += st.w0; }
-        if (mw) {
-          mx /= mw; my /= mw;
-          const R = (5 + 9 * amt * (1 + 0.15 * heave)) * clamp(Math.hypot(Cc.x - a.x, Cc.y - a.y) / 70, 0.35, 1);
-          g.beginPath(); g.arc(lerp(a.x, mx, 0.35), lerp(a.y, my, 0.35), R, 0, TAU); g.fill();
-          g.beginPath(); g.arc(a.x - a.nx * 2, a.y - a.ny * 2, R * 1.2, 0, TAU); g.fill();
-          neck = { x: lerp(a.x, mx, 0.4), y: lerp(a.y, my, 0.4), R };
-        }
+      if (mw && amt > 0.02) {
+        mx /= mw; my /= mw;
+        const R = (5 + 9 * amt * (1 + 0.12 * heave)) * clamp(Math.hypot(G.x - a.x, G.y - a.y) / 70, 0.35, 1);
+        g.beginPath(); g.arc(lerp(a.x, mx, 0.35), lerp(a.y, my, 0.35), R, 0, TAU); g.fill();
+        g.beginPath(); g.arc(a.x - a.nx * 2, a.y - a.ny * 2, R * 1.2, 0, TAU); g.fill();
+        neck = { x: lerp(a.x, mx, 0.4), y: lerp(a.y, my, 0.4), R };
       }
-
-      const writhe = amt * (1 - 0.6 * strain);
-      for (const st of strands) {
-        if (st.mode === 'off') continue;
-        const m = shapeStrand(st, t, writhe);
-        gooBase(st, m);
-        sk.fillStyle = INK;
-        fillRange(sk, m, 0, m - 1, sw);
-        if (st.w0 > 8) shine(m, Math.floor(m * 0.7), 0.32 * amt);
-        fr.fillStyle = INK;
-        drawFront(st, m);
+      // thin feelers first, then the big tentacles over them
+      for (const kind of ['feeler', 'merge', 'grip']) {
+        for (const st of strands) {
+          if (st.mode === 'off' || st.kind !== kind) continue;
+          const m = shapeStrand(st, tb);
+          gooBase(st, m);
+          drawTentacle(st, m, tb);
+          drawCilia(st, m, tb);
+          drawClaw(st);
+        }
       }
       if (neck && amt > 0.2) {
         sk.strokeStyle = `rgba(255,255,255,${0.32 * amt})`;
         sk.lineWidth = 1.6;
-        sk.beginPath();
-        sk.arc(neck.x, neck.y, neck.R * 0.62, -2.5, -1.4);
-        sk.stroke();
+        sk.beginPath(); sk.arc(neck.x, neck.y, neck.R * 0.62, -2.5, -1.4); sk.stroke();
       }
     }
 
+    g.fillStyle = INK;
     for (let k = drops.length - 1; k >= 0; k--) {
       const d = drops[k];
       d.vy += 1100 * dt; d.vx *= Math.pow(0.3, dt);
