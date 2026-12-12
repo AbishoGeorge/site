@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, BadgeCheck, CalendarDays, Mail, MapPin, Send, Zap, type LucideIcon } from 'lucide-react';
-import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
+import { pathToService } from './services/links';
 
 // Illustrative accounts: invented companies and people, shown to give a feel for the list.
 interface Account {
@@ -164,15 +164,15 @@ export default function LiveAccounts() {
 
         <div className="relative mt-12 flex flex-col items-center gap-3 px-6">
           <a
-            href={`#${TOP_ACCOUNTS_HASH}`}
+            href={pathToService('account-map')}
             className="group inline-flex items-center gap-4 rounded-full bg-white py-1.5 pl-7 pr-1.5 text-lg font-semibold text-slate-900 shadow-[0_20px_50px_-15px_rgba(129,140,248,0.6)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            See my top accounts
+            Explore Account Map
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white transition-transform duration-300 group-hover:rotate-45">
               <ArrowUpRight className="h-5 w-5" />
             </span>
           </a>
-          <span className="text-sm text-slate-400">Free preview for your company · Company names are illustrative</span>
+          <span className="text-sm text-slate-400">Company names are illustrative</span>
         </div>
       </div>
     </section>

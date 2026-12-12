@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { brand, demoHref, demoLinkProps } from '../brand';
-import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
+import { SERVICES_PATH } from '../content/services';
 
 export default function FinalCTA() {
   return (
@@ -19,24 +19,25 @@ export default function FinalCTA() {
             Your next customers are already showing signals.
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-indigo-100">
-            See the accounts in your market that are ready to buy right now, each with the evidence behind it.
+            Tell us what you sell. On a short call we will show you the accounts in your market that are ready to buy,
+            and which of our services fits.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
-              href={`#${TOP_ACCOUNTS_HASH}`}
+              href={demoHref}
+              {...demoLinkProps}
               className="group inline-flex items-center gap-4 rounded-full bg-white py-1.5 pl-6 pr-1.5 font-semibold text-slate-900 shadow-[0_12px_30px_-10px_rgba(30,27,75,0.6)] transition-transform hover:-translate-y-0.5"
             >
-              See my top accounts
+              Book a demo
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white transition-transform duration-300 group-hover:rotate-45">
                 <ArrowUpRight className="h-5 w-5" />
               </span>
             </a>
             <a
-              href={demoHref}
-              {...demoLinkProps}
+              href={SERVICES_PATH}
               className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3.5 font-semibold text-white transition-colors hover:border-white hover:bg-white/10"
             >
-              Book a demo
+              Explore our services
             </a>
           </div>
           <p className="mt-6 text-sm text-indigo-100">

@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, HelpCircle, LayoutGrid, Menu, X, type LucideIcon } from 'lucide-react';
 import { brand, demoHref, demoLinkProps } from '../brand';
 import { ENGINE_PATH } from '../content/engine';
 import { SERVICES_PATH, servicePath, services } from '../content/services';
 import { useHomeLink, useRoute, type View } from '../route';
-import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
+import { BLOG_PATH, formatDate, postPath, posts } from '../content/blog';
+import { CAREERS_PATH } from '../content/careers';
 import { serviceStyle } from './services/serviceStyle';
 import Logo from './Logo';
 
-type LinkId = 'home' | 'services' | 'engine' | 'use-cases' | 'faq';
+type LinkId = 'home' | 'services' | 'engine' | 'resources' | 'careers';
 
 // On the home page, which link each section belongs to. The sections that explain the services count as Services;
 // About and the closing call to action highlight nothing.
@@ -19,13 +20,34 @@ const sectionLink: Record<string, LinkId> = {
   industries: 'services',
   'live-accounts': 'services',
   'what-you-get': 'services',
-  'use-cases': 'use-cases',
-  faq: 'faq',
+  'use-cases': 'resources',
+  faq: 'resources',
 };
 
 /** On every other page, the link for the page itself. */
-const pageLink = (view: View): LinkId | undefined =>
-  view.kind === 'services' || view.kind === 'service' ? 'services' : view.kind === 'engine' ? 'engine' : undefined;
+const pageLink = (view: View): LinkId | undefined => {
+  switch (view.kind) {
+    case 'services':
+    case 'service':
+      return 'services';
+    case 'engine':
+      return 'engine';
+    case 'blog':
+    case 'post':
+      return 'resources';
+    case 'careers':
+      return 'careers';
+    default:
+      return undefined;
+  }
+};
+
+/** What the Resources menu lists. `home` turns a home page section into a link that works from any page. */
+const resourceLinks = (home: (section: string) => string): { href: string; label: string; text: string; icon: LucideIcon }[] => [
+  { href: home('use-cases'), label: 'Use cases', text: 'How teams in nine industries use buying signals.', icon: LayoutGrid },
+  { href: home('faq'), label: 'FAQ', text: 'Answers to the questions we hear most.', icon: HelpCircle },
+  { href: BLOG_PATH, label: 'Blog', text: 'Insights on finding buyers and earning their attention.', icon: BookOpen },
+];
 
 export default function Navbar() {
   const { view } = useRoute();
@@ -40,9 +62,10 @@ export default function Navbar() {
     { id: 'home', href: onHome ? '#top' : '/', label: 'Home' },
     { id: 'services', href: SERVICES_PATH, label: 'Services' },
     { id: 'engine', href: ENGINE_PATH, label: 'How it works' },
-    { id: 'use-cases', href: home('use-cases'), label: 'Use cases' },
-    { id: 'faq', href: home('faq'), label: 'FAQ' },
+    { id: 'resources', href: BLOG_PATH, label: 'Resources' },
+    { id: 'careers', href: CAREERS_PATH, label: 'Careers' },
   ];
+  const resources = resourceLinks(home);
 
   // On the home page, highlight the link for the section in the middle of the screen.
   useEffect(() => {
@@ -88,6 +111,8 @@ export default function Navbar() {
           {links.map((l) =>
             l.id === 'services' ? (
               <ServicesMenu key={l.id} className={linkClass(l.id)} />
+            ) : l.id === 'resources' ? (
+              <ResourcesMenu key={l.id} className={linkClass(l.id)} links={resources} />
             ) : (
               <a
                 key={l.id}
@@ -102,13 +127,6 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <a
-            href={`#${TOP_ACCOUNTS_HASH}`}
-            className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-800 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-50 hover:ring-indigo-300"
-          >
-            <Search className="h-4 w-4 text-indigo-600" />
-            See my top accounts
-          </a>
           <a
             href={demoHref}
             {...demoLinkProps}
@@ -143,6 +161,9 @@ export default function Navbar() {
           >
             {links.map((l) => (
               <div key={l.id}>
+                {l.id === 'resources' ? (
+                  <p className="px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Resources</p>
+                ) : (
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
@@ -153,6 +174,22 @@ export default function Navbar() {
                 >
                   {l.id === 'services' ? 'All services' : l.label}
                 </a>
+                )}
+                {l.id === 'resources' && (
+                  <ul className="mb-1 ml-4 border-l border-indigo-100 pl-2">
+                    {resources.map((r) => (
+                      <li key={r.label}>
+                        <a
+                          href={r.href}
+                          onClick={() => setOpen(false)}
+                          className="block rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-slate-900"
+                        >
+                          {r.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {/* Phones: every service is listed under Services, so it's one tap away. */}
                 {l.id === 'services' && (
                   <ul className="mb-1 ml-4 border-l border-indigo-100 pl-2">
@@ -171,15 +208,7 @@ export default function Navbar() {
                 )}
               </div>
             ))}
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              <a
-                href={`#${TOP_ACCOUNTS_HASH}`}
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-slate-800 ring-1 ring-indigo-200"
-              >
-                <Search className="h-4 w-4 text-indigo-600" />
-                See my top accounts
-              </a>
+            <div className="mt-2">
               <a
                 href={demoHref}
                 {...demoLinkProps}
@@ -197,10 +226,22 @@ export default function Navbar() {
 }
 
 /**
- * Services in the desktop navbar: a button that opens a panel listing every service with one line each. Opens on
- * hover or click, and closes on Escape, a click elsewhere, or moving away.
+ * A navbar button that opens a panel under the navbar. Opens on hover or click, and closes on Escape, a click
+ * elsewhere, or moving away.
  */
-function ServicesMenu({ className }: { className: string }) {
+function Dropdown({
+  id,
+  label,
+  className,
+  width,
+  children,
+}: {
+  id: string;
+  label: string;
+  className: string;
+  width: string;
+  children: (close: () => void) => ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number>();
@@ -246,79 +287,124 @@ function ServicesMenu({ className }: { className: string }) {
       <button
         type="button"
         aria-expanded={open}
-        aria-controls="services-menu"
+        aria-controls={id}
         onClick={() => setOpen(!open)}
         className={`${className} flex items-center gap-1`}
       >
-        Services
+        {label}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
 
       <AnimatePresence>
         {open && (
           // Centered under the navbar. The outer box does the positioning, since the animation sets its own transform.
-          <div className="absolute left-1/2 top-full w-[min(720px,calc(100vw-2rem))] -translate-x-1/2 pt-3">
+          <div className={`absolute left-1/2 top-full -translate-x-1/2 pt-3 ${width}`}>
             <motion.div
-              id="services-menu"
+              id={id}
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className="space-y-1 rounded-3xl bg-white p-2 shadow-2xl shadow-indigo-900/15 ring-1 ring-indigo-100"
+              className="rounded-3xl bg-white p-2 shadow-2xl shadow-indigo-900/15 ring-1 ring-indigo-100"
             >
-              <ul className="grid grid-cols-2 gap-1">
-                {services.map((s) => {
-                  const st = serviceStyle[s.id];
-                  const Icon = st.icon;
-                  // Custom Engagement spans the panel, set apart from the four services with a fixed scope.
-                  const program = s.id === 'custom-engagement';
-                  return (
-                    <li key={s.id} className={program ? 'col-span-2' : ''}>
-                      <a
-                        href={servicePath(s.id)}
-                        onClick={() => setOpen(false)}
-                        className={`flex items-start gap-3 rounded-2xl p-3 transition-colors ${
-                          program ? 'bg-[#0c0a24] text-white hover:bg-[#16133a]' : 'hover:bg-indigo-50/70'
-                        }`}
-                      >
-                        <span
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white ${st.tile}`}
-                        >
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="flex flex-wrap items-center gap-x-2 font-semibold">
-                            {s.name}
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                                program ? 'bg-white/10 text-violet-200' : 'bg-slate-100 text-slate-500'
-                              }`}
-                            >
-                              {s.group}
-                            </span>
-                          </span>
-                          <span className={`mt-0.5 block text-sm leading-snug ${program ? 'text-slate-300' : 'text-slate-500'}`}>
-                            {s.tagline}
-                          </span>
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm">
-                <a href={SERVICES_PATH} onClick={() => setOpen(false)} className="group flex items-center gap-1.5 font-semibold text-slate-900">
-                  All services
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </a>
-                <a href={ENGINE_PATH} onClick={() => setOpen(false)} className="text-slate-600 hover:text-slate-900">
-                  How we find buying signals
-                </a>
-              </div>
+              {children(() => setOpen(false))}
             </motion.div>
           </div>
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/** Services: every service with one line each. */
+function ServicesMenu({ className }: { className: string }) {
+  return (
+    <Dropdown id="services-menu" label="Services" className={className} width="w-[min(720px,calc(100vw-2rem))]">
+      {(close) => (
+        <div className="space-y-1">
+          <ul className="grid grid-cols-2 gap-1">
+            {services.map((s) => {
+              const st = serviceStyle[s.id];
+              const Icon = st.icon;
+              // Custom Engagement spans the panel, set apart from the four services with a fixed scope.
+              const wide = s.id === 'custom-engagement';
+              return (
+                <li key={s.id} className={wide ? 'col-span-2' : ''}>
+                  <a
+                    href={servicePath(s.id)}
+                    onClick={close}
+                    className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-slate-50"
+                  >
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${st.soft} ${st.text}`}>
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-x-2 font-semibold text-slate-900">
+                        {s.name}
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{s.group}</span>
+                      </span>
+                      <span className="mt-0.5 block text-sm leading-snug text-slate-500">{s.tagline}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm">
+            <a href={SERVICES_PATH} onClick={close} className="group flex items-center gap-1.5 font-semibold text-slate-900">
+              All services
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a href={ENGINE_PATH} onClick={close} className="text-slate-600 hover:text-slate-900">
+              How we find buying signals
+            </a>
+          </div>
+        </div>
+      )}
+    </Dropdown>
+  );
+}
+
+/** Resources: use cases, FAQ and the blog, with the latest article beside them. */
+function ResourcesMenu({ className, links }: { className: string; links: ReturnType<typeof resourceLinks> }) {
+  const latest = posts[0];
+  return (
+    <Dropdown id="resources-menu" label="Resources" className={className} width="w-[min(640px,calc(100vw-2rem))]">
+      {(close) => (
+        <div className="grid grid-cols-[1fr_1fr] gap-2">
+          <ul className="space-y-1">
+            {links.map((l) => {
+              const Icon = l.icon;
+              return (
+                <li key={l.label}>
+                  <a href={l.href} onClick={close} className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-slate-50">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-slate-900">{l.label}</span>
+                      <span className="mt-0.5 block text-sm leading-snug text-slate-500">{l.text}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <a
+            href={postPath(latest.slug)}
+            onClick={close}
+            className="group flex flex-col rounded-2xl bg-slate-950 p-5 text-white transition-colors hover:bg-slate-900"
+          >
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-300">Latest article</span>
+            <span className="mt-3 text-lg font-semibold leading-snug">{latest.title}</span>
+            <span className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{formatDate(latest.date)}</span>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
+              Read it
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </a>
+        </div>
+      )}
+    </Dropdown>
   );
 }

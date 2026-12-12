@@ -2,9 +2,10 @@ import { ArrowUp, ArrowUpRight, Linkedin } from 'lucide-react';
 import { brand, demoHref, demoLinkProps } from '../brand';
 import { CONTACT_PATH } from '../content/contact';
 import { ENGINE_PATH } from '../content/engine';
+import { BLOG_PATH } from '../content/blog';
+import { CAREERS_PATH } from '../content/careers';
 import { SERVICES_PATH, servicePath, services } from '../content/services';
 import { useHomeLink, useRoute } from '../route';
-import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
 import Logo from './Logo';
 
 export default function Footer() {
@@ -26,8 +27,9 @@ export default function Footer() {
         { href: home('use-cases'), label: 'Use cases' },
         { href: home('about'), label: 'About' },
         { href: home('faq'), label: 'FAQ' },
+        { href: BLOG_PATH, label: 'Blog' },
+        { href: CAREERS_PATH, label: 'Careers' },
         { href: CONTACT_PATH, label: 'Contact' },
-        { href: `#${TOP_ACCOUNTS_HASH}`, label: 'See my top accounts' },
       ],
     },
   ];

@@ -13,7 +13,6 @@ import {
   Link2,
   MessageSquareQuote,
   Radar,
-  Search,
   Send,
   ShieldCheck,
   Target,
@@ -22,7 +21,6 @@ import {
 } from 'lucide-react';
 import { accountMap, type ServiceLine } from '../../../content/services';
 import { industries } from '../../../content/industries';
-import { TOP_ACCOUNTS_HASH } from '../../accounts/AccountsFlow';
 import { industryIcon } from '../../usecases/industryStyle';
 import { openUseCase, pathToUseCase } from '../../usecases/links';
 import { useCycle } from '../../useCycle';
@@ -37,7 +35,7 @@ export default function AccountMapPage({ service }: { service: ServiceLine }) {
       <ServiceHero
         service={service}
         visual={<AccountMapVisual />}
-        secondary={{ label: 'See my top accounts', href: `#${TOP_ACCOUNTS_HASH}`, icon: Search }}
+        secondary={{ label: 'See what’s included', href: '#included' }}
       />
       <FactsStrip service={service} />
 
@@ -147,7 +145,7 @@ function IcpStage() {
                       whileInView={{ scaleX: t.w }}
                       viewport={{ once: true }}
                       transition={{ duration: 1.1, delay: 0.2 + i * 0.12, ease }}
-                      className="h-full origin-left rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                      className="h-full origin-left rounded-full bg-slate-900"
                     />
                   </div>
                 </div>
@@ -172,21 +170,19 @@ function AnatomyStage() {
   const cardSeen = useInView(cardRef, { once: true, amount: 0.4 });
   const parts = accountMap.accounts.parts;
   const lit = (i: number) =>
-    `transition-all duration-500 ${active === i ? 'ring-2 ring-orange-400 shadow-[0_0_0_6px_rgba(251,146,60,0.15)]' : 'ring-1 ring-transparent'}`;
+    `transition-all duration-500 ${active === i ? 'ring-2 ring-indigo-400 shadow-[0_0_0_6px_rgba(99,102,241,0.15)]' : 'ring-1 ring-transparent'}`;
 
   return (
     <section className="px-2 sm:px-4">
       <div
         ref={ref}
-        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-[#0c0a24] px-5 py-20 text-white sm:px-10 sm:py-24"
+        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-slate-950 px-5 py-20 text-white sm:px-10 sm:py-24"
       >
-        <div aria-hidden="true" className="absolute -left-40 top-0 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(99,102,241,0.35),transparent)]" />
-        <div aria-hidden="true" className="absolute -bottom-40 right-0 -z-10 h-[480px] w-[480px] rounded-full bg-[radial-gradient(closest-side,rgba(249,115,22,0.14),transparent)]" />
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <div className="flex items-center gap-3">
-              <span className="font-display text-sm font-bold text-violet-300">02</span>
-              <span className="h-px w-10 bg-violet-400/40" />
+              <span className="font-display text-sm font-bold text-indigo-300">02</span>
+              <span className="h-px w-10 bg-indigo-400/40" />
               <span className="text-sm font-semibold text-slate-400">Find</span>
             </div>
             <h3 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-[2.75rem] sm:leading-[1.1]">
@@ -214,7 +210,7 @@ function AnatomyStage() {
                     >
                       <span
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 ${
-                          on ? 'bg-gradient-to-br from-orange-400 to-rose-500 text-white' : 'bg-white/10 text-violet-200'
+                          on ? 'bg-slate-900 text-white' : 'bg-white/10 text-indigo-200'
                         }`}
                       >
                         <Icon className="h-5 w-5" />
@@ -232,7 +228,7 @@ function AnatomyStage() {
             <Reveal delay={0.15}>
               <div ref={cardRef} aria-hidden="true" className="rounded-[28px] bg-white p-5 text-slate-900 shadow-2xl shadow-black/40 sm:p-7">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">
                     HP
                   </span>
                   <div className="min-w-0 flex-1">
@@ -243,9 +239,9 @@ function AnatomyStage() {
                     In window
                   </span>
                 </div>
-                <div className={`mt-4 rounded-2xl bg-orange-50/70 p-3.5 ${lit(0)}`}>
+                <div className={`mt-4 rounded-2xl bg-indigo-50/70 p-3.5 ${lit(0)}`}>
                   <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Banknote className="h-4 w-4 text-orange-600" />
+                    <Banknote className="h-4 w-4 text-indigo-600" />
                     Raised a Series B to expand into Europe
                   </div>
                   <div className="mt-1 flex items-center gap-3 pl-6 text-xs text-slate-500">
@@ -274,7 +270,7 @@ function AnatomyStage() {
                       </div>
                       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
                         <div
-                          className="h-full origin-left rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-transform duration-1000 ease-out"
+                          className="h-full origin-left rounded-full bg-slate-900 transition-transform duration-1000 ease-out"
                           style={{ transform: `scaleX(${cardSeen ? s.v : 0})` }}
                         />
                       </div>
@@ -288,7 +284,7 @@ function AnatomyStage() {
                     { i: 'KM', n: 'Kate M.', r: 'Chief Financial Officer', t: 'Budget owner' },
                   ].map((c) => (
                     <li key={c.n} className="flex items-center gap-2.5 text-sm">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-[10px] font-bold text-white">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white">
                         {c.i}
                       </span>
                       <span className="font-medium">{c.n}</span>
@@ -300,7 +296,7 @@ function AnatomyStage() {
                     </li>
                   ))}
                 </ul>
-                <div className={`mt-3 flex items-start gap-2 rounded-2xl p-3.5 text-sm text-violet-800 ${lit(4)}`}>
+                <div className={`mt-3 flex items-start gap-2 rounded-2xl p-3.5 text-sm text-indigo-800 ${lit(4)}`}>
                   <MessageSquareQuote className="mt-0.5 h-4 w-4 shrink-0" />
                   Tie the first message to their European launch and the compliance hires it needs.
                 </div>
@@ -329,9 +325,9 @@ function DeliveryStage() {
         </p>
       </Reveal>
       <Reveal delay={0.1} className="lg:order-1">
-        <div className="relative rounded-[28px] bg-gradient-to-br from-indigo-50 to-violet-50 p-6 ring-1 ring-indigo-100 sm:p-10">
-          <div className="mx-auto flex w-fit items-center gap-3 rounded-2xl bg-white px-5 py-3 shadow-lg shadow-indigo-900/10 ring-1 ring-indigo-100">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white">
+        <div className="relative rounded-[28px] bg-gradient-to-br from-indigo-50 to-indigo-50 p-6 ring-1 ring-indigo-100 sm:p-10">
+          <div className="mx-auto flex w-fit items-center gap-3 rounded-2xl bg-white px-5 py-3 ring-1 ring-indigo-100">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
               <Radar className="h-[18px] w-[18px]" />
             </span>
             <span className="font-semibold text-slate-900">Your Account Map</span>
@@ -374,11 +370,12 @@ function DeliveryStage() {
 }
 
 function RefreshBand() {
-  const weeks = [
-    { w: 'Week 1', moved: 4 },
-    { w: 'Week 2', moved: 6 },
-    { w: 'Week 3', moved: 3 },
-    { w: 'Week 4', moved: 5 },
+  // A week's digest. Companies are invented.
+  const moves = [
+    { name: 'Northvale Health', signal: 'New Chief Information Officer', change: 'Entered window' },
+    { name: 'Haldane Pay', signal: 'Series B for European launch', change: 'Score up 2' },
+    { name: 'Corvel Logistics', signal: 'Opened two new sites', change: 'Entered window' },
+    { name: 'Brightwater Group', signal: 'Hiring a security team', change: 'Score up 1' },
   ];
   return (
     <section className="border-y border-slate-200 bg-slate-50 py-20 sm:py-24">
@@ -409,35 +406,25 @@ function RefreshBand() {
                 Monitoring
               </span>
             </div>
-            <div className="mt-6 grid grid-cols-4 gap-3">
-              {weeks.map((wk, wi) => (
-                <div key={wk.w} className="flex flex-col items-center">
-                  <div className="flex h-36 w-full flex-col-reverse gap-1.5 rounded-2xl bg-slate-50 p-2">
-                    {Array.from({ length: wk.moved }, (_, i) => (
-                      <motion.span
-                        key={i}
-                        initial={{ opacity: 0, y: -16 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: 0.2 + wi * 0.25 + i * 0.07, type: 'spring', stiffness: 260, damping: 20 }}
-                        className={`h-3.5 rounded-md ${i === wk.moved - 1 ? 'bg-orange-400' : 'bg-indigo-400/80'}`}
-                      />
-                    ))}
+            <p className="mt-1 text-xs text-slate-500">Accounts that moved this week</p>
+            <motion.ul {...staggerList(0.1)} className="mt-5 divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-200">
+              {moves.map((m) => (
+                <motion.li key={m.name} {...staggerItem} className="flex items-center gap-3 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-slate-900">{m.name}</p>
+                    <p className="truncate text-xs text-slate-500">{m.signal}</p>
                   </div>
-                  <span className="mt-2 text-xs font-semibold text-slate-500">{wk.w}</span>
-                </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                      m.change === 'Entered window' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100' : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {m.change}
+                  </span>
+                </motion.li>
               ))}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400" />
-                Accounts that moved
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-orange-400" />
-                New in window
-              </span>
-            </div>
+            </motion.ul>
+            <p className="mt-4 text-xs text-slate-400">Illustrative example. Company names are invented.</p>
           </div>
         </Reveal>
       </div>
@@ -447,17 +434,10 @@ function RefreshBand() {
 
 function PromiseCard() {
   return (
-    <Reveal className="relative h-full overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 p-7 text-white sm:p-10">
-      <div aria-hidden="true" className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-      <motion.span
-        initial={{ scale: 0.6, rotate: -12, opacity: 0 }}
-        whileInView={{ scale: 1, rotate: 0, opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ type: 'spring', stiffness: 200, damping: 14, delay: 0.2 }}
-        className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25"
-      >
-        <ShieldCheck className="h-7 w-7" />
-      </motion.span>
+    <Reveal className="relative h-full overflow-hidden rounded-3xl bg-slate-950 p-7 text-white sm:p-10">
+      <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+        <ShieldCheck className="h-6 w-6" />
+      </span>
       <div className="relative mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-200">Quality promise</div>
       <p className="relative mt-3 font-display text-2xl font-semibold leading-snug sm:text-3xl">{accountMap.promise}</p>
     </Reveal>

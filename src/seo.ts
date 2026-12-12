@@ -2,6 +2,8 @@ import { brand } from './brand';
 import { faqs } from './content/faqs';
 import { industries } from './content/industries';
 import { CONTACT_PATH } from './content/contact';
+import { BLOG_PATH, postPath, posts, type Post } from './content/blog';
+import { CAREERS_PATH, openRole, people } from './content/careers';
 import { ENGINE_NAME, ENGINE_PATH, buyingRoles, engineSteps, scoring, signalSources } from './content/engine';
 import { SERVICES_PATH, serviceById, servicePath, services, type ServiceLine } from './content/services';
 import { USE_CASE_SERVICE, stories, type Story } from './content/stories';
@@ -211,6 +213,83 @@ function contactPage(): Page {
   };
 }
 
+function careersPage(): Page {
+  const description = `Careers at ${brand.tm}. Join a small team of passionate people who are very good at what they do. We are looking for creative minds who can add value to Databery and to our clients.`;
+  return {
+    path: CAREERS_PATH,
+    title: `Careers | ${brand.tm}`,
+    description: clip(description),
+    jsonLd: [
+      organization,
+      {
+        '@type': 'JobPosting',
+        title: `${openRole.title} (${openRole.kind})`,
+        description: [openRole.summary, ...openRole.about, 'What you might do: ' + openRole.mightDo.join('; ') + '.']
+          .map((t) => `<p>${t}</p>`)
+          .join(''),
+        datePosted: openRole.posted,
+        employmentType: ['FULL_TIME', 'CONTRACTOR'],
+        hiringOrganization: { '@id': `${site}/#organization` },
+        jobLocationType: 'TELECOMMUTE',
+        applicantLocationRequirements: areaServed,
+        directApply: false,
+        url: `${abs(CAREERS_PATH)}#open-role`,
+      },
+      breadcrumbs([{ name: 'Careers', path: CAREERS_PATH }]),
+    ],
+  };
+}
+
+function blogPage(): Page {
+  const description = `Insights from ${brand.tm} on account intelligence, market entry and B2B brand building.`;
+  return {
+    path: BLOG_PATH,
+    title: `Blog | ${brand.tm}`,
+    description,
+    jsonLd: [
+      organization,
+      {
+        '@type': 'Blog',
+        name: `${brand.name} blog`,
+        description,
+        url: abs(BLOG_PATH),
+        publisher: { '@id': `${site}/#organization` },
+        blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: abs(postPath(p.slug)), datePublished: p.date })),
+      },
+      breadcrumbs([{ name: 'Blog', path: BLOG_PATH }]),
+    ],
+  };
+}
+
+function postPage(p: Post): Page {
+  const path = postPath(p.slug);
+  return {
+    path,
+    title: `${p.title} | ${brand.tm}`,
+    description: clip(p.excerpt),
+    type: 'article',
+    jsonLd: [
+      organization,
+      {
+        '@type': 'BlogPosting',
+        headline: p.title,
+        description: p.excerpt,
+        datePublished: p.date,
+        dateModified: p.date,
+        articleSection: p.category,
+        author: { '@id': `${site}/#organization` },
+        publisher: { '@id': `${site}/#organization` },
+        mainEntityOfPage: abs(path),
+        image: `${site}/og-image.png`,
+      },
+      breadcrumbs([
+        { name: 'Blog', path: BLOG_PATH },
+        { name: p.title, path },
+      ]),
+    ],
+  };
+}
+
 function useCasePage(story: Story): Page {
   const path = pathToUseCase(story.id);
   const service = serviceById('account-map')!;
@@ -255,6 +334,9 @@ export const pages: Page[] = [
   ...services.map(servicePage),
   enginePage(),
   contactPage(),
+  careersPage(),
+  blogPage(),
+  ...posts.map(postPage),
   ...stories.map(useCasePage),
 ];
 
@@ -359,6 +441,14 @@ Account Map and the Market Entry Program run on the same process ([details](${ab
 4. People mapping: ${buyingRoles.map((r) => r.role.toLowerCase()).join(', ')} for each account, not just one name.
 5. Delivery: to your CRM, your inbox or a shared sheet, with an outreach angle written from each account's signal. Wrong signals and bounced emails are replaced free.
 
+## Blog
+
+${posts.map((p) => `- [${p.title}](${abs(postPath(p.slug))}): ${p.excerpt}`).join('\n')}
+
+## Careers
+
+One open role: ${openRole.title} (${openRole.kind}, ${openRole.location}). ${openRole.summary} Our people: ${people.map((x) => x.title.toLowerCase()).join('; ')}. Apply at ${abs(CAREERS_PATH)}.
+
 ## Markets
 
 Worldwide: we work with B2B teams in any country and track signals wherever their buyers are. Industries we serve: ${industries.map((i) => i.name).join(', ')}.
@@ -374,8 +464,9 @@ ${stories.map((st) => `- [${st.useCase.title}](${abs(pathToUseCase(st.id))}): ${
 ${services.map((sv) => `- [${sv.name}](${abs(servicePath(sv.id))})`).join('\n')}
 - [How it works](${abs(ENGINE_PATH)})
 - [FAQ](${site}/#faq)
+- [Blog](${abs(BLOG_PATH)})
+- [Careers](${abs(CAREERS_PATH)})
 - [Contact us or book a call](${abs(CONTACT_PATH)})
-- [See your top accounts (free preview)](${site}/#top-accounts)
 - [LinkedIn](${brand.linkedin})
 
 ## Contact

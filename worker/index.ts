@@ -17,7 +17,7 @@ interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-type Kind = 'contact' | 'top-accounts';
+type Kind = 'contact';
 
 /** The fields each form sends, in the order they appear in the email. */
 interface Field {
@@ -30,7 +30,6 @@ interface Field {
 
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 const DOMAIN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
-const PHONE = /^[+()\d\s.-]{5,40}$/;
 const TEAM_SIZES = ['Just me', '2-10', '11-50', '51-200', '200+'];
 
 const email = (v: string) => (EMAIL.test(v) ? null : 'Enter a valid email address.');
@@ -55,17 +54,10 @@ const FIELDS: Record<Kind, Field[]> = {
     },
     { key: 'message', label: 'Message', max: 2000 },
   ],
-  'top-accounts': [
-    { key: 'name', label: 'Name', required: true, max: 100 },
-    { key: 'email', label: 'Email', required: true, max: 254, check: email },
-    { key: 'phone', label: 'Phone', max: 40, check: (v) => (PHONE.test(v) ? null : 'Enter a valid phone number.') },
-    { key: 'website', label: 'Website', required: true, max: 253, check: domain },
-  ],
 };
 
 const SUBJECTS: Record<Kind, string> = {
   contact: 'Contact request',
-  'top-accounts': 'Top accounts request',
 };
 
 // The honeypot input is hidden from people; anything typed into it came from a bot. Must match HONEYPOT_FIELD in
@@ -106,7 +98,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   const kind = body.type as Kind;
-  if (!(kind in FIELDS)) {
+  if (!Object.prototype.hasOwnProperty.call(FIELDS, kind)) {
     console.warn('Rejected a form submission of unknown type', kind);
     return json({ error: 'Unknown form.' }, 400);
   }

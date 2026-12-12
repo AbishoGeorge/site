@@ -2,13 +2,15 @@ import { createContext, useContext } from 'react';
 import { USE_CASE_PATH } from './components/usecases/links';
 import { CONTACT_PATH } from './content/contact';
 import { ENGINE_PATH } from './content/engine';
+import { BLOG_PATH, postBySlug } from './content/blog';
+import { CAREERS_PATH } from './content/careers';
 import { SERVICES_PATH, type ServiceId } from './content/services';
 import { serviceIdFromPath } from './components/services/links';
 
 /**
  * What the address shows. The home page; a use case's page (the home page with that use case open over it); the
- * services overview at /services/; one service at /services/<id>/; the engine at /how-it-works/; or the contact
- * page at /contact/.
+ * services overview at /services/; one service at /services/<id>/; the engine at /how-it-works/; the contact
+ * page at /contact/; careers at /careers/; the blog at /blog/ and each article at /blog/<slug>/.
  */
 export type View =
   | { kind: 'home' }
@@ -16,7 +18,12 @@ export type View =
   | { kind: 'services' }
   | { kind: 'service'; id: ServiceId }
   | { kind: 'engine' }
-  | { kind: 'contact' };
+  | { kind: 'contact' }
+  | { kind: 'careers' }
+  | { kind: 'blog' }
+  | { kind: 'post'; slug: string };
+
+const POST_PATH = /^\/blog\/([^/]+)\/?$/;
 
 const withSlash = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 
@@ -26,6 +33,10 @@ export function viewFor(path: string): View {
   if (withSlash(path) === SERVICES_PATH) return { kind: 'services' };
   if (withSlash(path) === ENGINE_PATH) return { kind: 'engine' };
   if (withSlash(path) === CONTACT_PATH) return { kind: 'contact' };
+  if (withSlash(path) === CAREERS_PATH) return { kind: 'careers' };
+  if (withSlash(path) === BLOG_PATH) return { kind: 'blog' };
+  const slug = POST_PATH.exec(path)?.[1];
+  if (slug && postBySlug(slug)) return { kind: 'post', slug };
   const service = serviceIdFromPath(path);
   if (service) return { kind: 'service', id: service };
   return { kind: 'home' };

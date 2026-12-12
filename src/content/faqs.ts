@@ -48,8 +48,4 @@ export const faqs = [
     q: 'Who approves the content you write for us?',
     a: 'You do. Every LinkedIn post is approved by you before it is published, with one round of revisions per post. Executive content runs for a minimum of three months, and we work with about four executive clients at a time to protect the quality of each voice.',
   },
-  {
-    q: 'What do I get from the free preview?',
-    a: "Enter your website and you'll see how your top 10 accounts will look. Leave your details and we research the full list for your company and send it to you, with the people to contact.",
-  },
 ];

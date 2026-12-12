@@ -42,10 +42,10 @@ export default function ExecutiveContentVisual() {
   return (
     <div ref={ref} className="relative mx-auto h-[440px] w-full max-w-[560px] sm:h-[480px]" aria-hidden="true">
       {/* Calendar, behind */}
-      <div className="absolute right-0 top-0 w-[62%] rounded-3xl bg-white/80 p-4 shadow-[0_30px_60px_-35px_rgba(30,58,138,0.5)] ring-1 ring-blue-100 backdrop-blur sm:p-5">
+      <div className="absolute right-0 top-0 w-[62%] rounded-3xl bg-white/80 p-4 shadow-[0_30px_60px_-35px_rgba(30,58,138,0.5)] ring-1 ring-indigo-100 backdrop-blur sm:p-5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-700">Content calendar</span>
-          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
             {planned.length} planned
           </span>
         </div>
@@ -61,7 +61,7 @@ export default function ExecutiveContentVisual() {
               <span
                 key={i}
                 className={`flex aspect-square items-center justify-center rounded-md text-[10px] transition-all duration-500 ${
-                  on ? 'scale-100 bg-gradient-to-br from-sky-500 to-blue-700 font-semibold text-white shadow-sm' : 'bg-slate-50 text-slate-300'
+                  on ? 'scale-100 bg-gradient-to-br from-indigo-500 to-indigo-700 font-semibold text-white shadow-sm' : 'bg-slate-50 text-slate-300'
                 }`}
               >
                 {i + 1}
@@ -75,18 +75,18 @@ export default function ExecutiveContentVisual() {
       <motion.div
         animate={reduce ? undefined : { y: [0, -6, 0] }}
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute left-0 top-6 flex items-center gap-3 rounded-2xl bg-[#0f1c3f] px-4 py-3 text-white shadow-xl shadow-blue-950/30"
+        className="absolute left-0 top-6 flex items-center gap-3 rounded-2xl bg-slate-950 px-4 py-3 text-white shadow-xl shadow-indigo-950/30"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600">
           <Mic className="h-4 w-4" />
         </span>
         <div>
-          <div className="text-[11px] font-semibold text-sky-200">Voice interview</div>
+          <div className="text-[11px] font-semibold text-indigo-200">Voice interview</div>
           <div className="mt-1 flex h-4 items-end gap-[3px]">
             {Array.from({ length: 14 }, (_, i) => (
               <span
                 key={i}
-                className="w-[3px] rounded-full bg-sky-300 [animation:eq_1.1s_ease-in-out_infinite]"
+                className="w-[3px] rounded-full bg-indigo-300 [animation:eq_1.1s_ease-in-out_infinite]"
                 style={{ height: `${30 + ((i * 37) % 70)}%`, animationDelay: `${(i % 5) * 0.12}s` }}
               />
             ))}
@@ -95,7 +95,7 @@ export default function ExecutiveContentVisual() {
       </motion.div>
 
       {/* The post */}
-      <div className="absolute inset-x-0 bottom-0 rounded-3xl bg-white p-5 shadow-[0_40px_80px_-35px_rgba(30,58,138,0.6)] ring-1 ring-blue-100 sm:inset-x-6 sm:p-6">
+      <div className="absolute inset-x-0 bottom-0 rounded-3xl bg-white p-5 shadow-[0_40px_80px_-35px_rgba(30,58,138,0.6)] ring-1 ring-indigo-100 sm:inset-x-6 sm:p-6">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-sm font-bold text-white">
             CE
@@ -103,7 +103,7 @@ export default function ExecutiveContentVisual() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1 font-semibold text-slate-900">
               Your CEO
-              <BadgeCheck className="h-4 w-4 text-blue-600" />
+              <BadgeCheck className="h-4 w-4 text-indigo-600" />
             </div>
             <div className="text-xs text-slate-500">Founder & CEO · Written in their voice</div>
           </div>
@@ -124,7 +124,7 @@ export default function ExecutiveContentVisual() {
         </div>
         <p className="relative mt-4 min-h-[96px] text-[15px] leading-relaxed text-slate-800 sm:min-h-[104px]">
           {shown}
-          {!done && <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-blue-600" />}
+          {!done && <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-indigo-600" />}
         </p>
         <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-medium text-slate-500">
           {[

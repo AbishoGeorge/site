@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   BarChart3,
   CalendarCheck2,
@@ -7,18 +7,15 @@ import {
   ClipboardCheck,
   Hash,
   ImageIcon,
-  MapPin,
   Palette,
-  Phone,
   Send,
-  Store,
   type LucideIcon,
 } from 'lucide-react';
 import { brandSocial, type ServiceLine } from '../../../content/services';
 import { useCycle } from '../../useCycle';
 import { AddOns, FactsStrip, SectionHeading, ServiceHero } from '../ServiceParts';
 import { CountUp, Reveal } from '../motion';
-import { ease, staggerItem, staggerList } from '../presets';
+import { staggerItem, staggerList } from '../presets';
 import BrandSocialVisual from '../visuals/BrandSocialVisual';
 
 const setupIcons: LucideIcon[] = [ClipboardCheck, ImageIcon, Palette];
@@ -52,7 +49,7 @@ function Setup() {
               const Icon = setupIcons[i];
               return (
                 <motion.li key={s.title} {...staggerItem} className="flex gap-4 rounded-3xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/25">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white">
                     <Icon className="h-5 w-5" />
                   </span>
                   <div>
@@ -72,96 +69,50 @@ function Setup() {
   );
 }
 
-/** The same page before and after setup, switching back and forth. */
+// What the page audit checks, and the state before and after setup. Illustrative.
+const audit = [
+  { item: 'Cover image', before: 'Missing', after: 'On brand' },
+  { item: 'Profile picture', before: 'Low resolution', after: 'Sharp, current logo' },
+  { item: 'Bio and description', before: 'Two lines, out of date', after: 'Clear and complete' },
+  { item: 'Opening hours', before: 'Not listed', after: 'Listed and current' },
+  { item: 'Contact details', before: 'Old phone number', after: 'Checked and working' },
+  { item: 'Last post', before: '8 months ago', after: 'This week' },
+];
+
+/** The page audit as a simple report: each item, how it was and how it is after setup. Rows settle in one by one. */
 function BeforeAfter() {
-  const ref = useRef<HTMLDivElement>(null);
-  const after = useCycle(ref, 2, 3200) === 1;
   return (
-    <div ref={ref} aria-hidden="true" className="relative">
-      <div className="mb-4 flex justify-center">
-        <div className="relative flex rounded-full bg-slate-100 p-1 text-sm font-semibold">
-          <motion.span
-            layout
-            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-            className={`absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-white shadow ${after ? 'right-1' : 'left-1'}`}
-          />
-          <span className={`relative w-24 py-1.5 text-center transition-colors ${after ? 'text-slate-400' : 'text-slate-900'}`}>Before</span>
-          <span className={`relative w-24 py-1.5 text-center transition-colors ${after ? 'text-orange-600' : 'text-slate-400'}`}>After</span>
+    <div aria-hidden="true" className="overflow-hidden rounded-[24px] bg-white shadow-[0_40px_80px_-50px_rgba(15,23,42,0.45)] ring-1 ring-slate-200">
+      <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Page audit</p>
+          <p className="mt-0.5 font-semibold text-slate-900">Your business page</p>
         </div>
+        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">
+          6 of 6 fixed
+        </span>
       </div>
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_40px_80px_-45px_rgba(154,52,18,0.5)] ring-1 ring-slate-200">
-        <div className="relative h-28 overflow-hidden sm:h-32">
-          <div className="absolute inset-0 bg-slate-200" />
-          <motion.div
-            initial={false}
-            animate={{ opacity: after ? 1 : 0 }}
-            transition={{ duration: 0.6 }}
-            className="absolute inset-0 bg-gradient-to-r from-orange-400 via-rose-400 to-fuchsia-500"
+      <div className="grid grid-cols-[1.1fr_1fr_1fr] gap-x-4 border-b border-slate-100 bg-slate-50 px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+        <span>Item</span>
+        <span>Before</span>
+        <span>After setup</span>
+      </div>
+      <motion.ul {...staggerList(0.12)}>
+        {audit.map((a) => (
+          <motion.li
+            key={a.item}
+            {...staggerItem}
+            className="grid grid-cols-[1.1fr_1fr_1fr] items-center gap-x-4 border-b border-slate-100 px-6 py-3.5 text-sm last:border-0"
           >
-            <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.7)_1px,transparent_1px)] [background-size:14px_14px]" />
-          </motion.div>
-          {!after && (
-            <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-slate-400">No cover image</span>
-          )}
-        </div>
-        <div className="px-5 pb-6 sm:px-6">
-          <div className="relative -mt-9 flex items-end gap-3">
-            <span
-              className={`flex h-[72px] w-[72px] items-center justify-center rounded-2xl ring-4 ring-white transition-all duration-500 ${
-                after ? 'bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-lg' : 'bg-slate-300 text-slate-400'
-              }`}
-            >
-              <Store className="h-8 w-8" />
+            <span className="font-medium text-slate-900">{a.item}</span>
+            <span className="text-slate-400 line-through decoration-slate-300">{a.before}</span>
+            <span className="flex items-center gap-1.5 text-slate-700">
+              <Check className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={2.5} />
+              {a.after}
             </span>
-          </div>
-          <div className="mt-3 font-semibold text-slate-900">Your business</div>
-          <AnimatePresence mode="wait">
-            {after ? (
-              <motion.div
-                key="after"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4, ease }}
-                className="mt-2 space-y-1.5 text-sm text-slate-600"
-              >
-                <p>Fresh, local and open seven days. Order ahead or visit us on the high street.</p>
-                <p className="flex items-center gap-1.5 text-xs">
-                  <MapPin className="h-3.5 w-3.5 text-orange-500" /> 12 High Street · Open today 8am to 6pm
-                </p>
-                <p className="flex items-center gap-1.5 text-xs">
-                  <Phone className="h-3.5 w-3.5 text-orange-500" /> Contact details up to date
-                </p>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="before"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="mt-2 space-y-2"
-              >
-                <div className="h-3 w-3/4 rounded bg-slate-100" />
-                <div className="h-3 w-1/2 rounded bg-slate-100" />
-                <p className="text-xs text-slate-400">Last post: 8 months ago</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <div className="mt-4 grid grid-cols-4 gap-2">
-            {['from-orange-400 to-rose-500', 'from-amber-300 to-orange-500', 'from-rose-400 to-fuchsia-500', 'from-orange-500 to-amber-400'].map(
-              (g, i) => (
-                <motion.span
-                  key={g}
-                  initial={false}
-                  animate={{ opacity: after ? 1 : 0.25, scale: after ? 1 : 0.9 }}
-                  transition={{ duration: 0.4, delay: after ? 0.15 + i * 0.08 : 0 }}
-                  className={`aspect-square rounded-xl ${after ? `bg-gradient-to-br ${g}` : 'bg-slate-200'}`}
-                />
-              )
-            )}
-          </div>
-        </div>
-      </div>
+          </motion.li>
+        ))}
+      </motion.ul>
     </div>
   );
 }
@@ -174,9 +125,7 @@ function Monthly() {
   const published = useCycle(ref, scheduled.length + 4, 450);
   return (
     <section className="px-2 sm:px-4">
-      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-[#1d120e] px-5 py-20 text-white sm:px-10 sm:py-24">
-        <div aria-hidden="true" className="absolute -left-32 -top-32 -z-10 h-[460px] w-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(249,115,22,0.3),transparent)]" />
-        <div aria-hidden="true" className="absolute -bottom-40 right-0 -z-10 h-[460px] w-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(244,63,94,0.2),transparent)]" />
+      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-slate-950 px-5 py-20 text-white sm:px-10 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
           <div>
             <SectionHeading
@@ -191,11 +140,11 @@ function Monthly() {
                 return (
                   <motion.li key={m.title} {...staggerItem} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
                     <div className="flex items-center justify-between">
-                      <Icon className="h-5 w-5 text-orange-300" />
+                      <Icon className="h-5 w-5 text-indigo-300" />
                       <CountUp value={m.value} className="font-display text-2xl font-bold text-white" />
                     </div>
                     <h3 className="mt-3 font-semibold">{m.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-orange-100/70">{m.text}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-indigo-100/70">{m.text}</p>
                   </motion.li>
                 );
               })}
@@ -226,9 +175,9 @@ function Monthly() {
                       key={day}
                       className={`relative flex aspect-square flex-col items-center justify-center rounded-xl text-xs font-semibold transition-all duration-500 ${
                         done
-                          ? 'bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/30'
+                          ? 'bg-slate-900 text-white'
                           : has
-                            ? 'bg-orange-50 text-orange-700 ring-1 ring-orange-200'
+                            ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200'
                             : 'bg-slate-50 text-slate-300'
                       }`}
                     >
@@ -240,11 +189,11 @@ function Monthly() {
               </div>
               <div className="mt-5 flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded bg-orange-100 ring-1 ring-orange-200" />
+                  <span className="h-2.5 w-2.5 rounded bg-indigo-100 ring-1 ring-indigo-200" />
                   Scheduled
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded bg-gradient-to-br from-orange-500 to-rose-500" />
+                  <span className="h-2.5 w-2.5 rounded bg-slate-900" />
                   Published
                 </span>
               </div>
@@ -274,7 +223,7 @@ function WhoFor() {
               whileHover={{ y: -3, transition: { duration: 0.2 } }}
               className="flex items-center gap-2 rounded-full bg-white px-5 py-3 font-medium text-slate-800 shadow-sm ring-1 ring-slate-200"
             >
-              <span className="h-2 w-2 rounded-full bg-gradient-to-br from-orange-500 to-rose-500" />
+              <span className="h-2 w-2 rounded-full bg-slate-900" />
               {k}
             </motion.li>
           ))}

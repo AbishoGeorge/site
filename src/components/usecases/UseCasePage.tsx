@@ -6,7 +6,6 @@ import { demoHref, demoLinkProps } from '../../brand';
 import { pathToService } from '../services/links';
 import OverlayShell from '../overlay/OverlayShell';
 import { useHashOverlay } from '../overlay/useHashOverlay';
-import { TOP_ACCOUNTS_HASH } from '../accounts/AccountsFlow';
 import { signalIcon } from '../signalIcon';
 import { IndustryArt } from './IndustryArt';
 import { accentStyle, industryIcon } from './industryStyle';
@@ -167,29 +166,26 @@ function UseCase({
           <div>
             <Sub className="text-xl font-bold sm:text-2xl">See these signals in your market</Sub>
             <p className="mt-1 text-slate-300">
-              Preview your top accounts in a minute, or see everything an{' '}
-              <a href={pathToService('account-map')} className="font-semibold text-white underline-offset-2 hover:underline">
-                {USE_CASE_SERVICE}
-              </a>{' '}
-              includes.
+              Book a short call and we will walk you through the accounts in your market, or see everything an{' '}
+              {USE_CASE_SERVICE} includes.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <a
-              href={`#${TOP_ACCOUNTS_HASH}`}
+              href={demoHref}
+              {...demoLinkProps}
               className="group inline-flex items-center justify-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 font-semibold text-slate-900 transition-transform hover:-translate-y-0.5"
             >
-              See my top accounts
+              Book a demo
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white transition-transform duration-300 group-hover:rotate-45">
                 <ArrowUpRight className="h-4 w-4" />
               </span>
             </a>
             <a
-              href={demoHref}
-              {...demoLinkProps}
+              href={pathToService('account-map')}
               className="inline-flex items-center justify-center rounded-full px-5 py-3 font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10"
             >
-              Book a demo
+              About {USE_CASE_SERVICE}
             </a>
           </div>
         </div>

@@ -74,10 +74,10 @@ function Process() {
                   className="group relative rounded-3xl bg-white p-6 ring-1 ring-slate-200 transition-shadow duration-300 hover:shadow-[0_30px_60px_-35px_rgba(30,58,138,0.45)]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition-colors duration-300 group-hover:bg-blue-600 group-hover:text-white">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 transition-colors duration-300 group-hover:bg-indigo-600 group-hover:text-white">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="font-display text-3xl font-bold text-slate-100 transition-colors duration-300 group-hover:text-blue-100">
+                    <span className="font-display text-3xl font-bold text-slate-100 transition-colors duration-300 group-hover:text-indigo-100">
                       {i + 1}
                     </span>
                   </div>
@@ -91,10 +91,10 @@ function Process() {
 
         <div className="mt-14">
           <Reveal className="flex items-center gap-3">
-            <span className="rounded-full bg-gradient-to-r from-sky-500 to-blue-700 px-3 py-1 text-xs font-semibold text-white">
+            <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
               Every month, per executive
             </span>
-            <span className="h-px flex-1 bg-gradient-to-r from-blue-200 to-transparent" />
+            <span className="h-px flex-1 bg-gradient-to-r from-indigo-200 to-transparent" />
           </Reveal>
           <motion.ul {...staggerList(0.12)} className="mt-6 grid gap-4 md:grid-cols-3">
             {executiveContent.monthly.map((m, i) => {
@@ -103,12 +103,12 @@ function Process() {
                 <motion.li
                   key={m.title}
                   {...staggerItem}
-                  className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f1c3f] to-[#13306b] p-7 text-white"
+                  className="relative overflow-hidden rounded-3xl bg-slate-950 p-7 text-white"
                 >
                   <Icon aria-hidden="true" className="absolute -right-4 -top-4 h-28 w-28 text-white/[0.06]" />
                   <CountUp value={m.value} className="block font-display text-5xl font-bold tracking-tight" />
                   <h3 className="mt-3 text-lg font-bold">{m.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-sky-100/80">{m.text}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-indigo-100/80">{m.text}</p>
                 </motion.li>
               );
             })}
@@ -130,8 +130,7 @@ const signalLed = [
 function Topics() {
   return (
     <section className="px-2 sm:px-4">
-      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-[#0b1530] px-5 py-20 text-white sm:px-10 sm:py-24">
-        <div aria-hidden="true" className="absolute -right-32 -top-32 -z-10 h-[480px] w-[480px] rounded-full bg-[radial-gradient(closest-side,rgba(56,189,248,0.25),transparent)]" />
+      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-slate-950 px-5 py-20 text-white sm:px-10 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <SectionHeading dark eyebrow="What we write about" title={executiveContent.topics} />
           <div className="mt-12 grid gap-5 lg:grid-cols-2">
@@ -156,8 +155,8 @@ function Topics() {
                 ))}
               </ul>
             </Reveal>
-            <Reveal delay={0.15} className="rounded-3xl bg-gradient-to-br from-sky-500/15 to-blue-600/10 p-6 ring-1 ring-sky-300/30 sm:p-8">
-              <div className="flex items-center gap-2 text-sm font-semibold text-sky-300">
+            <Reveal delay={0.15} className="rounded-3xl bg-gradient-to-br from-indigo-500/15 to-indigo-600/10 p-6 ring-1 ring-indigo-300/30 sm:p-8">
+              <div className="flex items-center gap-2 text-sm font-semibold text-indigo-300">
                 <CheckCircle2 className="h-4 w-4" />
                 Buyer concerns and market signals
               </div>
@@ -168,7 +167,7 @@ function Topics() {
                     {...staggerItem}
                     className="flex items-start gap-3 rounded-2xl bg-white px-4 py-3.5 font-medium text-slate-900 shadow-lg shadow-black/20"
                   >
-                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-blue-600" />
+                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-indigo-600" />
                     {t}
                   </motion.li>
                 ))}
@@ -194,40 +193,39 @@ function CompanyPage() {
             text={`${companyPage.text} A mix of product, customer, hiring and industry content, so the company page supports what your leaders say.`}
           />
           <Reveal delay={0.1} className="mt-8 flex items-center gap-3 text-slate-700">
-            <Building2 className="h-5 w-5 text-blue-600" />
+            <Building2 className="h-5 w-5 text-indigo-600" />
             <span className="font-medium">Leaders and company, telling one consistent story.</span>
           </Reveal>
         </div>
         <Reveal delay={0.1}>
-          <div aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-[420px]">
-            <div className="absolute inset-[14%] animate-[spin_40s_linear_infinite] rounded-full border border-dashed border-blue-200" />
-            <div className="absolute inset-[30%] flex flex-col items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-center text-white shadow-[0_30px_60px_-20px_rgba(37,99,235,0.6)]">
-              <CountUp value="12 to 15" className="font-display text-3xl font-bold" />
-              <span className="mt-1 text-xs font-semibold text-sky-100">posts a month</span>
+          <div aria-hidden="true" className="overflow-hidden rounded-[24px] bg-white shadow-[0_40px_80px_-50px_rgba(15,23,42,0.45)] ring-1 ring-slate-200">
+            <div className="flex items-end justify-between border-b border-slate-200 px-6 py-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Company page</p>
+                <p className="mt-1 font-semibold text-slate-900">A month’s content mix</p>
+              </div>
+              <div className="text-right">
+                <CountUp value="12 to 15" className="font-display text-2xl font-bold text-slate-900" />
+                <p className="text-xs text-slate-500">posts a month</p>
+              </div>
             </div>
-            {companyPage.mix.map((m, i) => {
-              const Icon = mixIcons[i];
-              const pos = ['left-1/2 top-0 -translate-x-1/2', 'right-0 top-1/2 -translate-y-1/2', 'bottom-0 left-1/2 -translate-x-1/2', 'left-0 top-1/2 -translate-y-1/2'][i];
-              return (
-                <span key={m} className={`absolute ${pos}`}>
-                  <motion.span
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 + i * 0.12, type: 'spring', stiffness: 220, damping: 16 }}
-                    className="block"
+            <motion.ul {...staggerList(0.1)} className="grid grid-cols-2">
+              {companyPage.mix.map((m, i) => {
+                const Icon = mixIcons[i];
+                return (
+                  <motion.li
+                    key={m}
+                    {...staggerItem}
+                    className={`flex items-center gap-3 px-6 py-5 ${i % 2 ? '' : 'border-r border-slate-100'} ${i < 2 ? 'border-b border-slate-100' : ''}`}
                   >
-                    <span
-                      className="flex animate-[float_5s_ease-in-out_infinite] items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-lg shadow-blue-900/10 ring-1 ring-blue-100"
-                      style={{ animationDelay: `${i * 0.6}s` }}
-                    >
-                      <Icon className="h-4 w-4 text-blue-600" />
-                      {m}
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                      <Icon className="h-4 w-4" />
                     </span>
-                  </motion.span>
-                </span>
-              );
-            })}
+                    <span className="font-medium text-slate-900">{m}</span>
+                  </motion.li>
+                );
+              })}
+            </motion.ul>
           </div>
         </Reveal>
       </div>

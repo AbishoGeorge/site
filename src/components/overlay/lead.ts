@@ -1,4 +1,4 @@
-export type LeadKind = 'contact' | 'top-accounts';
+export type LeadKind = 'contact';
 export type LeadResult = { status: 'sent' } | { status: 'error'; message?: string };
 
 /**

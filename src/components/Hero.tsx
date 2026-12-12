@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import SignalGlobe from './globe/SignalGlobe';
 import { demoHref, demoLinkProps } from '../brand';
-import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
+import { SERVICES_PATH } from '../content/services';
 import { useRoute } from '../route';
 
 const headline = ["Know who's", 'ready to buy.', 'And exactly why.'];
@@ -63,11 +63,11 @@ export default function Hero() {
               </span>
             </a>
             <a
-              href={`#${TOP_ACCOUNTS_HASH}`}
+              href={SERVICES_PATH}
               className="group relative inline-flex items-center justify-center gap-2 rounded-full bg-white/80 px-6 py-3.5 font-semibold text-slate-800 shadow-sm ring-1 ring-indigo-200 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:ring-indigo-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
             >
-              <Search className="h-4 w-4 text-indigo-600" />
-              See my top accounts
+              Explore our services
+              <ArrowRight className="h-4 w-4 text-indigo-600 transition-transform group-hover:translate-x-0.5" />
             </a>
           </motion.div>
         </div>

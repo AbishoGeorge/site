@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { faqs } from '../content/faqs';
 
 export default function FAQ() {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
 
   return (
     <section id="faq" className="scroll-mt-24 border-t border-slate-200 py-20 sm:py-28">

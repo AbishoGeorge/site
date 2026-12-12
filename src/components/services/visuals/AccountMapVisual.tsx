@@ -67,7 +67,7 @@ export default function AccountMapVisual() {
   return (
     <div ref={ref} className="relative mx-auto h-[440px] w-full max-w-[560px] sm:h-[480px]" aria-hidden="true">
       {/* The map */}
-      <div className="absolute inset-x-0 top-0 h-[300px] overflow-hidden rounded-[28px] bg-[#13123a] shadow-[0_40px_80px_-40px_rgba(30,27,75,0.7)] ring-1 ring-white/10 sm:h-[320px]">
+      <div className="absolute inset-x-0 top-0 h-[300px] overflow-hidden rounded-[28px] bg-slate-950 shadow-[0_40px_80px_-40px_rgba(30,27,75,0.7)] ring-1 ring-white/10 sm:h-[320px]">
         <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(165,180,252,0.18)_1px,transparent_1px),linear-gradient(90deg,rgba(165,180,252,0.18)_1px,transparent_1px)] [background-size:32px_32px]" />
         {/* Radar sweep */}
         <div className="absolute left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2">
@@ -91,13 +91,13 @@ export default function AccountMapVisual() {
               <span key={i} className="relative flex justify-center">
                 <span
                   className={`h-2 w-2 rounded-full transition-all duration-700 ${
-                    lit ? 'scale-150 bg-orange-400' : isWarm ? 'bg-violet-400/80' : 'bg-indigo-200/25'
+                    lit ? 'scale-150 bg-indigo-400' : isWarm ? 'bg-indigo-400/80' : 'bg-indigo-200/25'
                   }`}
                 />
                 {lit && (
                   <>
-                    <span className="absolute -top-1 h-4 w-4 animate-ping rounded-full bg-orange-400/60" />
-                    <span className="absolute -top-3 h-8 w-8 rounded-full ring-2 ring-orange-300/40" />
+                    <span className="absolute -top-1 h-4 w-4 animate-ping rounded-full bg-indigo-400/60" />
+                    <span className="absolute -top-3 h-8 w-8 rounded-full ring-2 ring-indigo-300/40" />
                   </>
                 )}
               </span>
@@ -122,7 +122,7 @@ export default function AccountMapVisual() {
             className="rounded-3xl bg-white p-4 shadow-[0_30px_70px_-30px_rgba(30,27,75,0.55)] ring-1 ring-indigo-100 sm:p-5"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-sm font-bold text-white">
                 {a.initials}
               </span>
               <div className="min-w-0 flex-1">
@@ -134,8 +134,8 @@ export default function AccountMapVisual() {
               </span>
             </div>
 
-            <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-orange-50/70 p-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-orange-600 ring-1 ring-orange-100">
+            <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-indigo-50/70 p-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-600 ring-1 ring-indigo-100">
                 <a.icon className="h-3.5 w-3.5" />
               </span>
               <div className="min-w-0 text-sm">
@@ -170,7 +170,7 @@ export default function AccountMapVisual() {
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: s.v }}
                       transition={{ duration: 0.9, delay: 0.25 + i * 0.1, ease }}
-                      className="h-full origin-left rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                      className="h-full origin-left rounded-full bg-gradient-to-r from-indigo-500 to-indigo-500"
                     />
                   </div>
                 </div>
@@ -185,7 +185,7 @@ export default function AccountMapVisual() {
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.35 + i * 0.08 }}
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-[10px] font-bold text-white ring-2 ring-white"
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-indigo-500 text-[10px] font-bold text-white ring-2 ring-white"
                   >
                     {c}
                   </motion.span>
@@ -196,7 +196,7 @@ export default function AccountMapVisual() {
                 <span className="truncate">Decision maker, champion, budget owner</span>
               </div>
             </div>
-            <div className="mt-2.5 hidden items-center gap-1.5 text-xs font-medium text-violet-700 sm:flex">
+            <div className="mt-2.5 hidden items-center gap-1.5 text-xs font-medium text-indigo-700 sm:flex">
               <MessageSquareQuote className="h-3.5 w-3.5" />
               {a.angle}
             </div>

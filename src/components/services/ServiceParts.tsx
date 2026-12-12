@@ -21,9 +21,9 @@ export function ServiceHero({
   const s = serviceStyle[service.id];
   const Icon = s.icon;
   const blur = (delay: number) => ({
-    initial: { opacity: 0, y: 24, filter: 'blur(8px)' },
-    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-    transition: { duration: 0.8, delay, ease },
+    initial: { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.6, delay, ease },
   });
   return (
     <section id="top" className="scroll-mt-20 px-2 pt-2 sm:px-4 sm:pt-4">
@@ -32,16 +32,8 @@ export function ServiceHero({
         style={{ background: s.heroBg }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div
-            className="absolute -right-[10%] -top-[30%] h-[120%] w-[70%] animate-[drift-a_24s_ease-in-out_infinite] rounded-full opacity-60"
-            style={{ background: `radial-gradient(closest-side, ${s.hex}55, transparent)` }}
-          />
-          <div
-            className="absolute -bottom-[40%] left-[10%] h-[90%] w-[55%] animate-[drift-b_28s_ease-in-out_infinite] rounded-full opacity-50"
-            style={{ background: `radial-gradient(closest-side, ${s.hex2}40, transparent)` }}
-          />
-          <div className="absolute left-[30%] top-[-10%] h-[90%] w-[50%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.75),transparent)]" />
-          <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(30,27,75,0.16)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_20%_30%,black,transparent_65%)]" />
+          <div className="absolute -right-[10%] -top-[30%] h-[130%] w-[65%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.85),transparent)]" />
+          <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(15,23,42,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.05)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_20%_30%,black,transparent_70%)]" />
         </div>
 
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-10 sm:px-10 sm:pb-24 sm:pt-14 lg:grid-cols-[1.02fr_1fr] lg:gap-10 lg:pb-28 lg:pt-16 xl:px-12">
@@ -55,7 +47,7 @@ export function ServiceHero({
                 </li>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                 <li>
-                  <a href="/#services" className="transition-colors hover:text-slate-900">
+                  <a href="/services/" className="transition-colors hover:text-slate-900">
                     Services
                   </a>
                 </li>
@@ -68,9 +60,9 @@ export function ServiceHero({
 
             <motion.div {...blur(0.05)} className="mt-8 flex items-center gap-3">
               <span
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg ${s.tile}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white ${s.tile}`}
               >
-                <Icon className="h-6 w-6" />
+                <Icon className="h-5 w-5" />
               </span>
               <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-600 ring-1 ring-black/5 backdrop-blur">
                 {service.group}
@@ -85,7 +77,7 @@ export function ServiceHero({
             </motion.h1>
             <motion.p
               {...blur(0.22)}
-              className={`mt-4 w-fit bg-gradient-to-r bg-clip-text pb-1 font-display text-2xl font-semibold leading-snug tracking-tight text-transparent sm:text-[2rem] ${s.textGradient}`}
+              className="mt-4 max-w-xl font-display text-2xl font-medium leading-snug tracking-tight text-slate-500 sm:text-[1.9rem]"
             >
               {service.tagline}
             </motion.p>
@@ -118,9 +110,9 @@ export function ServiceHero({
           </div>
 
           <motion.div
-            initial={{ opacity: 0, x: 30, scale: 0.97 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.25, ease }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2, ease }}
           >
             {visual}
           </motion.div>
@@ -132,7 +124,6 @@ export function ServiceHero({
 
 /** Three key facts, overlapping the bottom of the hero. */
 export function FactsStrip({ service }: { service: ServiceLine }) {
-  const s = serviceStyle[service.id];
   return (
     <div className="relative z-10 mx-auto -mt-10 max-w-5xl px-4 sm:-mt-14 sm:px-6">
       <motion.ul
@@ -143,7 +134,7 @@ export function FactsStrip({ service }: { service: ServiceLine }) {
           <motion.li key={f.label} {...staggerItem} className="flex items-center gap-4 px-6 py-5 sm:block sm:px-8 sm:py-7">
             <CountUp
               value={f.value}
-              className={`block shrink-0 bg-gradient-to-r bg-clip-text font-display text-3xl font-bold tracking-tight text-transparent sm:text-4xl ${s.textGradient}`}
+              className="block shrink-0 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"
             />
             <span className="block text-sm font-medium text-slate-600 sm:mt-1">{f.label}</span>
           </motion.li>
@@ -347,7 +338,7 @@ export function OtherServices({
                   className="group flex h-full flex-col rounded-3xl bg-white p-6 ring-1 ring-slate-200 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-35px_rgba(15,23,42,0.45)] hover:ring-slate-300"
                 >
                   <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md transition-transform duration-500 group-hover:scale-110 ${st.tile}`}
+                    className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md ${st.tile}`}
                   >
                     <Icon className="h-5 w-5" />
                   </span>

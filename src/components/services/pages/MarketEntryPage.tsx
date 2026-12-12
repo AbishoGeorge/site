@@ -76,7 +76,7 @@ function Journey() {
           <motion.span
             aria-hidden="true"
             style={{ scaleY: fill }}
-            className="absolute bottom-6 left-6 top-6 w-0.5 origin-top rounded-full bg-gradient-to-b from-emerald-500 via-teal-500 to-sky-500 sm:left-7"
+            className="absolute bottom-6 left-6 top-6 w-0.5 origin-top rounded-full bg-slate-900 sm:left-7"
           />
           {marketEntry.deliverables.map((d, i) => {
             const { icon: Icon, phase, tags } = detail[i];
@@ -88,7 +88,7 @@ function Journey() {
                   whileInView={{ scale: 1, opacity: 1 }}
                   viewport={{ once: true, margin: '-30% 0px -30% 0px' }}
                   transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-                  className="absolute left-0 top-0 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-teal-700/25 ring-4 ring-white sm:h-14 sm:w-14"
+                  className="absolute left-0 top-0 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white ring-4 ring-white sm:h-14 sm:w-14"
                 >
                   <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                 </motion.span>
@@ -102,9 +102,9 @@ function Journey() {
                   className="group rounded-3xl bg-white p-6 ring-1 ring-slate-200 transition-shadow duration-300 hover:shadow-[0_30px_60px_-35px_rgba(15,80,80,0.45)] sm:p-7"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="font-display text-sm font-bold text-teal-600">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="font-display text-sm font-bold text-indigo-600">{String(i + 1).padStart(2, '0')}</span>
                     {firstOfPhase && (
-                      <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-teal-100">
+                      <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-100">
                         {phase}
                       </span>
                     )}
@@ -115,7 +115,7 @@ function Journey() {
                     {tags.map((t) => (
                       <li
                         key={t}
-                        className="rounded-full bg-slate-50 px-3 py-1 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors duration-300 group-hover:bg-teal-50 group-hover:text-teal-800 group-hover:ring-teal-100"
+                        className="rounded-full bg-slate-50 px-3 py-1 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors duration-300 group-hover:bg-indigo-50 group-hover:text-indigo-800 group-hover:ring-indigo-100"
                       >
                         {t}
                       </li>
@@ -128,14 +128,14 @@ function Journey() {
         </ol>
 
         <aside aria-hidden="true" className="hidden lg:block">
-          <div className="sticky top-28 rounded-3xl bg-gradient-to-br from-[#0f3d3a] to-[#11304a] p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,61,58,0.6)]">
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-200">Your entry plan</div>
+          <div className="sticky top-28 rounded-3xl bg-slate-950 p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,61,58,0.6)]">
+            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-200">Your entry plan</div>
             <div className="mt-2 font-display text-2xl font-bold">
               {Math.max(0, reached + 1)} of {marketEntry.deliverables.length}
             </div>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full origin-left rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-transform duration-700"
+                className="h-full origin-left rounded-full bg-slate-900 transition-transform duration-700"
                 style={{ transform: `scaleX(${(reached + 1) / marketEntry.deliverables.length})` }}
               />
             </div>
@@ -146,7 +146,7 @@ function Journey() {
                   <li key={d.title} className="flex items-center gap-3 text-sm">
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-500 ${
-                        done ? 'scale-100 bg-emerald-400 text-[#0f3d3a]' : 'scale-90 bg-white/10 text-white/40'
+                        done ? 'scale-100 bg-indigo-400 text-[#0b1120]' : 'scale-90 bg-white/10 text-white/40'
                       }`}
                     >
                       {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : <span className="text-[10px] font-bold">{i + 1}</span>}
@@ -173,8 +173,8 @@ function PhasesBand() {
   ];
   return (
     <section className="px-2 sm:px-4">
-      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0b2b2a] via-[#0d2f3a] to-[#0f2547] px-6 py-20 text-white sm:px-10 sm:py-24">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-25 [background-image:linear-gradient(rgba(153,246,228,0.15)_1px,transparent_1px),linear-gradient(90deg,rgba(153,246,228,0.15)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0b1120] via-[#0b1120] to-[#0b1120] px-6 py-20 text-white sm:px-10 sm:py-24">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-25 [background-image:linear-gradient(rgba(165,180,252,0.15)_1px,transparent_1px),linear-gradient(90deg,rgba(165,180,252,0.15)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             dark
@@ -197,14 +197,14 @@ function PhasesBand() {
               />
               <defs>
                 <linearGradient id="phase-line" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
-                  <stop offset="0%" stopColor="#5eead4" />
-                  <stop offset="100%" stopColor="#7dd3fc" />
+                  <stop offset="0%" stopColor="#a5b4fc" />
+                  <stop offset="100%" stopColor="#a5b4fc" />
                 </linearGradient>
               </defs>
             </svg>
             {phases.map((p, i) => (
               <Reveal key={p.title} delay={0.15 + i * 0.15} className="relative text-center">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white font-display text-xl font-bold text-teal-700 shadow-lg shadow-black/30">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white font-display text-xl font-bold text-indigo-700 shadow-lg shadow-black/30">
                   {i + 1}
                 </span>
                 <h3 className="mt-5 text-2xl font-bold">{p.title}</h3>

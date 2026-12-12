@@ -24,10 +24,10 @@ import CustomVisual from '../visuals/CustomVisual';
 
 const fitIcons: LucideIcon[] = [Sparkles, Combine, SlidersHorizontal];
 const customizeStyle: { icon: LucideIcon; tile: string }[] = [
-  { icon: Radar, tile: 'from-indigo-500 to-violet-600' },
-  { icon: Globe2, tile: 'from-emerald-500 to-teal-600' },
-  { icon: PenLine, tile: 'from-orange-500 to-rose-500' },
-  { icon: Blocks, tile: 'from-violet-500 to-fuchsia-600' },
+  { icon: Radar, tile: '' },
+  { icon: Globe2, tile: '' },
+  { icon: PenLine, tile: '' },
+  { icon: Blocks, tile: '' },
 ];
 const formatIcons: LucideIcon[] = [FileText, ListChecks, FileBarChart2, LayoutDashboard];
 
@@ -72,10 +72,10 @@ function WhenItFits() {
                 whileHover={{ y: -4, transition: { duration: 0.25 } }}
                 className="group relative overflow-hidden rounded-3xl bg-white p-7 ring-1 ring-slate-200 transition-shadow duration-300 hover:shadow-[0_30px_60px_-35px_rgba(76,29,149,0.45)]"
               >
-                <span aria-hidden="true" className="absolute -right-3 -top-6 font-display text-[7rem] font-bold leading-none text-violet-50 transition-colors duration-500 group-hover:text-violet-100">
+                <span aria-hidden="true" className="absolute -right-3 -top-6 font-display text-[7rem] font-bold leading-none text-indigo-50 transition-colors duration-500 group-hover:text-indigo-100">
                   {i + 1}
                 </span>
-                <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white shadow-md shadow-violet-500/30">
+                <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
                   <Icon className="h-5 w-5" />
                 </span>
                 <h3 className="relative mt-5 text-lg font-bold text-slate-900">{w.title}</h3>
@@ -92,9 +92,7 @@ function WhenItFits() {
 function Customize() {
   return (
     <section className="px-2 sm:px-4">
-      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-[#170f33] px-5 py-20 text-white sm:px-10 sm:py-24">
-        <div aria-hidden="true" className="absolute -right-40 -top-40 -z-10 h-[520px] w-[520px] animate-[drift-a_24s_ease-in-out_infinite] rounded-full bg-[radial-gradient(closest-side,rgba(217,70,239,0.25),transparent)]" />
-        <div aria-hidden="true" className="absolute -bottom-40 -left-20 -z-10 h-[480px] w-[480px] rounded-full bg-[radial-gradient(closest-side,rgba(99,102,241,0.3),transparent)]" />
+      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-slate-950 px-5 py-20 text-white sm:px-10 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             dark
@@ -111,14 +109,14 @@ function Customize() {
                   className="group rounded-3xl bg-white/[0.05] p-6 ring-1 ring-white/10 transition-colors duration-300 hover:bg-white/[0.08] sm:p-8"
                 >
                   <div className="flex items-center gap-3">
-                    <span className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${tile}`}>
+                    <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/15 ${tile}`}>
                       <Icon className="h-5 w-5" />
                     </span>
                     <h3 className="text-xl font-bold">{c.title}</h3>
                   </div>
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {c.items.map((item) => (
-                      <li key={item} className="rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-medium text-violet-100 ring-1 ring-white/10">
+                      <li key={item} className="rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-medium text-indigo-100 ring-1 ring-white/10">
                         {item}
                       </li>
                     ))}
@@ -150,7 +148,7 @@ function HowItWorks() {
           <motion.span
             aria-hidden="true"
             style={{ scaleX: fill }}
-            className="absolute left-[12.5%] right-[12.5%] top-7 hidden h-0.5 origin-left rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 lg:block"
+            className="absolute left-[12.5%] right-[12.5%] top-7 hidden h-0.5 origin-left rounded-full bg-slate-900 lg:block"
           />
           {customEngagement.steps.map((s, i) => (
             <motion.li
@@ -161,11 +159,11 @@ function HowItWorks() {
               transition={{ duration: 0.6, delay: i * 0.12, ease }}
               className="relative flex gap-5 lg:flex-col lg:items-center lg:text-center"
             >
-              <span className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white font-display text-xl font-bold text-violet-700 shadow-[0_10px_30px_-10px_rgba(124,58,237,0.5)] ring-1 ring-violet-200">
+              <span className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white font-display text-xl font-bold text-indigo-700 shadow-[0_10px_30px_-10px_rgba(124,58,237,0.5)] ring-1 ring-indigo-200">
                 {i + 1}
               </span>
               <div className="lg:mt-5">
-                <span className="inline-block rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 ring-1 ring-violet-100">
+                <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-100">
                   {s.meta}
                 </span>
                 <h3 className="mt-3 text-xl font-bold text-slate-900">{s.title}</h3>
@@ -184,32 +182,32 @@ function DeliverablesPricing() {
     <section className="pb-20 sm:pb-28">
       <div className="mx-auto grid max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         <Reveal className="rounded-3xl bg-white p-7 ring-1 ring-slate-200 sm:p-9">
-          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-600">Deliverables</div>
+          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">Deliverables</div>
           <h3 className="mt-3 text-2xl font-bold text-slate-900">{customEngagement.deliverables.text}</h3>
           <motion.ul {...staggerList(0.08)} className="mt-6 grid grid-cols-2 gap-3">
             {customEngagement.deliverables.formats.map((f, i) => {
               const Icon = formatIcons[i];
               return (
                 <motion.li key={f} {...staggerItem} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
-                  <Icon className="h-5 w-5 shrink-0 text-violet-600" />
+                  <Icon className="h-5 w-5 shrink-0 text-indigo-600" />
                   <span className="text-sm font-semibold text-slate-800">{f}</span>
                 </motion.li>
               );
             })}
           </motion.ul>
         </Reveal>
-        <Reveal delay={0.1} className="rounded-3xl bg-gradient-to-br from-violet-600 to-fuchsia-600 p-7 text-white sm:p-9">
-          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-200">Pricing</div>
+        <Reveal delay={0.1} className="rounded-3xl bg-slate-900 p-7 text-white sm:p-9">
+          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-200">Pricing</div>
           <h3 className="mt-3 text-2xl font-bold">Agreed before any work starts.</h3>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {customEngagement.pricing.map((p) => (
               <li key={p.title} className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/20">
                 <div className="font-semibold">{p.title}</div>
-                <div className="mt-1 text-sm leading-relaxed text-violet-100">{p.text}</div>
+                <div className="mt-1 text-sm leading-relaxed text-indigo-100">{p.text}</div>
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-sm text-violet-100">{customEngagement.pricingNote}</p>
+          <p className="mt-5 text-sm text-indigo-100">{customEngagement.pricingNote}</p>
         </Reveal>
       </div>
     </section>

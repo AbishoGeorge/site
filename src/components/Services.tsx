@@ -8,11 +8,11 @@ import { ease } from './services/presets';
 import { MiniAccountMap, MiniBrand, MiniCustom, MiniExecutive, MiniMarketEntry } from './services/visuals/MiniVisuals';
 
 const minis: Record<ServiceId, { visual: ComponentType; bg: string }> = {
-  'account-map': { visual: MiniAccountMap, bg: 'bg-indigo-50' },
-  'market-entry-program': { visual: MiniMarketEntry, bg: 'bg-teal-50' },
-  'executive-company-content': { visual: MiniExecutive, bg: 'bg-blue-50' },
-  'brand-social-presence': { visual: MiniBrand, bg: 'bg-orange-50' },
-  'custom-engagement': { visual: MiniCustom, bg: 'bg-violet-50' },
+  'account-map': { visual: MiniAccountMap, bg: 'bg-slate-50' },
+  'market-entry-program': { visual: MiniMarketEntry, bg: 'bg-slate-50' },
+  'executive-company-content': { visual: MiniExecutive, bg: 'bg-slate-50' },
+  'brand-social-presence': { visual: MiniBrand, bg: 'bg-slate-50' },
+  'custom-engagement': { visual: MiniCustom, bg: 'bg-slate-50' },
 };
 
 /**
@@ -103,7 +103,7 @@ function ServiceCard({ service, delay, wide }: { service: ServiceLine; delay: nu
         <div className="flex flex-1 flex-col p-6 sm:p-8">
           <div className="flex items-center gap-3.5">
             <span
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105 ${st.tile}`}
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg transition-transform duration-500  ${st.tile}`}
             >
               <Icon className="h-6 w-6" />
             </span>

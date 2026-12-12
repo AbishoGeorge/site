@@ -7,7 +7,7 @@ import { services, type ServiceId } from '../../content/services';
 import FloatField, { FloatTextArea } from '../overlay/FloatField';
 import Honeypot from '../overlay/Honeypot';
 import { HONEYPOT_FIELD, submitLead } from '../overlay/lead';
-import { toDomain } from '../accounts/domain';
+import { toDomain } from './domain';
 import { serviceStyle } from '../services/serviceStyle';
 
 // Personal email providers: with one of these we can't tell the company from the email, so we ask for the website.
