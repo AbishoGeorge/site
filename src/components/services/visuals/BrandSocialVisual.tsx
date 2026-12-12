@@ -27,7 +27,10 @@ export default function BrandSocialVisual() {
             HB
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-slate-900">High Street Bakery</p>
+            <p className="font-semibold text-slate-900">
+              High Street Bakery{' '}
+              <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-medium text-slate-500">Example</span>
+            </p>
             <p className="flex items-center gap-1 text-xs text-slate-500">
               <MapPin className="h-3 w-3" />
               Open today · Hours and contact details up to date

@@ -1,6 +1,6 @@
 import { CONTACT_PATH, contactPathFor } from './content/contact';
 
-// Placeholder brand details. Replace these before launch; every page reads from here.
+// Brand details. Every page reads from here.
 export const brand = {
   name: 'Databery',
   /** The name with its trademark sign, for every place a person reads it. Structured data keeps the plain name. */

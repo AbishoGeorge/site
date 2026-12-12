@@ -31,7 +31,7 @@ export default function CustomVisual() {
               <FileText className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Written scope</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Example written scope</p>
               <p className="font-semibold text-slate-900">Expansion into two new regions</p>
             </div>
           </div>

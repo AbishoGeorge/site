@@ -4,7 +4,7 @@ import { brand, demoHref, demoLinkProps } from '../brand';
 import BerryOrb from './BerryOrb';
 import { Aurora, SectionLabel, Spotlight } from './ui/fx';
 
-// What we stand for. Add your own story here when you're ready: when and why you started, the team, where you work.
+// What we stand for.
 const principles = [
   {
     icon: FileCheck2,

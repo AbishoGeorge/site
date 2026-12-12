@@ -85,7 +85,7 @@ function BeforeAfter() {
     <div aria-hidden="true" className="overflow-hidden rounded-[24px] bg-white shadow-[0_40px_80px_-50px_rgba(15,23,42,0.45)] ring-1 ring-slate-200">
       <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Page audit</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Example page audit</p>
           <p className="mt-0.5 font-semibold text-slate-900">Your business page</p>
         </div>
         <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">

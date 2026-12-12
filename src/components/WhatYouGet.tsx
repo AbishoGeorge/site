@@ -147,7 +147,7 @@ export default function WhatYouGet() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-slate-500">Customers see every email and phone number in full.</p>
+            <p className="mt-4 text-xs text-slate-500">Example contacts with invented names. Customers see every email and phone number in full.</p>
           </motion.article>
 
           {/* 3. Outreach */}

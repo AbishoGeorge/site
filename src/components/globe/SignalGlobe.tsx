@@ -174,7 +174,7 @@ function SignalCard({ signal }: { signal: ExampleSignal }) {
             <Icon className="h-4 w-4" />
           </span>
           <span className="text-xs font-semibold text-orange-600">{signalKindLabel[signal.kind]}</span>
-          <span className="ml-auto text-[11px] text-slate-500">{signal.age}</span>
+          <span className="ml-auto text-[11px] text-slate-500">Example · {signal.age}</span>
         </div>
 
         <p className="mt-3 text-[15px] font-semibold leading-snug text-slate-900">
