@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Let's talk | Databery</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  html, body { height: 100%; margin: 0; background: #fff; }
+  body {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  }
+  /* The glove cursor is drawn on the canvas; the native one is hidden only once the script is running. */
+  html.venom-cursor, html.venom-cursor * { cursor: none !important; }
+
+  .talk {
+    --tx: 0px; --ty: 0px; --s: 1;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 76px;
+    padding: 0 50px;
+    border-radius: 999px;
+    color: #f3f3f3;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    transform: translate(var(--tx), var(--ty)) scale(var(--s));
+    background:
+      radial-gradient(140% 120% at 50% -10%, #3b3b3b 0%, #171717 34%, #070707 62%, #0a0a0a 100%);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 255, 255, 0.38),
+      inset 0 -4px 8px rgba(255, 255, 255, 0.07),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 22px 30px -14px rgba(0, 0, 0, 0.55),
+      0 6px 10px -2px rgba(0, 0, 0, 0.22);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 255, 255, 0.08);
+    outline: none;
+  }
+  /* Gloss: a soft band across the top and a curved glint on the left end. */
+  .talk::before {
+    content: '';
+    position: absolute;
+    left: 9%; right: 9%; top: 4px; height: 42%;
+    border-radius: 999px;
+    background: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  .talk::after {
+    content: '';
+    position: absolute;
+    left: 13px; top: 13px; width: 26px; height: 48px;
+    border-radius: 50%;
+    border-left: 3px solid rgba(255, 255, 255, 0.32);
+    filter: blur(0.6px);
+    pointer-events: none;
+  }
+  .talk span { position: relative; z-index: 1; }
+  .talk:focus-visible { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #111, 0 22px 30px -14px rgba(0, 0, 0, 0.55); }
+
+  #venom { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+  @media (max-width: 480px) {
+    .talk { height: 64px; padding: 0 38px; font-size: 24px; }
+    .talk::after { top: 10px; height: 42px; }
+  }
+</style>
+</head>
+<body>
+  <a class="talk" id="talk" href="/#book-demo"><span>let’s talk</span></a>
+  <canvas id="venom" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  const btn = document.getElementById('talk');
+  const cv = document.getElementById('venom');
+  const ctx = cv.getContext('2d');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (finePointer) document.documentElement.classList.add('venom-cursor');
+
+  const TAU = Math.PI * 2;
+  const INK = '#0a0a0a';
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  // Repeatable noise, so the hand-drawn wobble changes only on each "drawn frame" (12 a second), not every paint.
+  const hash = (a, b, c) => {
+    const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  /* ---------- pointer ---------- */
+  const ptr = { x: -999, y: -999, present: false, down: false, touch: false };
+  addEventListener('pointermove', (e) => {
+    ptr.x = e.clientX; ptr.y = e.clientY;
+    ptr.touch = e.pointerType !== 'mouse';
+    if (!ptr.touch || ptr.down) ptr.present = true;
+  }, { passive: true });
+  addEventListener('pointerdown', (e) => {
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.down = true;
+    ptr.touch = e.pointerType !== 'mouse';
+    ptr.present = true;
+  });
+  const release = (e) => { ptr.down = false; if (e.pointerType !== 'mouse') ptr.present = false; };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) ptr.present = false; });
+  addEventListener('blur', () => { ptr.present = false; ptr.down = false; });
+
+  /* ---------- button geometry (a stadium: a segment with a radius) ---------- */
+  function pill() {
+    const r = btn.getBoundingClientRect();
+    const rad = r.height / 2;
+    return { x1: r.left + rad, x2: r.right - rad, cy: r.top + rad, r: rad };
+  }
+  function nearest(p, x, y) {
+    const cx = clamp(x, p.x1, p.x2);
+    const dx = x - cx, dy = y - p.cy;
+    const d = Math.hypot(dx, dy) || 1e-6;
+    const nx = dx / d, ny = dy / d;
+    return { x: cx + nx * p.r, y: p.cy + ny * p.r, nx, ny, d: d - p.r };
+  }
+
+  /* ---------- the glove ---------- */
+  const HAND = {
+    hotX: 19, hotY: 2.5, scale: 1.3, tilt: -0.16,
+    wristX: 28, wristY: 51,
+    cuff: new Path2D('M13 46.5H43a2.2 2.2 0 0 1 2.2 2.2V53a2.2 2.2 0 0 1-2.2 2.2H13a2.2 2.2 0 0 1-2.2-2.2v-4.3a2.2 2.2 0 0 1 2.2-2.2Z'),
+    palm: new Path2D('M14 31V7.5A5 5 0 0 1 24 7.5V22.5A3.6 3.6 0 0 1 31.2 22.8A3.4 3.4 0 0 1 38 24A3 3 0 0 1 44 26.2V36C44 43 39.5 47 33 47H21C15.5 47 12 43.5 12 38.5V34C12 32.4 12.8 31.3 14 31Z'),
+    thumb: new Path2D('M12.4 35C16 32.4 22.6 32.4 25.6 35.4C27.2 37.6 25 39.7 22 39.3C19 39 16 38.5 13.2 39.2'),
+    lines: new Path2D('M31.2 23.2V28.4M38 24.4V28.8M24 22.8V26.8M17.2 13.5H20.6M18 49.2V52.8M23.5 49.2V53M29 49.2V53M34.5 49.2V53'),
+  };
+  const handShake = { x: 0, y: 0 };
+  let pressAmt = 0;
+
+  function handFrame() {
+    // hand-space → screen transform pieces, shared by the glove and the strands that wrap its cuff
+    const ang = HAND.tilt - pressAmt * 0.12;
+    const s = HAND.scale * (1 - pressAmt * 0.08);
+    const ox = ptr.x + handShake.x, oy = ptr.y + handShake.y;
+    const c = Math.cos(ang), sn = Math.sin(ang);
+    const toScreen = (hx, hy) => {
+      const lx = (hx - HAND.hotX) * s, ly = (hy - HAND.hotY) * s;
+      return { x: ox + lx * c - ly * sn, y: oy + lx * sn + ly * c };
+    };
+    return { ang, s, ox, oy, toScreen, tx: c, ty: sn };
+  }
+
+  function drawHand(f, bucket, wrapAmt) {
+    ctx.save();
+    ctx.translate(f.ox, f.oy);
+    ctx.rotate(f.ang);
+    ctx.scale(f.s, f.s);
+    ctx.translate(-HAND.hotX, -HAND.hotY);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+    // offset shadow, like a printed cartoon
+    ctx.save();
+    ctx.translate(5, 6);
+    ctx.fillStyle = 'rgba(0,0,0,0.13)';
+    ctx.fill(HAND.cuff); ctx.fill(HAND.palm);
+    ctx.restore();
+
+    const jx = (hash(bucket, 1, 9) - 0.5) * 0.7, jy = (hash(bucket, 2, 9) - 0.5) * 0.7;
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2.3;
+    ctx.fill(HAND.cuff); ctx.stroke(HAND.cuff);
+    ctx.fill(HAND.palm); ctx.stroke(HAND.palm);
+    ctx.fill(HAND.thumb); ctx.stroke(HAND.thumb);
+    ctx.lineWidth = 1.5;
+    ctx.stroke(HAND.lines);
+    // a second, lighter pen pass slightly off the first: the sketchy double line
+    ctx.save();
+    ctx.translate(jx, jy);
+    ctx.lineWidth = 0.8;
+    ctx.globalAlpha = 0.75;
+    ctx.stroke(HAND.palm); ctx.stroke(HAND.cuff);
+    ctx.restore();
+
+    // venom wrapped around the cuff
+    if (wrapAmt > 0.02) {
+      ctx.globalAlpha = clamp(wrapAmt, 0, 1);
+      ctx.strokeStyle = INK;
+      for (let k = 0; k < 4; k++) {
+        const y0 = 47.5 + k * 2.2 + (hash(bucket, k, 3) - 0.5) * 1.2;
+        const y1 = 49 + k * 1.9 + (hash(bucket, k, 4) - 0.5) * 1.2;
+        ctx.lineWidth = k === 1 ? 2.4 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(10 + hash(bucket, k, 5) * 3, y0);
+        ctx.bezierCurveTo(20, y0 + 4, 34, y1 - 3, 46 - hash(bucket, k, 6) * 3, y1);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ---------- venom ---------- */
+  const N = 8;
+  const strands = Array.from({ length: N }, (_, i) => ({
+    spread: (i / (N - 1) - 0.5) * 2,
+    endSpread: rand(-1, 1),
+    thick: rand(0.65, 1.35),
+    phase: rand(0, TAU),
+    twist: rand(0.6, 1.5),
+    amp: rand(0.45, 1.1),
+    lag: rand(0.75, 1.3),
+    delay: rand(0, 0.09),
+    ext: 0, extV: 0,
+    snapX: 0, snapY: 0,
+  }));
+  const mid = { x: 0, y: 0, vx: 0, vy: 0, init: false };
+  const drops = [];
+  const tug = { x: 0, y: 0, vx: 0, vy: 0, s: 1, vs: 0 };
+
+  let state = 'idle';            // idle → attached → snapped → idle
+  let stateT = 0;                // seconds in the current state
+  let blobAmt = 0;
+  let lastAnchor = null;
+
+  function setState(s) { state = s; stateT = 0; }
+
+  function strandPoint(st, s, A, E, nx, ny, lagX, lagY, twistAmp, t) {
+    const bell = Math.sin(Math.PI * s);
+    const tw = st.amp * twistAmp * Math.sin(TAU * s * st.twist + st.phase + t * 1.8) * bell;
+    return [
+      A.x + (E.x - A.x) * s + lagX * bell * st.lag + nx * tw,
+      A.y + (E.y - A.y) * s + lagY * bell * st.lag + ny * tw,
+    ];
+  }
+
+  const M = 26;
+  const px = new Float32Array(M + 1), py = new Float32Array(M + 1), pw = new Float32Array(M + 1);
+
+  function drawStrand(st, i, A, E, lagX, lagY, twistAmp, stretch, t, bucket) {
+    const ext = clamp(st.ext, 0, 1);
+    if (ext < 0.015) return;
+    const dx = E.x - A.x, dy = E.y - A.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const w0 = 6.2 * st.thick, wEnd = 1.5;
+    for (let k = 0; k <= M; k++) {
+      const s = (k / M) * ext;
+      const p = strandPoint(st, s, A, E, nx, ny, lagX, lagY, twistAmp, t);
+      px[k] = p[0]; py[k] = p[1];
+      let w = (wEnd + (w0 - wEnd) * Math.pow(1 - s, 2.4)) * stretch;
+      if (ext < 0.999) w *= clamp((ext - s) / 0.09, 0.2, 1);   // a pointed tip while it shoots out or recoils
+      pw[k] = w;
+    }
+    // tapered body
+    ctx.beginPath();
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 0; j <= M; j++) {
+        const k = pass === 0 ? j : M - j;
+        const a = Math.max(0, k - 1), b = Math.min(M, k + 1);
+        let tx = px[b] - px[a], ty = py[b] - py[a];
+        const tl = Math.hypot(tx, ty) || 1;
+        const side = pass === 0 ? 1 : -1;
+        const ox = (-ty / tl) * pw[k] * 0.5 * side, oy = (tx / tl) * pw[k] * 0.5 * side;
+        if (j === 0 && pass === 0) ctx.moveTo(px[k] + ox, py[k] + oy);
+        else ctx.lineTo(px[k] + ox, py[k] + oy);
+      }
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // loose pen hairlines that boil at 12 fps
+    ctx.lineWidth = 0.75;
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.beginPath();
+      for (let k = 0; k <= M; k++) {
+        const a = Math.max(0, k - 1), b = Math.min(M, k + 1);
+        const tx = px[b] - px[a], ty = py[b] - py[a];
+        const tl = Math.hypot(tx, ty) || 1;
+        const off = (pass ? 1 : -1) * (pw[k] * 0.5 + 0.6) + (hash(bucket, i * 31 + k, pass) - 0.5) * 1.8;
+        const x = px[k] + (-ty / tl) * off, y = py[k] + (tx / tl) * off;
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function drawBlob(a, amt, neckLen, t, bucket) {
+    if (amt < 0.01) return;
+    const nx = a.nx, ny = a.ny, tx = -ny, ty = nx;
+    const bw = (13 + 10 * amt) * amt;
+    const nw = 2.5 + 3.5 * amt;
+    const wob = reduceMotion ? 0 : Math.sin(t * 9) * 1.2 * amt;
+    const tipX = a.x + nx * (neckLen + wob), tipY = a.y + ny * (neckLen + wob);
+    const bx = a.x - nx * 7, by = a.y - ny * 7;   // start inside the pill so the two read as one surface
+    ctx.beginPath();
+    ctx.moveTo(bx + tx * bw, by + ty * bw);
+    ctx.bezierCurveTo(
+      a.x + tx * bw * 0.45 + nx * 1.5, a.y + ty * bw * 0.45 + ny * 1.5,
+      tipX + tx * nw - nx * neckLen * 0.45, tipY + ty * nw - ny * neckLen * 0.45,
+      tipX + tx * nw, tipY + ty * nw);
+    ctx.quadraticCurveTo(tipX + nx * nw * 1.4, tipY + ny * nw * 1.4, tipX - tx * nw, tipY - ty * nw);
+    ctx.bezierCurveTo(
+      tipX - tx * nw - nx * neckLen * 0.45, tipY - ty * nw - ny * neckLen * 0.45,
+      a.x - tx * bw * 0.45 + nx * 1.5, a.y - ty * bw * 0.45 + ny * 1.5,
+      bx - tx * bw, by - ty * bw);
+    ctx.closePath();
+    ctx.fill();
+
+    // a wet glint along one flank
+    if (neckLen > 8) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      const j = (hash(bucket, 7, 7) - 0.5) * 0.8;
+      ctx.moveTo(a.x + tx * bw * 0.42 + nx * 3, a.y + ty * bw * 0.42 + ny * 3);
+      ctx.quadraticCurveTo(
+        a.x + tx * (nw + 2 + j) + nx * neckLen * 0.5, a.y + ty * (nw + 2 + j) + ny * neckLen * 0.5,
+        tipX + tx * nw * 0.3 - nx * 3, tipY + ty * nw * 0.3 - ny * 3);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function snap(A, E) {
+    mid.vx += (A.x - mid.x) * 5;
+    mid.vy += (A.y - mid.y) * 5;
+    for (const st of strands) { st.snapX = E.x + st.endSpread * 6; st.snapY = E.y; }
+    const dx = E.x - A.x, dy = E.y - A.y;
+    for (let k = 0; k < 10; k++) {
+      const s = rand(0.45, 1);
+      drops.push({
+        x: A.x + dx * s + rand(-6, 6), y: A.y + dy * s + rand(-6, 6),
+        vx: rand(-90, 90) - dx * 0.6, vy: rand(-160, 20) - dy * 0.6,
+        r: rand(1.2, 3.4), life: 1,
+      });
+    }
+    handShake.x += rand(-4, 4); handShake.y += rand(-4, 4);
+  }
+
+  /* ---------- loop ---------- */
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 1 / 30);
+    last = now;
+    const t = now / 1000;
+    const bucket = reduceMotion ? 0 : Math.floor(t * 12);
+    stateT += dt;
+
+    const ENGAGE = 190;
+    const SNAP = clamp(Math.min(W, H) * 0.6, 240, 400);
+
+    const p = pill();
+    const f = handFrame();
+    const wrist = ptr.touch ? { x: ptr.x, y: ptr.y } : f.toScreen(HAND.wristX, HAND.wristY);
+    const a = ptr.present ? nearest(p, wrist.x, wrist.y) : lastAnchor;
+    const dist = ptr.present ? nearest(p, ptr.x, ptr.y).d : Infinity;
+
+    if (state === 'idle' && ptr.present && dist < ENGAGE) setState('attached');
+    else if (state === 'attached' && (!ptr.present || dist > SNAP)) {
+      if (a) snap(a, wrist);
+      setState('snapped');
+    } else if (state === 'snapped' && stateT > 0.35) setState('idle');
+    if (a) lastAnchor = a;
+
+    const absorbed = dist < 6;   // over the button itself: the venom pulls back in
+    const tension = state === 'attached' ? clamp((dist - ENGAGE * 0.5) / (SNAP - ENGAGE * 0.5), 0, 1) : 0;
+
+    // strand extension springs (underdamped, so they overshoot a little when they shoot out)
+    let maxExt = 0, sumExt = 0;
+    for (const st of strands) {
+      const target = state === 'attached' && !absorbed && stateT > st.delay ? 1 : 0;
+      const k = target ? 300 : 200, c = target ? 17 : 15;
+      st.extV += (k * (target - st.ext) - c * st.extV) * dt;
+      st.ext += st.extV * dt;
+      if (st.ext < -0.2) { st.ext = -0.2; st.extV = 0; }
+      maxExt = Math.max(maxExt, st.ext); sumExt += clamp(st.ext, 0, 1);
+    }
+    const avgExt = sumExt / N;
+    blobAmt += (clamp(maxExt, 0, 1) - blobAmt) * Math.min(1, dt * 14);
+
+    // hand: press squash and tremble under tension
+    pressAmt += ((ptr.down ? 1 : 0) - pressAmt) * Math.min(1, dt * 20);
+    const trem = reduceMotion ? 0 : Math.pow(tension, 3) * 2.2;
+    handShake.x = handShake.x * Math.pow(0.0005, dt) + (Math.random() - 0.5) * trem;
+    handShake.y = handShake.y * Math.pow(0.0005, dt) + (Math.random() - 0.5) * trem;
+
+    // button: pulled toward the hand while attached, springs home when the venom snaps
+    const pullK = state === 'attached' && !absorbed && a ? (3 + 11 * tension * tension) * avgExt : 0;
+    const tgx = a ? a.nx * pullK : 0, tgy = a ? a.ny * pullK : 0;
+    const tgs = (dist < 0 ? 1.04 : 1) * (ptr.down && dist < 0 ? 0.95 : 1);
+    tug.vx += (220 * (tgx - tug.x) - 13 * tug.vx) * dt; tug.x += tug.vx * dt;
+    tug.vy += (220 * (tgy - tug.y) - 13 * tug.vy) * dt; tug.y += tug.vy * dt;
+    tug.vs += (380 * (tgs - tug.s) - 18 * tug.vs) * dt; tug.s += tug.vs * dt;
+    btn.style.setProperty('--tx', tug.x.toFixed(2) + 'px');
+    btn.style.setProperty('--ty', tug.y.toFixed(2) + 'px');
+    btn.style.setProperty('--s', tug.s.toFixed(4));
+
+    /* draw */
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = INK;
+    ctx.strokeStyle = INK;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (a) {
+      const attachedNow = state === 'attached';
+      const E = attachedNow ? wrist : null;
+      const refE = E || { x: strands[0].snapX, y: strands[0].snapY };
+      const len = Math.hypot(refE.x - a.x, refE.y - a.y);
+      const neckLen = clamp(len * 0.2, 6, 44) * blobAmt;
+
+      // anticipation: a small bump leans toward the cursor before the venom lets go
+      let antic = 0;
+      if (state === 'idle' && ptr.present && dist > 0) antic = clamp(1 - (dist - ENGAGE) / 170, 0, 1);
+      const bumpAmt = Math.max(blobAmt, antic * 0.38);
+      const bumpLen = Math.max(neckLen, antic * (7 + (reduceMotion ? 0 : Math.sin(t * 7) * 2.5)));
+      drawBlob(a, bumpAmt, bumpLen, t, bucket);
+
+      // the whip: one spring-driven midpoint makes the bundle lag, swing and recoil
+      const midTX = (a.x + refE.x) / 2, midTY = (a.y + refE.y) / 2 + len * 0.06;
+      if (!mid.init) { mid.x = midTX; mid.y = midTY; mid.init = true; }
+      mid.vx += (95 * (midTX - mid.x) - 8.5 * mid.vx) * dt; mid.x += mid.vx * dt;
+      mid.vy += (95 * (midTY - mid.y) - 8.5 * mid.vy) * dt; mid.y += mid.vy * dt;
+      let lagX = mid.x - (a.x + refE.x) / 2, lagY = mid.y - (a.y + refE.y) / 2;
+      const lagL = Math.hypot(lagX, lagY), lagMax = len * 0.45 + 4;
+      if (lagL > lagMax) { lagX *= lagMax / lagL; lagY *= lagMax / lagL; }
+
+      const twistAmp = clamp(len * 0.09, 3, 24) * (1 - tension * 0.65);
+      const stretch = clamp(210 / (len + 1), 0.42, 1) * (1 - tension * 0.25);
+      const tx = -a.ny, ty = a.nx;
+      const bw = (13 + 10 * blobAmt) * blobAmt;
+      for (let i = 0; i < N; i++) {
+        const st = strands[i];
+        const A = {
+          x: a.x + a.nx * neckLen * 0.55 + tx * st.spread * bw * 0.42,
+          y: a.y + a.ny * neckLen * 0.55 + ty * st.spread * bw * 0.42,
+        };
+        const Ei = E
+          ? { x: E.x + f.tx * st.endSpread * 7, y: E.y + f.ty * st.endSpread * 7 }
+          : { x: st.snapX, y: st.snapY };
+        drawStrand(st, i, A, Ei, lagX, lagY, twistAmp, stretch, t, bucket);
+      }
+    }
+
+    // flung droplets
+    for (let k = drops.length - 1; k >= 0; k--) {
+      const d = drops[k];
+      d.vy += 900 * dt; d.vx *= Math.pow(0.4, dt);
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      d.life -= dt * 1.4;
+      if (d.life <= 0 || d.y > H + 20) { drops.splice(k, 1); continue; }
+      ctx.beginPath();
+      ctx.ellipse(d.x, d.y, d.r * d.life, d.r * d.life * 1.25, Math.atan2(d.vy, d.vx) + Math.PI / 2, 0, TAU);
+      ctx.fill();
+    }
+
+    if (finePointer && ptr.present && !ptr.touch) {
+      drawHand(f, bucket, state === 'attached' ? avgExt : 0);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
