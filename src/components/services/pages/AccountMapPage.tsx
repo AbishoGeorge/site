@@ -6,12 +6,12 @@ import IconTile from '../../ui/IconTile';
 import Reveal from '../../ui/Reveal';
 import Section from '../../ui/Section';
 import SectionHeading from '../../ui/SectionHeading';
-import { BlockHeading, ChipList, FeatureCard } from '../ServiceParts';
+import { BlockHeading, FeatureCard } from '../ServiceParts';
 
 const d = serviceDetails['account-map'];
 const blockImage = { calendarCheck: images.calendarCheckSm, chatBubbles: images.chatBubblesSm } as const;
 
-/** Account Map (deck slides 4 and 5): the two deck questions, the ABC Ltd example, the monthly refresh and terms. */
+/** Account Map (deck slides 4 and 5): the two deck questions, the ABC Ltd example, and the optional monthly refresh. */
 export default function AccountMapPage() {
   return (
     <>
@@ -59,7 +59,6 @@ export default function AccountMapPage() {
               title={d.refresh.heading.title}
               emphasis={d.refresh.heading.emphasis}
             />
-            <ChipList items={d.terms} className="mt-8" />
           </div>
           <Reveal className="lg:col-span-6">
             <div className="rounded-3xl border border-line bg-white p-6 sm:p-8">

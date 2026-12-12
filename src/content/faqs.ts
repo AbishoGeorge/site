@@ -3,6 +3,11 @@ export type Faq = {
   a: string;
   /** Shown in the five-question FAQ on the home page (spec section 8, home section 6). */
   home?: boolean;
+  /**
+   * Left out of the visible FAQ on /services/ (and its FAQPage data) because the service cards on that page already
+   * say it. Still printed in llms.txt.
+   */
+  notOnServices?: boolean;
 };
 
 /**
@@ -39,11 +44,12 @@ export const faqs: Faq[] = [
   },
   {
     q: 'What services does Databery™ offer?',
+    notOnServices: true,
     a: "To find buyers: Account Map and Market Entry Program. To build your brand: Executive & Company Content (LinkedIn posts in your executives' voice) and Brand & Social Presence (posts for your company's social pages). To plan a custom project: Custom Engagement.",
   },
   {
     q: 'How does a project start?',
-    a: 'With a free 30-minute call: tell us your goal, audience and deadline. Within 3 working days, if we can help, we send a written scope with a fixed price, delivery dates and milestones. Nothing starts until you agree to the scope and price.',
+    a: 'With a free 30-minute call: tell us your goal, audience and deadline. Within 3 working days, if we can help, we send a written scope with a fixed price, delivery dates and milestones.',
   },
   {
     q: 'How is an Account Map different from a lead database?',
@@ -54,11 +60,8 @@ export const faqs: Faq[] = [
     a: 'Recent buying signals are events such as new funding or job openings. Each one links to a dated source, such as a company announcement or a careers page, and our researchers verify every signal, source and contact.',
   },
   {
-    q: 'How do accounts reach my team?',
-    a: 'Each Account Map lists 25 to 50 accounts. For each account you get its buying signals with dated sources, a score for fit and timing, 3 to 5 verified contacts and a suggested topic based on the signal.',
-  },
-  {
     q: 'What does the Market Entry Program include?',
+    notOnServices: true,
     a: 'We assess demand and barriers to entry, compare 5 to 8 competitors on pricing and positioning, then recommend target segments, pricing strategies and sales channels. You also get 50 target accounts, each with a buying signal, key contacts and a reason to reach out.',
   },
   {
@@ -73,3 +76,6 @@ export const faqs: Faq[] = [
 
 /** The five questions on the home page, in order. */
 export const homeFaqs = faqs.filter((f) => f.home);
+
+/** The questions shown on the services overview (#faq). */
+export const servicesFaqs = faqs.filter((f) => !f.notOnServices);

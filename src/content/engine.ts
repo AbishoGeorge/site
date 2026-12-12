@@ -46,8 +46,8 @@ export const scoring = {
 
 /** The verification promise (deck slides 2 and 4). */
 export const verification = {
-  title: "If it can't be shown, it isn't sent.",
-  text: 'Our researchers verify every signal, source and contact. We replace incorrect signals and bounced emails free of charge.',
+  title: 'Every signal, source and contact, verified.',
+  text: 'Our researchers check each one before it reaches you, and we replace incorrect signals and bounced emails free of charge.',
 };
 
 /**

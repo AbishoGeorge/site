@@ -17,7 +17,8 @@ export default function HomePage() {
       <Hero />
       <ServicesCompact />
       <BrandContent />
-      <HowItStarts />
+      {/* No button here: the final CTA follows two sections later. */}
+      <HowItStarts button={false} />
       <WhoWeAre />
       <HomeFAQ />
       <FinalCTA />

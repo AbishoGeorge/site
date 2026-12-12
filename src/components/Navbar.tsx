@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { BookOpen, ChevronDown, LayoutGrid, Menu, X, type LucideIcon } from 'lucide-react';
-import { brand, cta, demoHref, demoLinkProps } from '../brand';
+import { cta, demoHref, demoLinkProps } from '../brand';
 import { ENGINE_PATH } from '../content/engine';
 import { BLOG_PATH } from '../content/blog';
 import { CAREERS_PATH } from '../content/careers';
@@ -68,12 +68,19 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // The phone sheet: lock page scroll behind it, close on Escape and when the screen grows to desktop.
+  // The phone sheet: lock page scroll behind it, move focus to its first link and make the page behind it inert (so
+  // Tab stays in the header and the sheet), close on Escape and when the screen grows to desktop.
   useEffect(() => {
     if (!open) return;
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = 'hidden';
+    const header = menuButton.current?.closest('header');
+    const behind = header?.parentElement
+      ? Array.from(header.parentElement.children).filter((el) => el !== header && !el.hasAttribute('inert'))
+      : [];
+    behind.forEach((el) => el.setAttribute('inert', ''));
+    document.querySelector<HTMLElement>('#mobile-menu a')?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false);
@@ -86,6 +93,7 @@ export default function Navbar() {
     mq.addEventListener('change', onMq);
     return () => {
       html.style.overflow = prev;
+      behind.forEach((el) => el.removeAttribute('inert'));
       window.removeEventListener('keydown', onKey);
       mq.removeEventListener('change', onMq);
     };
@@ -103,10 +111,10 @@ export default function Navbar() {
       <Container as="nav" className="flex h-full items-center justify-between gap-6">
         <a
           href={onHome ? '#top' : '/'}
-          aria-label={`${brand.name} home`}
           className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
         >
           <Logo variant="light" className="text-[17px]" />
+          <span className="sr-only"> home</span>
         </a>
 
         <ul className="hidden items-center lg:flex" aria-label="Main">
@@ -165,7 +173,7 @@ export default function Navbar() {
           className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-300 lg:hidden"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
-          aria-controls="mobile-menu"
+          aria-controls={open ? 'mobile-menu' : undefined}
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
@@ -174,6 +182,9 @@ export default function Navbar() {
       {open && (
         <div
           id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
           className="fixed inset-x-0 bottom-0 top-[72px] overflow-y-auto overscroll-contain bg-ink-950 lg:hidden"
         >
           <Container className="pb-10 pt-4">
@@ -267,10 +278,19 @@ function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
+/** How long after a hover-open a click still counts as "open", not "close" (the click that follows the hover). */
+const HOVER_CLICK_MS = 500;
+
 /**
- * A navbar button that opens a panel under the navbar. Opens on hover or click; closes on Escape (focus returns to
- * the button), a click elsewhere, moving the pointer away, or focus leaving it. The panel fades in with opacity and
- * a small translate only.
+ * A navbar button that opens a panel under the navbar.
+ *
+ * - Mouse: opens on hover (pointerType 'mouse' only, so a touch tap's emulated hover never fires), closes when the
+ *   pointer leaves. A click straight after a hover-open keeps it open; a later click toggles it.
+ * - Touch and pen: a tap toggles it.
+ * - Keyboard: Enter or Space toggles; ArrowDown opens it and focuses the first link; ArrowUp and ArrowDown move
+ *   between its links, Home and End jump to the first and last; Escape closes it and returns focus to the button.
+ * - Closes on a click elsewhere or when focus leaves it. The panel element is always rendered (hidden when closed),
+ *   so aria-controls always resolves; it fades in with opacity and a small translate only.
  */
 function Dropdown({
   label,
@@ -288,14 +308,18 @@ function Dropdown({
   const id = useId();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number>();
+  const hoverOpenedAt = useRef(0);
+  const focusOnOpen = useRef<'first' | null>(null);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false);
-        ref.current?.querySelector('button')?.focus();
+        buttonRef.current?.focus();
       }
     };
     const onDown = (e: PointerEvent) => {
@@ -309,10 +333,21 @@ function Dropdown({
     };
   }, [open]);
 
+  // ArrowDown on the closed button: focus the first link once the panel is visible.
+  useEffect(() => {
+    if (open && focusOnOpen.current) {
+      focusOnOpen.current = null;
+      links()[0]?.focus();
+    }
+  }, [open]);
+
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  const links = () => Array.from(panelRef.current?.querySelectorAll<HTMLElement>('a[href]') ?? []);
 
   const show = () => {
     window.clearTimeout(closeTimer.current);
+    if (!open) hoverOpenedAt.current = Date.now();
     setOpen(true);
   };
   // A short delay, so moving the pointer from the button down to the panel doesn't close it.
@@ -321,27 +356,71 @@ function Dropdown({
     closeTimer.current = window.setTimeout(() => setOpen(false), 150);
   };
 
+  const onClick = () => {
+    window.clearTimeout(closeTimer.current);
+    // The click that follows a hover-open would otherwise close the panel the hover just opened.
+    if (open && Date.now() - hoverOpenedAt.current < HOVER_CLICK_MS) return;
+    hoverOpenedAt.current = 0;
+    setOpen(!open);
+  };
+
+  const onButtonKey = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    if (open) links()[0]?.focus();
+    else {
+      focusOnOpen.current = 'first';
+      hoverOpenedAt.current = 0;
+      setOpen(true);
+    }
+  };
+
+  const onPanelKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = links();
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    let next = -1;
+    if (e.key === 'ArrowDown') next = i < 0 ? 0 : Math.min(i + 1, items.length - 1);
+    else if (e.key === 'ArrowUp') {
+      if (i <= 0) {
+        e.preventDefault();
+        buttonRef.current?.focus();
+        return;
+      }
+      next = i - 1;
+    } else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = items.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    items[next]?.focus();
+  };
+
   return (
     <div
       ref={ref}
-      onMouseEnter={show}
-      onMouseLeave={hide}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}
       onBlur={(e) => {
         if (!ref.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className={className}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onClick}
+        onKeyDown={onButtonKey}
+        className={className}
+      >
         {label}
         <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
         <Underline on={active} />
       </button>
-      {open && (
-        <div className={`absolute left-1/2 top-full -translate-x-1/2 ${panelClass}`}>
-          <div id={id} className="menu-in rounded-3xl bg-ink-900 p-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,.6)] ring-1 ring-line-ink">
-            {children(() => setOpen(false))}
-          </div>
+      <div ref={panelRef} id={id} hidden={!open} onKeyDown={onPanelKey} className={`absolute left-1/2 top-full -translate-x-1/2 ${panelClass}`}>
+        <div className="menu-in rounded-3xl bg-ink-900 p-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,.6)] ring-1 ring-line-ink">
+          {children(() => setOpen(false))}
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -7,25 +7,20 @@ export const CAREERS_PATH = '/careers/';
 /** The deck's About sentences (slide 2), used as the body of "A small team that checks its work." */
 export const teamAbout = [
   `${brand.tm} is a Bengaluru-based market intelligence and content firm working with B2B companies in India.`,
-  'Our researchers verify every signal, source and contact, and our writers turn your expertise into posts in your voice.',
+  "Our researchers verify every signal, source and contact, and our writers turn a client's expertise into posts in their own voice.",
 ];
 
 /** The kinds of people on the team, each with its paper-craft tile. Titles are also printed in llms.txt. */
 export const people: { title: string; text: string; image: ImageRecord }[] = [
   {
     title: 'Researchers who check the source',
-    text: 'They follow every signal back to where it started, date it, and leave it out if it cannot be shown.',
+    text: 'They follow every signal back to a dated source and verify every contact before it reaches a client.',
     image: images.findBuyersSm,
   },
   {
     title: 'Writers who find the voice',
     text: 'They listen first, then turn an executive’s experience into posts that sound like that person.',
     image: images.brandProfileSm,
-  },
-  {
-    title: 'Analysts who see the pattern',
-    text: 'They score each account for fit and timing, so a sales team knows where to start.',
-    image: images.barChartSm,
   },
 ];
 
@@ -58,9 +53,9 @@ export const openRole = {
   location: 'Bengaluru, India',
   type: 'Full-time or freelance',
   summary:
-    'We are looking for creative, passionate people who want to add real value to our company and to our clients. If that sounds like you, we would like to hear from you, whatever your title.',
+    'Research buyers for sales teams, write posts in an executive’s voice, or bring a skill we do not have yet. The role takes the shape of what you do best.',
   about: [
-    `${brand.tm} is a Bengaluru-based market intelligence and content firm working with B2B companies in India. We help sales and marketing teams find the right buyers and write about what matters to them.`,
+    'We help sales and marketing teams find the right buyers and write about what matters to them.',
     'This is not a role with a fixed job description. It is an invitation. Tell us what you are best at and how it would make our work better.',
   ],
   mightDo: [

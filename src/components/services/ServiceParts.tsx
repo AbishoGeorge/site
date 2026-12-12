@@ -152,10 +152,8 @@ export function ServiceHero({ service }: { service: ServiceLine }) {
 
 /** The ink facts strip under a service hero: 2 or 3 marigold numerals, each with a mist caption. */
 export function FactsStrip({ service }: { service: ServiceLine }) {
-  const cols =
-    service.facts.length === 3
-      ? "sm:grid-cols-3"
-      : "sm:grid-cols-2 lg:max-w-[52rem]";
+  // Two facts share the full width in two columns, three sit in three, so the band never has an empty third.
+  const cols = service.facts.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
   return (
     <Section
       surface="ink-glow"
@@ -171,16 +169,13 @@ export function FactsStrip({ service }: { service: ServiceLine }) {
           <Reveal
             key={f.label}
             index={i}
-            className="sm:border-l sm:border-line-ink sm:pl-6 first:sm:border-l-0 first:sm:pl-0"
+            className="flex flex-col-reverse justify-end sm:border-l sm:border-line-ink sm:pl-6 first:sm:border-l-0 first:sm:pl-0"
           >
-            <dt className="sr-only">{f.label}</dt>
-            <dd>
-              <span className="block font-display text-stat tabular-nums text-marigold-400">
-                {f.value}
-              </span>
-              <span className="mt-2 block max-w-[28ch] text-body text-mist">
-                {f.label}
-              </span>
+            {/* The visible caption is the term; the value is shown above it with flex-col-reverse, so each fact is
+                read once, label first. */}
+            <dt className="mt-2 max-w-[28ch] text-body text-mist">{f.label}</dt>
+            <dd className="font-display text-stat tabular-nums text-marigold-400">
+              {f.value}
             </dd>
           </Reveal>
         ))}
@@ -241,100 +236,6 @@ export function FeatureCard({
   );
 }
 
-/**
- * Numbered rows joined by a static hairline spine (drawn between the numerals, so it needs no masking background). Numerals are text-stat (berry on light, marigold on dark).
- * Pass `ids` to make each row an anchor.
- */
-export function NumberedRows({
-  items,
-  tone = "light",
-  className = "",
-}: {
-  items: readonly { id?: string; title: string; text?: string }[];
-  tone?: Tone;
-  className?: string;
-}) {
-  const dark = tone === "dark";
-  return (
-    <ol className={className}>
-      {items.map((it, i) => (
-        <li
-          key={it.title}
-          id={it.id}
-          className="relative flex gap-5 py-4 sm:gap-7"
-        >
-          {i < items.length - 1 && (
-            <span
-              aria-hidden="true"
-              className={`absolute -bottom-2 left-[1.375rem] top-[4.25rem] w-px sm:left-7 sm:top-[5rem] ${dark ? "bg-line-ink" : "bg-line-strong"}`}
-            />
-          )}
-          <span
-            aria-hidden="true"
-            className={`relative flex h-11 w-11 shrink-0 items-center justify-center font-display text-[1.75rem] font-extrabold tabular-nums sm:h-14 sm:w-14 sm:text-stat ${
-              dark ? "text-marigold-400" : "text-berry-700"
-            }`}
-          >
-            {i + 1}
-          </span>
-          <div className="min-w-0 pt-1.5 sm:pt-2.5">
-            <h3
-              className={`font-display text-h3 ${dark ? "text-white" : "text-ink"}`}
-            >
-              <span className="sr-only">Step {i + 1}: </span>
-              {it.title}
-            </h3>
-            {it.text && (
-              <p
-                className={`mt-1.5 max-w-[56ch] text-body ${dark ? "text-mist" : "text-ink-soft"}`}
-              >
-                {it.text}
-              </p>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** Steps in a row (stacked on phones): a marigold-on-light numeral chip, a title and one line each. */
-export function StepColumns({
-  items,
-  className = "",
-}: {
-  items: readonly { title: string; text: string }[];
-  className?: string;
-}) {
-  const cols =
-    items.length === 4
-      ? "sm:grid-cols-2 lg:grid-cols-4"
-      : items.length === 2
-        ? "sm:grid-cols-2"
-        : "sm:grid-cols-3";
-  return (
-    <ol className={`grid gap-4 md:gap-6 ${cols} ${className}`}>
-      {items.map((s, i) => (
-        <Reveal as="li" key={s.title} index={i} className="h-full">
-          <div className="h-full rounded-2xl border border-line bg-white p-6 lg:p-7">
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-berry-50 font-display text-lg font-extrabold tabular-nums text-berry-700"
-            >
-              {i + 1}
-            </span>
-            <h3 className="mt-5 font-display text-h3 text-ink">
-              <span className="sr-only">Step {i + 1}: </span>
-              {s.title}
-            </h3>
-            <p className="mt-2 text-body text-ink-soft">{s.text}</p>
-          </div>
-        </Reveal>
-      ))}
-    </ol>
-  );
-}
-
 /** A row of light chips (terms and optional extras). */
 export function ChipList({
   items,
@@ -366,20 +267,24 @@ export function SamplePostCard({
   text: string;
   className?: string;
 }) {
-  const thumb = images.robotArmThumb;
+  // A close crop of the phone screen in the page's hero photo (the same file, so it is already cached), so the
+  // thumbnail shows a detail rather than repeating the hero.
+  const photo = images.robotArm;
   return (
     <figure
       className={`flex items-center gap-5 rounded-3xl border border-line bg-white p-5 sm:p-6 ${className}`}
     >
-      <img
-        src={thumb.src}
-        width={thumb.width}
-        height={thumb.height}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="h-20 w-20 shrink-0 rounded-2xl object-cover sm:h-24 sm:w-24"
-      />
+      <span aria-hidden="true" className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-paper-sand">
+        <img
+          src={photo.src}
+          width={photo.width}
+          height={photo.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute -left-8 top-[-198px] h-auto w-[240px] max-w-none"
+        />
+      </span>
       <figcaption className="min-w-0">
         <span className="block text-label text-berry-700">{label}</span>
         <span className="mt-1.5 block font-display text-[1.25rem] font-bold leading-snug text-ink sm:text-[1.375rem]">
@@ -394,29 +299,8 @@ export function SamplePostCard({
  * Service cards
  * ---------------------------------------------------------------------------------------------------------------- */
 
-/** The thumbnail for a service card: its photo, or for Custom Engagement its three parts as paper-craft art. */
+/** The thumbnail for a service card: the service's own photo. */
 function ServiceThumb({ id, compact }: { id: ServiceId; compact?: boolean }) {
-  if (id === "custom-engagement") {
-    const parts = [images.findBuyersSm, images.peopleSm, images.brandProfileSm];
-    return (
-      <div
-        className={`flex h-full items-center justify-center gap-1 rounded-2xl bg-paper-sand sm:gap-3 ${
-          compact
-            ? "aspect-video md:aspect-auto"
-            : "aspect-video md:aspect-auto md:min-h-[13rem]"
-        }`}
-      >
-        {parts.map((p) => (
-          <PaperArt
-            key={p.src}
-            image={p}
-            size={compact ? 72 : 96}
-            surface="blend"
-          />
-        ))}
-      </div>
-    );
-  }
   return (
     <Photo
       image={serviceImage[id]}
@@ -493,7 +377,7 @@ export function ServiceCard({
   );
 }
 
-/** "Works well with." Two related services as compact cards (sand band, so the FinalCTA's paper follows it). */
+/** "Pairs well with this service." Two related services as compact cards (sand band, so the FinalCTA's paper follows it). */
 export function WorksWellWith({ ids }: { ids: readonly ServiceId[] }) {
   const related = ids
     .map((id) => serviceById(id))
@@ -502,8 +386,8 @@ export function WorksWellWith({ ids }: { ids: readonly ServiceId[] }) {
     <Section surface="sand" labelledBy="related-title">
       <SectionHeading
         id="related-title"
-        title="Works well"
-        emphasis="with."
+        title="Pairs well"
+        emphasis="with this service."
         action={<TextLink href={SERVICES_PATH}>Compare all services</TextLink>}
       />
       <ul className="grid gap-4 md:gap-6 lg:grid-cols-2">
@@ -548,7 +432,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: { href?: string; label: string
             {c.href ? (
               <a
                 href={c.href}
-                className="rounded-sm underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500"
+                className="-my-3 inline-flex rounded-sm py-3 underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500"
               >
                 {c.label}
               </a>

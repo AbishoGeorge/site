@@ -12,5 +12,6 @@ export { default as IconTile } from './IconTile';
 export { default as PaperArt } from './PaperArt';
 export { default as Photo } from './Photo';
 export { default as Reveal } from './Reveal';
+export { default as Steps, type Step } from './Steps';
 export { useReveal, REVEAL_STEP_MS } from './useReveal';
 export { surfaceClass, isDark, focusRing, type Surface, type Tone } from './surfaces';

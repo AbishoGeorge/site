@@ -15,6 +15,31 @@ interface OverlayShellProps {
   children: ReactNode;
 }
 
+/** Everything that can take keyboard focus, for the focus trap. */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Keeps Tab and Shift+Tab inside `root`, wrapping from the last focusable element to the first and back. */
+function trapTab(e: KeyboardEvent, root: HTMLElement | null) {
+  if (!root) return;
+  const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
+  if (!items.length) {
+    e.preventDefault();
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement as HTMLElement | null;
+  const inside = !!active && root.contains(active);
+  if (e.shiftKey && (!inside || active === first)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (!inside || active === last)) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 /** Matches the panel transition below, so the panel unmounts once it has slid away. */
 const EXIT_MS = 400;
 
@@ -71,7 +96,11 @@ export default function OverlayShell({
         backRef.current?.focus({ preventScroll: true });
       }
     });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Escape closes; Tab stays inside the dialog (aria-modal), so keyboard focus never reaches the dimmed page.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'Tab') trapTab(e, panelRef.current);
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       cancelAnimationFrame(raf);
@@ -101,6 +130,8 @@ export default function OverlayShell({
         role="dialog"
         aria-modal="true"
         aria-label={label}
+        // The dimmed margins around the panel belong to this wrapper, so a click on them closes it like the backdrop.
+        onClick={(e) => e.target === e.currentTarget && onClose()}
         className={`fixed inset-x-0 bottom-0 top-[80px] z-[46] px-2 pb-2 transition-[opacity,transform] duration-[400ms] ease-brand motion-reduce:transition-none sm:px-4 sm:pb-4 ${
           shown ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
         }`}

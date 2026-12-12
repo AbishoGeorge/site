@@ -1,5 +1,5 @@
 import { brand, cta } from './brand';
-import { faqs, homeFaqs, type Faq } from './content/faqs';
+import { faqs, homeFaqs, servicesFaqs, type Faq } from './content/faqs';
 import { CONTACT_PATH } from './content/contact';
 import { BLOG_PATH, postPath, posts, type Post } from './content/blog';
 import { CAREERS_PATH, openRole, people } from './content/careers';
@@ -129,6 +129,7 @@ const organization = {
   '@type': 'Organization',
   '@id': `${site}/#organization`,
   name: brand.name,
+  alternateName: brand.tm,
   url: `${site}/`,
   logo: `${site}/apple-touch-icon.png`,
   image: `${site}/og-image.png`,
@@ -190,7 +191,7 @@ function homePage(): Page {
         '@type': 'WebSite',
         '@id': `${site}/#website`,
         url: `${site}/`,
-        name: brand.name,
+        name: brand.tm,
         description: `${brand.tagline}. ${brand.positioning}`,
         inLanguage: 'en-IN',
         publisher: { '@id': `${site}/#organization` },
@@ -211,7 +212,7 @@ function servicesPage(): Page {
       organization,
       {
         '@type': 'CollectionPage',
-        name: `${brand.name} services`,
+        name: `${brand.tm} services`,
         description: SERVICES_DESCRIPTION,
         url: abs(SERVICES_PATH),
         mainEntity: {
@@ -224,7 +225,7 @@ function servicesPage(): Page {
           })),
         },
       },
-      faqLd(faqs),
+      faqLd(servicesFaqs),
       breadcrumbs([{ name: 'Services', path: SERVICES_PATH }]),
     ],
   };
@@ -305,7 +306,7 @@ function contactPage(): Page {
 }
 
 function careersPage(): Page {
-  const description = `Join ${brand.tm} in Bengaluru: researchers who check the source, writers who find the voice and analysts who see the pattern. Apply by email.`;
+  const description = `Join ${brand.tm} in Bengaluru: researchers who check the source and writers who find the voice. Apply by email.`;
   return {
     path: CAREERS_PATH,
     title: pageTitle('Careers in Bengaluru: do work that matters'),
@@ -347,7 +348,7 @@ function blogPage(): Page {
       organization,
       {
         '@type': 'Blog',
-        name: `${brand.name} blog`,
+        name: `${brand.tm} blog`,
         description,
         url: abs(BLOG_PATH),
         inLanguage: 'en-IN',
@@ -399,7 +400,7 @@ function caseIndexPage(): Page {
       organization,
       {
         '@type': 'CollectionPage',
-        name: `${brand.name} use cases`,
+        name: `${brand.tm} use cases`,
         description,
         url: abs(USE_CASES_PATH),
         mainEntity: {
@@ -423,7 +424,9 @@ function useCasePage(story: Story): Page {
   const description = `Illustrative example (${story.tag}): ${story.useCase.problem}`;
   return {
     path,
-    title: pageTitle(story.useCase.title),
+    // "Example:" marks the use case as illustrative in search results, and keeps every title under the cap with
+    // the brand suffix.
+    title: pageTitle(`Example: ${story.tag} buying signals`),
     description: clip(description),
     type: 'article',
     jsonLd: [
@@ -560,7 +563,6 @@ ${serviceGroups.map(groupBlock).join('\n\n')}
 
 1. Free 30-minute call: tell us your goal, audience and deadline.
 2. Within 3 working days, if we can help, we send a written scope with a fixed price, delivery dates and milestones.
-3. Nothing starts until you agree to the scope and price.
 
 ## ${ENGINE_NAME}
 

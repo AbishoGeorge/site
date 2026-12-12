@@ -12,6 +12,10 @@ import { toDomain } from './domain';
 const PERSONAL_MAIL =
   /^(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|yandex|zoho|zohomail|rediffmail)\./;
 
+// The same rule as the Worker's EMAIL check (worker/index.ts): the domain must end in 2 or more characters after a
+// dot, so an address like a@b.c is caught here rather than after a round trip.
+const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
+
 const cardClass = 'rounded-3xl border border-line bg-white p-6 shadow-[0_30px_60px_-45px_rgba(18,22,51,.35)] sm:p-8';
 
 /**
@@ -56,7 +60,7 @@ export default function ContactForm() {
     e.preventDefault();
     if (sending.current) return;
     if (!e.currentTarget.reportValidity()) return;
-    if (!emailDomain) {
+    if (!emailDomain || !EMAIL.test(email.trim())) {
       setEmailError('Enter your work email, like name@yourcompany.com');
       return;
     }
@@ -119,7 +123,15 @@ export default function ContactForm() {
 
       <Honeypot value={trap} onChange={setTrap} />
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <FloatField id="contact-name" label="Full name *" value={name} onChange={setName} autoComplete="name" required />
+        <FloatField
+          id="contact-name"
+          label="Full name *"
+          value={name}
+          onChange={setName}
+          autoComplete="name"
+          maxLength={100}
+          required
+        />
         <FloatField
           id="contact-email"
           label="Work email *"
@@ -130,6 +142,7 @@ export default function ContactForm() {
             if (emailError) setEmailError('');
           }}
           autoComplete="email"
+          maxLength={254}
           placeholder="name@yourcompany.com"
           error={emailError}
           required
@@ -148,6 +161,7 @@ export default function ContactForm() {
             }}
             inputMode="url"
             autoComplete="url"
+            maxLength={253}
             placeholder="yourcompany.com"
             error={websiteError}
             required
@@ -241,6 +255,7 @@ export default function ContactForm() {
           value={message}
           onChange={setMessage}
           placeholder="A line or two is plenty."
+          maxLength={2000}
         />
       </div>
 
@@ -256,7 +271,7 @@ export default function ContactForm() {
           </>
         ) : (
           <>
-            Book my free call
+            Book a free 30-minute call
             <ArrowRight
               aria-hidden="true"
               className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-0.5"

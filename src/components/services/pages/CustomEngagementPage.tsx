@@ -4,7 +4,8 @@ import PaperArt from '../../ui/PaperArt';
 import Reveal from '../../ui/Reveal';
 import Section from '../../ui/Section';
 import SectionHeading from '../../ui/SectionHeading';
-import { BlockHeading, NumberedRows } from '../ServiceParts';
+import Steps from '../../ui/Steps';
+import { BlockHeading } from '../ServiceParts';
 
 const d = serviceDetails['custom-engagement'];
 const partImage = { findBuyers: images.findBuyersSm, people: images.peopleSm, brandProfile: images.brandProfileSm } as const;
@@ -42,7 +43,7 @@ export default function CustomEngagementPage() {
             emphasis={d.steps.heading.emphasis}
             className="lg:col-span-5"
           />
-          <NumberedRows items={d.steps.items} tone="dark" className="lg:col-span-6 lg:col-start-7" />
+          <Steps items={d.steps.items} tone="dark" className="lg:col-span-6 lg:col-start-7" />
         </div>
       </Section>
     </>

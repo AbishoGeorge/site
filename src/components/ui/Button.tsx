@@ -81,7 +81,8 @@ export function Button({
 
 /**
  * <TextLink href tone arrow external>label</TextLink>: semibold berry link (berry-300 on dark) with a trailing
- * 16 px arrow; underlines on hover.
+ * 16 px arrow; underlines on hover. 10 px of padding above and below, cancelled by negative margins, makes the tap
+ * target 44 px tall without moving anything.
  */
 export function TextLink({
   href,
@@ -104,7 +105,7 @@ export function TextLink({
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       {...rest}
-      className={`group inline-flex items-center gap-1.5 rounded-sm font-semibold underline-offset-4 hover:underline ${
+      className={`group -my-2.5 inline-flex items-center gap-1.5 rounded-sm py-2.5 font-semibold underline-offset-4 hover:underline ${
         tone === 'dark' ? 'text-berry-300' : 'text-berry-700'
       } ${focusRing(tone)} ${className}`}
     >

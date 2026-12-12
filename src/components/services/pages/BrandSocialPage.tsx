@@ -3,6 +3,7 @@ import { serviceDetails } from '../../../content/services';
 import Reveal from '../../ui/Reveal';
 import Section from '../../ui/Section';
 import SectionHeading from '../../ui/SectionHeading';
+import Steps from '../../ui/Steps';
 import { BlockHeading, ChipList, FeatureCard, SamplePostCard } from '../ServiceParts';
 
 const d = serviceDetails['brand-social-presence'];
@@ -16,6 +17,7 @@ export default function BrandSocialPage() {
         title="Built from"
         emphasis="buyer questions."
         action={<SamplePostCard label={d.samplePost.label} text={d.samplePost.text} className="lg:max-w-[24rem]" />}
+        className="lg:!items-start"
       />
       <div className="grid gap-4 md:grid-cols-2 md:gap-6">
         <FeatureCard
@@ -26,19 +28,7 @@ export default function BrandSocialPage() {
           text={d.setup.text}
         />
         <FeatureCard index={1} image={images.calendarCheckSm} title={d.monthly.heading.title} emphasis={d.monthly.heading.emphasis}>
-          <ol className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3">
-            {d.monthly.steps.map((s, i) => (
-              <li key={s.title} className="flex items-center gap-3 text-body font-semibold text-ink">
-                <span
-                  aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-berry-50 font-display text-base font-extrabold tabular-nums text-berry-700"
-                >
-                  {i + 1}
-                </span>
-                {s.title}
-              </li>
-            ))}
-          </ol>
+          <Steps items={d.monthly.steps.map((st) => ({ title: st.title }))} size="sm" reveal={false} className="mt-4" />
         </FeatureCard>
       </div>
 

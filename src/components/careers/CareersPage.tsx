@@ -10,6 +10,7 @@ import PaperArt from '../ui/PaperArt';
 import Reveal from '../ui/Reveal';
 import Section from '../ui/Section';
 import SectionHeading from '../ui/SectionHeading';
+import Steps from '../ui/Steps';
 
 const MONTHS = [
   'January',
@@ -54,34 +55,34 @@ function Hero() {
   const berry = images.glassBerry;
   return (
     <section aria-labelledby="careers-title" className="relative isolate overflow-hidden bg-ink-950 text-white">
-      {/* The glass berry fills the right half; its own near-black background melts into ink through the gradient. */}
-      <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-full md:w-[62%]">
-        <img
-          src={berry.src}
-          width={berry.width}
-          height={berry.height}
-          alt=""
-          decoding="async"
-          className="h-full w-full object-cover object-[30%_center] opacity-35 md:object-center md:opacity-100"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,#0B1030_0%,rgba(11,16,48,0.55)_40%,rgba(11,16,48,0)_75%)] md:bg-[linear-gradient(90deg,#0B1030_8%,rgba(11,16,48,0)_55%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,#0B1030_0%,rgba(11,16,48,0)_30%)]" />
-      </div>
-      <Container>
+      <Container className="relative">
+        {/* Desktop only: the glass berry sits inside the page column on the right. Its near-black background melts
+            into ink through the gradients on every side, so the photo never shows an edge. */}
+        <div aria-hidden="true" className="absolute inset-y-0 right-5 -z-10 hidden w-[58%] md:right-8 lg:block">
+          <img
+            src={berry.src}
+            width={berry.width}
+            height={berry.height}
+            alt=""
+            decoding="async"
+            className="h-full w-full object-cover object-right"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#0B1030_6%,rgba(11,16,48,0)_50%,rgba(11,16,48,0)_88%,#0B1030_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(0deg,#0B1030_0%,rgba(11,16,48,0)_25%)]" />
+        </div>
         <div className="flex min-h-[460px] max-w-[36rem] flex-col justify-center pb-16 pt-12 md:min-h-[520px] lg:pb-24 lg:pt-20">
           <h1 id="careers-title" className="font-display text-display text-white [text-wrap:balance]">
             Do work that <span className="text-berry-300">matters.</span>
           </h1>
           <p className="hero-in hero-in-lead mt-5 max-w-[46ch] text-lead text-mist">
-            We are looking for creative, passionate people who want to add real value to {brand.tm} and to our
-            clients.
+            Join a small team of researchers and writers in Bengaluru, and bring the thing you do best.
           </p>
           <div className="hero-in hero-in-actions mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button href="#open-role" tone="dark">
               See the open role
             </Button>
             <Button href={applyHref} variant="secondary-dark" arrow={false}>
-              Apply by email
+              Apply now
             </Button>
           </div>
           <ul className="hero-in hero-in-chips mt-8 flex flex-wrap gap-2" aria-label="Role at a glance">
@@ -115,7 +116,7 @@ function Team() {
           ))}
         </Reveal>
       </div>
-      <ul className="mt-10 grid gap-4 md:grid-cols-3 md:gap-6 lg:mt-14">
+      <ul className="mt-10 grid gap-4 md:grid-cols-2 md:gap-6 lg:mt-14">
         {people.map((p, i) => (
           <Reveal as="li" key={p.title} index={i}>
             <div className="flex h-full flex-col rounded-2xl border border-line bg-white p-6 lg:p-7">
@@ -217,7 +218,7 @@ function OpenRole() {
             <div className="mt-6 shrink-0 lg:mt-0">
               <Button href={applyHref} arrow={false} className="gap-2.5">
                 <Mail aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
-                Email your application
+                Apply now
               </Button>
             </div>
           </div>
@@ -260,26 +261,10 @@ function Hiring() {
         emphasis="to offer."
         support="Simple, personal and honest."
       />
-      <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-        {hiringSteps.map((s, i) => (
-          <Reveal as="li" key={s.title} index={Math.min(i, 2)}>
-            <div className="flex items-center">
-              <span aria-hidden="true" className="font-display text-stat tabular-nums text-berry-700">
-                {i + 1}
-              </span>
-              {i < hiringSteps.length - 1 && <span aria-hidden="true" className="ml-5 hidden h-px flex-1 bg-line-strong lg:block" />}
-            </div>
-            <h3 className="mt-4 font-display text-h3 text-ink">
-              <span className="sr-only">Step {i + 1}: </span>
-              {s.title}
-            </h3>
-            <p className="mt-2 max-w-[34ch] text-body text-ink-soft">{s.text}</p>
-          </Reveal>
-        ))}
-      </ol>
+      <Steps items={hiringSteps} layout="columns" />
       <Reveal className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 lg:mt-14">
         <Button href={applyHref}>Apply now</Button>
-        <TextLink href="#open-role">Read the role again</TextLink>
+        <TextLink href="#open-role">Back to the role</TextLink>
       </Reveal>
     </Section>
   );

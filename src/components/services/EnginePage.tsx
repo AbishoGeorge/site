@@ -9,10 +9,11 @@ import Container from '../ui/Container';
 import PaperArt from '../ui/PaperArt';
 import Reveal from '../ui/Reveal';
 import Section from '../ui/Section';
-import { BlockHeading, NumberedRows } from './ServiceParts';
+import Steps from '../ui/Steps';
+import { BlockHeading } from './ServiceParts';
 
-/** "If it can't be shown, it isn't sent." split for the heading. */
-const verifyHeading = { title: "If it can't be shown,", emphasis: "it isn't sent." };
+/** "Every signal, source and contact, verified." (deck slide 2 wording) split for the heading. */
+const verifyHeading = { title: 'Every signal, source and contact,', emphasis: 'verified.' };
 
 /**
  * /how-it-works/ (spec section 9): how we find buyers worth calling. The hero carries the five numbered steps on a
@@ -44,7 +45,8 @@ export default function EnginePage() {
           </div>
           <div className="hero-in hero-in-card lg:col-span-6 lg:col-start-7">
             <h2 className="sr-only">The five steps</h2>
-            <NumberedRows
+            <Steps
+              reveal={false}
               className="rounded-3xl border border-line bg-white px-4 py-3 sm:px-8 sm:py-5"
               items={engineSteps.map((s) => ({ id: s.id, title: s.title, text: s.text }))}
             />
@@ -54,9 +56,9 @@ export default function EnginePage() {
 
       <Section surface="sand" labelledBy="verify-title">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          <Reveal className="flex gap-4 sm:gap-6 lg:col-span-5">
-            <PaperArt image={images.calendarCheck} size={140} />
-            <PaperArt image={images.chatBubbles} size={140} />
+          <Reveal className="flex justify-center gap-4 sm:gap-6 lg:col-span-5">
+            <PaperArt image={images.calendarCheck} size={168} />
+            <PaperArt image={images.chatBubbles} size={168} />
           </Reveal>
           <div className="lg:col-span-7">
             <BlockHeading id="verify-title" title={verifyHeading.title} emphasis={verifyHeading.emphasis} support={verification.text} />

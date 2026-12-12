@@ -50,7 +50,8 @@ export const services: ServiceLine[] = [
     group: 'Find buyers',
     tagline: '25 to 50 accounts with recent buying signals.',
     line: '25 to 50 accounts with recent buying signals.',
-    outcome: '25 to 50 accounts with recent buying signals.',
+    outcome:
+      'Accounts with recent buying signals, each with a dated source, a score for fit and timing, and the people to contact.',
     summary:
       '25 to 50 accounts with recent buying signals. We link each signal to a dated source and score the account for fit and timing, and you get 3 to 5 verified contacts per account with a suggested topic based on the signal.',
     highlights: [
@@ -80,7 +81,7 @@ export const services: ServiceLine[] = [
     ],
     facts: [
       { value: '5 to 8', label: 'competitors compared on pricing and positioning' },
-      { value: '50', label: 'target accounts' },
+      { value: '50', label: 'target accounts, each with a buying signal and key contacts' },
     ],
   },
   {
@@ -94,12 +95,12 @@ export const services: ServiceLine[] = [
       'We interview you for 45 to 60 minutes, then turn your answers into LinkedIn posts in your voice: 8 to 12 posts per executive each month. Each post includes one round of revisions and needs your approval. The minimum term is three months, and you can add 12 to 15 company page posts per month.',
     highlights: [
       '8 to 12 LinkedIn posts per executive each month',
-      '45 to 60 minute interview',
+      '45 to 60-minute interview',
       'One round of revisions and your approval on every post',
     ],
     facts: [
       { value: '8 to 12', label: 'LinkedIn posts per executive each month' },
-      { value: '45 to 60', label: 'minute interview' },
+      { value: '1 round', label: 'of revisions on every post, then your approval' },
       { value: '3 months', label: 'minimum term' },
     ],
   },
@@ -119,7 +120,7 @@ export const services: ServiceLine[] = [
     ],
     facts: [
       { value: '12 to 16', label: 'posts per month' },
-      { value: '1', label: 'one-page brand guide' },
+      { value: '1 page', label: 'brand guide' },
       { value: 'Monthly', label: 'performance report' },
     ],
   },
@@ -136,11 +137,12 @@ export const services: ServiceLine[] = [
     highlights: [
       'Free 30-minute call: your goal, audience and deadline',
       'Within 3 working days: a written scope with a fixed price',
-      'Delivery dates and milestones agreed up front',
+      'Delivery dates and milestones set out in the scope',
     ],
     facts: [
-      { value: '30 min', label: 'free call' },
-      { value: '3 working days', label: 'to a written scope with a fixed price' },
+      { value: '30 min', label: 'free call about your goal, audience and deadline' },
+      { value: '3 working days', label: 'to a written scope' },
+      { value: 'Fixed', label: 'price, with delivery dates and milestones' },
     ],
   },
 ];
@@ -189,17 +191,16 @@ export const serviceDetails = {
       },
       {
         heading: { title: 'Who should you', emphasis: 'contact?' },
-        text: 'You get 3 to 5 verified contacts per account and a suggested topic based on the signal.',
+        text: 'Verified contacts at each account, and a suggested topic based on the signal.',
         image: 'chatBubbles',
       },
     ],
     example: { title: 'Why call ABC Ltd', emphasis: 'this week?' },
     refresh: {
-      heading: { title: 'Fresh accounts,', emphasis: 'every month.' },
+      heading: { title: 'Want fresh accounts', emphasis: 'every month?' },
       title: 'Optional monthly refresh',
       text: '25 to 50 new accounts each month and a weekly update.',
     },
-    terms: ['Incorrect signals and bounced emails replaced free of charge', 'Not included: guaranteed replies'],
     related: ['market-entry-program', 'executive-company-content'] as ServiceId[],
   },
   'market-entry-program': {
@@ -207,17 +208,17 @@ export const serviceDetails = {
       heading: { title: 'From demand to', emphasis: 'a plan.' },
       steps: [
         { title: 'Demand', text: 'We assess demand in the new market.' },
-        { title: 'Barriers to entry', text: 'We assess the barriers to entry.' },
+        { title: 'Barriers to entry', text: 'What stands between you and the first sale.' },
         {
-          title: '5 to 8 competitors',
-          text: 'Compare their pricing and positioning to see where you can compete.',
+          title: 'Competitors',
+          text: 'We compare their pricing and positioning to show where you can compete.',
         },
         { title: 'Recommendation', text: 'Target segments, pricing strategies and sales channels.' },
       ],
     },
     accounts: {
-      title: '50 target accounts',
-      text: 'A buying signal, key contacts and a reason to reach out to each account.',
+      title: 'A reason to reach out',
+      text: 'Every target account comes with a buying signal, key contacts and a reason to reach out.',
     },
     related: ['account-map', 'custom-engagement'] as ServiceId[],
   },
@@ -227,17 +228,15 @@ export const serviceDetails = {
     steps: {
       heading: { title: 'How a post', emphasis: 'gets made.' },
       items: [
-        { title: 'Interview', text: 'We interview you for 45 to 60 minutes.' },
-        { title: 'Posts in your voice', text: 'We turn your answers into LinkedIn posts in your voice.' },
-        { title: 'One round of revisions', text: 'Each post includes one round of revisions.' },
-        { title: 'Your approval', text: 'Each post needs your approval.' },
+        { title: 'Interview', text: 'Built around questions like the one above.' },
+        { title: 'Posts in your voice', text: 'We write each LinkedIn post from your answers.' },
+        { title: 'Revisions, then your approval', text: 'Nothing is published until you approve it.' },
       ],
     },
     companyPage: {
       heading: { title: 'Add your', emphasis: 'company page.' },
       text: 'You can add 12 to 15 company page posts per month.',
     },
-    terms: ['8 to 12 LinkedIn posts per executive each month', 'Minimum term: three months'],
     related: ['brand-social-presence', 'account-map'] as ServiceId[],
   },
   'brand-social-presence': {
@@ -272,12 +271,12 @@ export const serviceDetails = {
       ],
     },
     steps: {
-      heading: { title: 'From call to scope in', emphasis: '3 working days.' },
+      heading: { title: 'How a custom project', emphasis: 'starts.' },
       items: [
-        { title: 'Free 30-minute call', text: 'Tell us your goal, audience and deadline.' },
+        { title: 'A free call', text: 'Tell us your goal, audience and deadline.' },
         {
-          title: 'Written scope in 3 working days',
-          text: 'If we can help, a written scope with a fixed price, delivery dates and milestones.',
+          title: 'A written scope',
+          text: 'If we can help, you get a fixed price, delivery dates and milestones.',
         },
       ],
     },

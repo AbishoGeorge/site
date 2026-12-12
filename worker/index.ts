@@ -134,7 +134,8 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
 
   if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
     console.error('Contact form is not configured: set RESEND_API_KEY, CONTACT_TO_EMAIL and CONTACT_FROM_EMAIL.');
-    return json({ error: "We couldn't send your message right now. Please email us instead." }, 503);
+    // The form adds "If it keeps happening, email <address>." after this, so it does not say "email us" itself.
+    return json({ error: "We couldn't send your message right now." }, 503);
   }
 
   // Names never go into the subject line raw: strip anything that could break the header.

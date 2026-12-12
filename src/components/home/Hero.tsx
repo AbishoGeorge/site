@@ -6,7 +6,8 @@ import Chip from '../ui/Chip';
 import Container from '../ui/Container';
 import Swash from '../ui/Swash';
 
-const proof = ['Every signal dated and sourced', 'Verified contacts', 'Posts in your voice'];
+// Two chips, so they sit on one row at every width. "Posts in your voice" is the brand content section's job.
+const proof = ['Every signal dated', 'Verified contacts'];
 
 /**
  * Home hero (spec section 8, home section 1). Ink glow band, copy on the left and the deck's worked example on
@@ -18,11 +19,7 @@ export default function Hero() {
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-ink-glow text-white">
       <Container className="grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-8 lg:pb-24 lg:pt-20">
         <div className="lg:col-span-6 xl:col-span-6">
-          <Chip tone="dark" check={false} className="hero-in">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-marigold-400" />
-            Market intelligence and brand content · Bengaluru
-          </Chip>
-          <h1 id="hero-title" className="mt-6 font-display text-display text-white xl:text-[3.75rem]">
+          <h1 id="hero-title" className="font-display text-display text-white xl:text-[3.75rem]">
             Know who to reach.{' '}
             <span className="relative inline-block text-berry-300 sm:whitespace-nowrap">
               Know what to say.
@@ -30,7 +27,8 @@ export default function Hero() {
             </span>
           </h1>
           <p className="hero-in hero-in-lead mt-6 max-w-[46ch] text-lead text-mist">
-            Find buyers who are ready now, see the dated reason why, and be a name they know before you call.
+            Market intelligence and brand content from Bengaluru. Find the accounts with a recent reason to buy, and
+            the right people to talk to.
           </p>
           <div className="hero-in hero-in-actions mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button href={demoHref} {...demoLinkProps} tone="dark" className="justify-center">

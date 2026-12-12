@@ -32,7 +32,8 @@ export default function FAQ({ items, className = '' }: { items: Faq[]; className
         const btnId = `${baseId}-q${i}`;
         const panelId = `${baseId}-a${i}`;
         return (
-          <li key={f.q}>
+          // The hover tint sits on the whole item, so an open item reads as one block (question and answer).
+          <li key={f.q} className="transition-colors duration-150 has-[button:hover]:bg-paper">
             <h3 className="font-sans">
               <button
                 type="button"
@@ -40,7 +41,7 @@ export default function FAQ({ items, className = '' }: { items: Faq[]; className
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(i)}
-                className={`group flex w-full items-center justify-between gap-6 px-5 py-5 text-left transition-colors duration-150 hover:bg-paper sm:px-7 sm:py-6 ${focusRing(
+                className={`group flex w-full items-center justify-between gap-6 px-5 py-5 text-left sm:px-7 sm:py-6 ${focusRing(
                   'light'
                 )} focus-visible:ring-inset focus-visible:ring-offset-0`}
               >

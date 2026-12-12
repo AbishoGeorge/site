@@ -7,6 +7,7 @@ import { useReveal } from './useReveal';
  *
  * - index: stagger position among siblings (0 to 2), 60 ms apart.
  * - as: the element to render (div by default). Put hover effects on a child, not on the Reveal itself.
+ * - disabled: render the element as is, with no reveal (for shared components used above the fold).
  */
 export default function Reveal({
   children,
@@ -15,6 +16,7 @@ export default function Reveal({
   className,
   style,
   id,
+  disabled = false,
 }: {
   children: ReactNode;
   index?: number;
@@ -22,7 +24,9 @@ export default function Reveal({
   className?: string;
   style?: CSSProperties;
   id?: string;
+  disabled?: boolean;
 }) {
   const r = useReveal<HTMLElement>(index);
+  if (disabled) return createElement(as, { id, className, style }, children);
   return createElement(as, { ...r, id, className, style: { ...r.style, ...style } }, children);
 }

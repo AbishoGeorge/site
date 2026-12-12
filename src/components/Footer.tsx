@@ -10,30 +10,39 @@ import Logo from './Logo';
 import { Button } from './ui/Button';
 import Container from './ui/Container';
 
+// Links are 44 px tall on touch screens (below lg), with no gap between them, so every tap target is big enough;
+// from lg up they return to text height with a 12 px gap.
 const linkClass =
-  'rounded-sm text-mist transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-300';
+  'inline-flex min-h-11 items-center rounded-sm text-mist transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-300 lg:min-h-0';
+const listClass = 'mt-2 text-small lg:mt-4 lg:space-y-3';
 
-/** The site footer (spec section 9): ink-950, light logo, the deck positioning line and four link columns. */
+type LinkGroup = { title: string; links: { href: string; label: string }[] };
+
+const groupLinks = (group: Parameters<typeof servicesInGroup>[0]): LinkGroup => ({
+  title: group,
+  links: servicesInGroup(group).map((s) => ({ href: servicePath(s.id), label: s.name })),
+});
+
+/**
+ * The site footer (spec section 9): ink-950, light logo, the deck positioning line and four link columns. The
+ * deck's three service groups all appear: "Plan a custom project" sits under "Find buyers" in the first column.
+ */
 export default function Footer() {
-  const columns = [
-    {
-      title: 'Find buyers',
-      links: servicesInGroup('Find buyers').map((s) => ({ href: servicePath(s.id), label: s.name })),
-    },
-    {
-      title: 'Build your brand',
-      links: servicesInGroup('Build your brand').map((s) => ({ href: servicePath(s.id), label: s.name })),
-    },
-    {
-      title: 'Company',
-      links: [
-        { href: ENGINE_PATH, label: 'How it works' },
-        { href: CAREERS_PATH, label: 'Careers' },
-        { href: BLOG_PATH, label: 'Blog' },
-        { href: USE_CASES_PATH, label: 'Use cases' },
-        { href: CONTACT_PATH, label: 'Contact' },
-      ],
-    },
+  const columns: LinkGroup[][] = [
+    [groupLinks('Find buyers'), groupLinks('Plan a custom project')],
+    [groupLinks('Build your brand')],
+    [
+      {
+        title: 'Company',
+        links: [
+          { href: ENGINE_PATH, label: 'How it works' },
+          { href: CAREERS_PATH, label: 'Careers' },
+          { href: BLOG_PATH, label: 'Blog' },
+          { href: USE_CASES_PATH, label: 'Use cases' },
+          { href: CONTACT_PATH, label: 'Contact' },
+        ],
+      },
+    ],
   ];
 
   return (
@@ -48,25 +57,29 @@ export default function Footer() {
         </div>
 
         <div className="grid gap-10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4 lg:gap-8">
-          {columns.map((c) => (
-            <div key={c.title}>
-              <h2 className="font-sans text-small font-semibold text-white">{c.title}</h2>
-              <ul className="mt-4 space-y-3 text-small">
-                {c.links.map((l) => (
-                  <li key={l.href}>
-                    <a href={l.href} className={linkClass}>
-                      {l.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          {columns.map((groups) => (
+            <div key={groups[0].title} className="space-y-8">
+              {groups.map((c) => (
+                <div key={c.title}>
+                  <h2 className="font-sans text-small font-semibold text-white">{c.title}</h2>
+                  <ul className={listClass}>
+                    {c.links.map((l) => (
+                      <li key={l.href}>
+                        <a href={l.href} className={linkClass}>
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           ))}
           <div>
             <h2 className="font-sans text-small font-semibold text-white">Get in touch</h2>
-            <ul className="mt-4 space-y-3 text-small">
+            <ul className={listClass}>
               <li>
-                <a href={`mailto:${brand.email}`} className={`inline-flex items-center gap-2 ${linkClass}`}>
+                <a href={`mailto:${brand.email}`} className={`gap-2 ${linkClass}`}>
                   <Mail aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                   {brand.email}
                 </a>
@@ -76,7 +89,7 @@ export default function Footer() {
                   href={brand.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-2 ${linkClass}`}
+                  className={`gap-2 ${linkClass}`}
                 >
                   <Linkedin aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                   LinkedIn

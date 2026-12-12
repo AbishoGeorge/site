@@ -4,6 +4,7 @@ import { nextSteps } from '../../content/contact';
 import Container from '../ui/Container';
 import IconTile from '../ui/IconTile';
 import SectionHeading from '../ui/SectionHeading';
+import Steps from '../ui/Steps';
 import ContactForm from './ContactForm';
 
 /**
@@ -15,8 +16,9 @@ export default function ContactPage() {
   return (
     <section aria-labelledby="contact-page-title" className="bg-paper-halo pb-16 pt-12 md:pb-20 lg:pb-28 lg:pt-20">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5 lg:pr-6">
+        {/* On phones the form comes straight after the heading; from lg up it sits on the right across both rows. */}
+        <div className="grid gap-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-0">
+          <div className="lg:col-span-5 lg:row-start-1 lg:pr-6">
             <SectionHeading
               id="contact-page-title"
               as="h1"
@@ -26,30 +28,18 @@ export default function ContactPage() {
               support="Tell us what you sell and who you want to reach. We'll help you decide where to start."
               className="mb-0 lg:mb-0 [&>div]:lg:col-span-12"
             />
+          </div>
 
-            <div className="hero-in hero-in-lead mt-10 lg:mt-12">
+          <div className="hero-in hero-in-card lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+            <ContactForm />
+          </div>
+
+          <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:pr-6">
+            <div className="hero-in hero-in-lead lg:mt-12">
               <h2 className="font-display text-[1.5rem] font-extrabold leading-tight tracking-[-0.02em] text-ink">
                 Three steps <span className="text-berry-700">to a plan.</span>
               </h2>
-              <ol className="mt-5 space-y-5">
-                {nextSteps.map((s, i) => (
-                  <li key={s.title} className="flex gap-4">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-950 font-display text-base font-extrabold text-marigold-400"
-                    >
-                      {i + 1}
-                    </span>
-                    <div className="pt-1.5">
-                      <h3 className="text-body font-semibold text-ink">
-                        <span className="sr-only">Step {i + 1}: </span>
-                        {s.title}
-                      </h3>
-                      <p className="mt-0.5 text-small text-ink-soft">{s.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <Steps items={nextSteps} size="sm" reveal={false} className="mt-3" />
             </div>
 
             <ul className="hero-in hero-in-actions mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -82,9 +72,6 @@ export default function ContactPage() {
             </ul>
           </div>
 
-          <div className="hero-in hero-in-card lg:col-span-7">
-            <ContactForm />
-          </div>
         </div>
       </Container>
     </section>

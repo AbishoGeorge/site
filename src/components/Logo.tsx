@@ -21,7 +21,8 @@ function Chevron() {
  * - variant 'dark': for light surfaces: "DATA" ink, "BERY" berry-700.
  * - mark: show the berry mark before the wordmark (default true).
  * - className: size it with a text size class (the wordmark is 1em; the mark is 1.9em), e.g. text-[18px].
- * The logo is decorative inside a link that carries its own aria-label; on its own it reads "Databery".
+ * Its text is "Databery™" (visually hidden), so a link around it is named by its content: add any extra words,
+ * such as " home", as sr-only text in the link rather than an aria-label.
  */
 export default function Logo({
   variant = 'light',
@@ -36,19 +37,22 @@ export default function Logo({
   return (
     <span className={`inline-flex items-center gap-[0.5em] text-[18px] leading-none ${className}`}>
       {mark && <BerryMark tone={light ? 'dark' : 'light'} className="h-[1.9em] w-[1.9em] shrink-0 -translate-y-[0.06em]" />}
-      <span className="whitespace-nowrap font-display font-bold tracking-[0.12em]" aria-label="Databery" role="img">
-        <span aria-hidden="true" className={light ? 'text-white' : 'text-ink'}>
-          D<Chevron />T<Chevron />
+      {/* The visible letters are CSS generated content (and SVG chevrons), so page text, copy and paste, crawlers
+          and screen readers all get the real name from the visually hidden "Databery™" instead of "DTBERY™". */}
+      <span className="whitespace-nowrap font-display font-bold tracking-[0.12em]">
+        <span className="sr-only">Databery™</span>
+        <span aria-hidden="true" className="select-none">
+          <span className={light ? 'text-white' : 'text-ink'}>
+            <span className="before:content-['D']" />
+            <Chevron />
+            <span className="before:content-['T']" />
+            <Chevron />
+          </span>
+          <span className={`before:content-['BERY'] ${light ? 'text-berry-300' : 'text-berry-700'}`} />
+          <sup
+            className={`ml-[0.1em] align-super text-[0.5em] font-semibold tracking-normal before:content-['™'] ${light ? 'text-berry-300' : 'text-berry-700'}`}
+          />
         </span>
-        <span aria-hidden="true" className={light ? 'text-berry-300' : 'text-berry-700'}>
-          BERY
-        </span>
-        <sup
-          aria-hidden="true"
-          className={`ml-[0.1em] align-super text-[0.5em] font-semibold tracking-normal ${light ? 'text-berry-300' : 'text-berry-700'}`}
-        >
-          ™
-        </sup>
       </span>
     </span>
   );

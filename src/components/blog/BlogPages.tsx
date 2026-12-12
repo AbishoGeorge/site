@@ -15,7 +15,7 @@ import SectionHeading from '../ui/SectionHeading';
 const categoryImage: Record<Post['category'], ImageRecord> = {
   'Account intelligence': images.barChartSm,
   'Market entry': images.findBuyersSm,
-  'Brand and content': images.brandProfileSm,
+  'Build your brand': images.brandProfileSm,
 };
 
 /** /blog/: every article, newest first, as three-up white cards. */
@@ -103,12 +103,9 @@ export function PostPage({ slug }: { slug: string }) {
                   </li>
                 </ol>
               </nav>
-              <span className="mt-6 inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-[13px] font-medium text-ink-soft">
-                {post.category}
-              </span>
               <h1
                 id="post-title"
-                className="mt-4 font-display text-[clamp(2.125rem,1.6rem+2vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink [text-wrap:balance]"
+                className="mt-6 font-display text-[clamp(2.125rem,1.6rem+2vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink [text-wrap:balance]"
               >
                 {post.title}
               </h1>
@@ -119,6 +116,8 @@ export function PostPage({ slug }: { slug: string }) {
                 <time dateTime={post.date}>{formatDate(post.date)}</time>
                 <span aria-hidden="true"> · </span>
                 {readingMinutes(post)} min read
+                <span aria-hidden="true"> · </span>
+                {post.category}
               </p>
             </div>
           </Container>

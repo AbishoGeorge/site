@@ -16,17 +16,20 @@ export default function FinalCTA() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="bg-paper py-16 md:py-20 lg:py-24">
       <Container>
-        <div className="relative isolate flex min-h-[560px] items-center justify-center overflow-hidden rounded-[32px] bg-[#EFE6D8] px-6 py-16 ring-1 ring-black/5 md:min-h-[480px]">
+        {/* From md up the photo covers the panel, cups at the corners. On phones a centre crop would lose both cups,
+            so the panel takes the table's colour and the photo is anchored bottom right at a fixed width, showing the
+            right-hand cup under the text; a mask fades its top edge into the panel. */}
+        <div className="relative isolate flex flex-col items-center overflow-hidden rounded-[32px] bg-[#F3E2CA] px-6 pb-[13.5rem] pt-14 ring-1 ring-black/5 md:min-h-[480px] md:justify-center md:bg-[#EFE6D8] md:py-16">
           <img
             src={bg.src}
             srcSet={`${small.src} ${small.width}w, ${bg.src} ${bg.width}w`}
-            sizes="(min-width: 1200px) 1136px, 100vw"
+            sizes="(min-width: 1200px) 1136px, (min-width: 768px) 100vw, 760px"
             width={bg.width}
             height={bg.height}
             alt=""
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+            className="absolute bottom-0 right-0 -z-10 h-auto w-[760px] max-w-none [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_45%)] [mask-image:linear-gradient(to_bottom,transparent,#000_45%)] md:inset-0 md:h-full md:w-full md:max-w-full md:object-cover md:object-center md:[-webkit-mask-image:none] md:[mask-image:none]"
           />
           <Reveal className="mx-auto max-w-[34rem] text-center">
             <Logo variant="dark" className="text-[15px]" />

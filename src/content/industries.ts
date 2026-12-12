@@ -49,8 +49,8 @@ export const industries: Industry[] = [
       problem:
         "The company's reps email every bank and NBFC in their territory with the same message. Most of them are not reviewing their security tools right now, so replies are rare, and the deals that do appear arrive as RFPs already written around a competitor.",
       solution:
-        'We look for signs that a bank is reviewing its security: a new CISO or head of IT risk, job openings for security and vendor risk roles, security programs named in annual reports, and incidents reported at peer banks. Each signal links to a dated source, and each bank is scored for fit and timing.',
-      signals: ['New CISO or head of IT risk', 'Security and vendor risk job openings', 'Security programs in annual reports', 'Incidents at peer banks'],
+        'We look for signs that a bank is reviewing its security: a new CISO or head of IT risk, job openings for security and vendor risk roles, security programmes named in annual reports, and incidents reported at peer banks. Each signal links to a dated source, and each bank is scored for fit and timing.',
+      signals: ['New CISO or head of IT risk', 'Security and vendor risk job openings', 'Security programmes in annual reports', 'Incidents at peer banks'],
       outcomes: [
         'A short list of banks with recent, dated signals, instead of the whole territory.',
         '3 to 5 verified contacts per bank, such as the CISO and the head of IT risk.',
@@ -158,15 +158,15 @@ export const industries: Industry[] = [
     name: 'Healthcare',
     icon: 'health',
     useCase: {
-      title: 'Finding hospital groups planning digital programs',
-      company: 'A company that sells software connecting hospital systems to their patient records platform, to hospital groups in India.',
+      title: 'Finding hospital groups planning digital programmes',
+      company: 'A software company that sells integration tools to hospital groups in India, connecting their systems to the patient records platform.',
       problem:
-        'Hospitals buy integration tools as part of bigger programs, such as a move to a new patient records system. The team usually learns about those programs when a tender is published, and by then the requirements favour vendors who have been talking to the hospital for months.',
+        'Hospitals buy integration tools as part of bigger programmes, such as a move to a new patient records system. The team usually learns about those programmes when a tender is published, and by then the requirements favour vendors who have been talking to the hospital for months.',
       solution:
-        'We track new hospitals, digital programs named in announcements, appointments of IT and clinical information leaders, and hospital IT job openings. Each signal links to a dated source, and each hospital group is scored for fit and timing.',
-      signals: ['New hospitals', 'Digital programs announced', 'New CIO or clinical IT lead', 'Hospital IT job openings'],
+        'We track new hospitals, digital programmes named in announcements, appointments of IT and clinical information leaders, and hospital IT job openings. Each signal links to a dated source, and each hospital group is scored for fit and timing.',
+      signals: ['New hospitals', 'Digital programmes announced', 'New CIO or clinical IT lead', 'Hospital IT job openings'],
       outcomes: [
-        'Hospital groups with a recent, dated program signal.',
+        'Hospital groups with a recent, dated programme signal.',
         '3 to 5 verified contacts per group, clinical and technical.',
         'A suggested topic for each group, based on its signal.',
       ],
@@ -201,11 +201,11 @@ export const industries: Industry[] = [
       problem:
         "Many SAP customers are planning a move to S/4HANA, and each move needs a lot of testing. The company's reps know the market is large but can't tell who is starting now, so they call the same SAP users as every other vendor.",
       solution:
-        'We look for signs that a migration is starting: S/4HANA roles in job openings, system integrator partnerships, migration programs named in annual reports and new ERP leaders. Each signal links to a dated source, and each company is scored for fit and timing.',
-      signals: ['S/4HANA job openings', 'System integrator partnerships', 'Migration programs in annual reports', 'New ERP leadership'],
+        'We look for signs that a migration is starting: S/4HANA roles in job openings, system integrator partnerships, migration programmes named in annual reports and new ERP leaders. Each signal links to a dated source, and each company is scored for fit and timing.',
+      signals: ['S/4HANA job openings', 'System integrator partnerships', 'Migration programmes in annual reports', 'New ERP leadership'],
       outcomes: [
         'Companies with a recent, dated migration signal.',
-        '3 to 5 verified contacts per company, such as the ERP program manager and the test lead.',
+        '3 to 5 verified contacts per company, such as the ERP programme manager and the test lead.',
         'A suggested topic for each company, based on its signal.',
       ],
     },

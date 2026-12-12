@@ -7,8 +7,8 @@ const example = {
   title: 'Why call ABC Ltd this week?',
   context: 'You sell training software for new hires. 200 of 1,000 companies fit your target profile.',
   signals: [
-    { image: images.barChartSm, title: 'New funding', source: 'Company announcement, 3 Dec' },
-    { image: images.peopleSm, title: '40 job openings', source: 'ABC Ltd careers page, 5 Dec' },
+    { image: images.barChartSm, title: 'New funding', source: 'Company announcement', date: '3 Dec' },
+    { image: images.peopleSm, title: '40 job openings', source: 'ABC Ltd careers page', date: '5 Dec' },
   ],
   contact: {
     name: 'Priya Rao',
@@ -18,7 +18,8 @@ const example = {
     note: 'The CFO approves the budget.',
   },
   why: 'Call before HR chooses a training platform for the new hires.',
-  opener: 'Suggested opener: How will you train 40 new hires over the next 2 to 3 months?',
+  // Non-breaking spaces keep the range on one line.
+  opener: 'Suggested opener: How will you train 40 new hires over the next 2\u00a0to\u00a03\u00a0months?',
 };
 
 /**
@@ -60,26 +61,28 @@ export default function AccountCard({
       <p className="mt-1 text-[13px] text-ink-muted">Fictional example</p>
       <p className="mt-3 text-small text-ink-soft">{example.context}</p>
 
-      <div className="mt-5 grid gap-5 border-t border-line pt-5 sm:grid-cols-2 sm:gap-0">
-        <div className="sm:pr-5">
+      <div className="mt-5 grid gap-5 border-t border-line pt-5 sm:grid-cols-[1.3fr_1fr] sm:gap-0">
+        <div className="sm:pr-4">
           <p className="text-label text-berry-700">Last week&apos;s buying signals</p>
           <ul className="mt-3 space-y-3">
             {example.signals.map((s, i) => (
               <li
                 key={s.title}
-                className={`flex items-center gap-3 ${animate ? `hero-in ${i === 0 ? 'hero-in-row1' : 'hero-in-row2'}` : ''}`}
+                className={`flex items-center gap-2.5 ${animate ? `hero-in ${i === 0 ? 'hero-in-row1' : 'hero-in-row2'}` : ''}`}
               >
-                <PaperArt image={s.image} size={56} surface="bare" eager className="rounded-xl" />
-                <span>
+                <PaperArt image={s.image} size={48} surface="bare" eager className="rounded-xl" />
+                <span className="min-w-0">
                   <span className="block font-display text-base font-bold leading-snug">{s.title}</span>
-                  <span className="block text-[13px] leading-snug text-ink-muted">{s.source}</span>
+                  <span className="block text-[13px] leading-snug text-ink-muted">
+                    {s.source}, <span className="whitespace-nowrap">{s.date}</span>
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="border-t border-line pt-5 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+        <div className="border-t border-line pt-5 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
           <p className="text-label text-berry-700">ABC Ltd, verified contact</p>
           <p className="mt-3 font-display text-lg font-bold leading-tight">{c.name}</p>
           <p className="mt-0.5 text-small font-semibold text-berry-700">{c.role}</p>

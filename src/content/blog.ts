@@ -18,7 +18,7 @@ export interface Post {
   title: string;
   /** One or two sentences for the card and the meta description. */
   excerpt: string;
-  category: 'Account intelligence' | 'Market entry' | 'Brand and content';
+  category: 'Account intelligence' | 'Market entry' | 'Build your brand';
   /** ISO date. */
   date: string;
   author: string;
@@ -141,7 +141,7 @@ export const posts: Post[] = [
     title: 'LinkedIn content that sounds like your executive, not an agency',
     excerpt:
       'Buyers can tell when a post was written by committee. Here is how we write executive content that sounds like a real person and earns attention.',
-    category: 'Brand and content',
+    category: 'Build your brand',
     date: '2026-12-12',
     author: 'The Databery™ team',
     service: 'executive-company-content',
@@ -155,7 +155,7 @@ export const posts: Post[] = [
       {
         heading: 'Start with an interview, not a template',
         paragraphs: [
-          'Every executive we write for starts with a 45 to 60 minute interview. We ask questions such as "What did a customer ask you this week?", along with the decisions they have made and the opinions they hold that others in their industry might not share. Their words, stories and phrases become the raw material for every post.',
+          'Every executive we write for starts with a 45 to 60-minute interview. We ask questions such as “What did a customer ask you this week?” and ask about the decisions they have made and the opinions they hold that others in their industry might not share. Their words, stories and phrases become the raw material for every post.',
         ],
       },
       {

@@ -1,12 +1,11 @@
 import { cta, demoHref, demoLinkProps } from '../../brand';
-import { faqs } from '../../content/faqs';
+import { servicesFaqs } from '../../content/faqs';
 import { images } from '../../content/images';
 import FinalCTA from '../FinalCTA';
 import HowItStarts from '../HowItStarts';
 import Services from '../Services';
 import { Button } from '../ui/Button';
 import Container from '../ui/Container';
-import Photo from '../ui/Photo';
 import Section from '../ui/Section';
 import FAQ from '../FAQ';
 import { BlockHeading } from './ServiceParts';
@@ -38,12 +37,23 @@ export default function ServicesPage() {
                 {cta.long}
               </Button>
               <Button href="#find-buyers" variant="secondary-dark" arrow={false}>
-                See the services
+                Compare the services
               </Button>
             </div>
           </div>
-          <div className="hero-in hero-in-card mx-auto w-full max-w-[26rem] lg:col-span-5 lg:max-w-none">
-            <Photo image={images.popupCity} aspect="16/10" eager className="ring-white/10 sm:aspect-[16/9] lg:aspect-[6/5]" />
+          {/* The Bengaluru pop-up book on a white tile (paper-craft art never sits directly on ink). The purple pop-up
+              city is Custom Engagement's own image, on its card below and its page. */}
+          <div className="hero-in hero-in-card mx-auto w-full max-w-[22rem] lg:col-span-5 lg:max-w-[26rem] lg:justify-self-end">
+            <div className="overflow-hidden rounded-3xl bg-white p-4 ring-1 ring-white/10">
+              <img
+                src={images.bengaluruBook.src}
+                width={images.bengaluruBook.width}
+                height={images.bengaluruBook.height}
+                alt={images.bengaluruBook.alt}
+                decoding="async"
+                className="block aspect-[6/5] h-auto w-full object-cover object-[center_62%] mix-blend-multiply"
+              />
+            </div>
           </div>
         </Container>
       </section>
@@ -62,7 +72,7 @@ export default function ServicesPage() {
             className="lg:col-span-4"
           />
           <div className="lg:col-span-8">
-            <FAQ items={faqs} />
+            <FAQ items={servicesFaqs} />
           </div>
         </div>
       </Section>

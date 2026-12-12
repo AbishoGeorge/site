@@ -69,12 +69,14 @@ export function FloatTextArea({
   value,
   onChange,
   placeholder,
+  maxLength,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  maxLength?: number;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -96,6 +98,7 @@ export function FloatTextArea({
         rows={3}
         value={value}
         placeholder={placeholder}
+        maxLength={maxLength}
         onChange={(e) => onChange(e.target.value)}
         className={`min-h-[96px] resize-none py-3 leading-6 ${boxClass()}`}
       />

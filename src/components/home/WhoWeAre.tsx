@@ -8,7 +8,8 @@ import { TextLink } from '../ui/Button';
 
 /**
  * "Researchers who check. Writers who listen." (spec section 8, home section 5; deck slide 2, About). The Bengaluru
- * pop-up book on a white tile and the deck's About copy, word for word.
+ * pop-up book on a white tile and the deck's About sentence (the second one is said
+ * elsewhere on the page already).
  */
 export default function WhoWeAre() {
   const img = images.bengaluruBook;
@@ -43,8 +44,6 @@ export default function WhoWeAre() {
           <Reveal index={1}>
             <p className="max-w-[58ch] text-body text-ink-soft">
               {brand.tm} is a Bengaluru-based market intelligence and content firm working with B2B companies in India.
-              Our researchers verify every signal, source and contact, and our writers turn your expertise into posts
-              in your voice.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
               <TextLink href={brand.linkedin} external>
