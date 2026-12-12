@@ -5,8 +5,8 @@
  * ui/Photo.tsx, which do this for you).
  *
  * Paper-craft art (white background, about #FEFEFE) must sit on white (a card or the white tile) or on ivory or
- * sand with mix-blend-multiply; never directly on ink. Each icon has a full-size record (512 or 418 px) for
- * feature sizes up to 140 px, and a `...Sm` record (192 px) for 40 to 96 px display.
+ * sand with mix-blend-multiply; never directly on ink. Each icon has a `...Sm` record (192 px) for 40 to 96 px
+ * display; the unused full-size files were removed (re-export from the deck if a larger icon is ever needed).
  *
  * Alt text: paper-craft icons are usually decorative next to a heading that says the same thing; pass alt=""
  * in that case. The alt below is for when the image carries meaning on its own.
@@ -17,6 +17,9 @@ export interface ImageRecord {
   width: number;
   height: number;
   alt: string;
+  /** Optional half-size version for srcset (ui/Photo.tsx emits `srcSet` and `sizes` when present). */
+  srcSm?: string;
+  widthSm?: number;
 }
 
 const img = (file: string, width: number, height: number, alt: string): ImageRecord => ({
@@ -26,41 +29,148 @@ const img = (file: string, width: number, height: number, alt: string): ImageRec
   alt,
 });
 
+/**
+ * A scene illustration in public/img/scenes/ with its "-sm" half-size twin (same aspect ratio), for srcset.
+ * AI-generated illustrations: use them illustratively, never as staff photos or testimonials.
+ */
+const scene = (file: string, width: number, height: number, alt: string, widthSm = width / 2): ImageRecord => ({
+  src: `/img/scenes/${file}.webp`,
+  width,
+  height,
+  alt,
+  srcSm: `/img/scenes/${file}-sm.webp`,
+  widthSm,
+});
+
 export const images = {
   /* Paper-craft icons (deck slides 3 to 9). */
-  findBuyers: img('find-buyers-magnifier.webp', 512, 512, 'Paper-craft magnifying glass over a folded city map'),
   findBuyersSm: img('find-buyers-magnifier-sm.webp', 192, 192, 'Paper-craft magnifying glass over a folded city map'),
-  brandProfile: img('brand-profile-pen.webp', 512, 512, 'Paper-craft profile card with a fountain pen'),
   brandProfileSm: img('brand-profile-pen-sm.webp', 192, 192, 'Paper-craft profile card with a fountain pen'),
-  customPuzzle: img('custom-puzzle.webp', 512, 512, 'Three interlocking paper puzzle pieces'),
   customPuzzleSm: img('custom-puzzle-sm.webp', 192, 192, 'Three interlocking paper puzzle pieces'),
-  calendarCheck: img('calendar-check.webp', 418, 418, 'Felt desk calendar with a check mark'),
   calendarCheckSm: img('calendar-check-sm.webp', 192, 192, 'Felt desk calendar with a check mark'),
-  chatBubbles: img('chat-bubbles.webp', 418, 418, 'Two felt chat bubbles'),
   chatBubblesSm: img('chat-bubbles-sm.webp', 192, 192, 'Two felt chat bubbles'),
-  barChart: img('bar-chart.webp', 418, 418, 'Rising bar chart with an arrow'),
   barChartSm: img('bar-chart-sm.webp', 192, 192, 'Rising bar chart with an arrow'),
-  people: img('people.webp', 418, 418, 'Three felt figures of people'),
   peopleSm: img('people-sm.webp', 192, 192, 'Three felt figures of people'),
 
-  /* Photos and scenes. Portrait 4:5 unless noted. */
-  analyst: img('analyst-account-map.webp', 960, 1200, 'An analyst at her desk reading printed research beside a laptop'),
-  port: img('port-market-entry.webp', 720, 1200, 'A container port at dusk with cranes and a city skyline'),
-  interview: img(
-    'executive-interview.webp',
-    800,
-    1200,
-    'An executive speaking in an interview, with an audio recorder on the table'
+  /* Scene illustrations (public/img/scenes/). Sizes: 01 square; 02 6:5; 03 to 07 portrait 4:5; 08 to 10 and 13 to 24 3:2; 11 and 12 2:1. */
+  scene01Bengaluru: scene(
+    '01-bengaluru',
+    1000,
+    1000,
+    'A yellow auto passes beneath purple blossoms towards Vidhana Soudha in a pop-up book.',
+    600
   ),
-  robotArm: img('robot-arm-social.webp', 751, 1200, 'An orange robot arm placing a box on a conveyor while a phone films it'),
-  robotArmThumb: img('robot-arm-thumb.webp', 160, 160, 'An orange robot arm placing a box on a conveyor'),
-  popupCity: img('popup-city.webp', 960, 1200, 'A purple paper pop-up city rising from an open book'),
-  bengaluruBook: img(
-    'bengaluru-popup-book.webp',
+  scene02Services: scene('02-services', 1200, 1000, 'A magnifying glass singles out a yellow building in a paper city.'),
+  scene03CombinedProject: scene(
+    '03-combined-project',
     960,
     1200,
-    "A paper pop-up book of Bengaluru's Vidhana Soudha with jacaranda trees and a fountain pen"
+    'Strips of paper printed with a map, a grid and lines of copy form a single braid.'
   ),
+  scene04AccountMap: scene(
+    '04-account-map',
+    960,
+    1200,
+    'A researcher compares a newspaper clipping with a report showing the same factory.'
+  ),
+  scene05MarketEntry: scene('05-market-entry', 960, 1200, 'A crane lifts a yellow container above stacks of freight at a port.'),
+  scene06Interview: scene('06-interview', 960, 1200, 'A woman in an indigo blouse speaks to an interviewer beside a window.'),
+  scene07ProductDemo: scene(
+    '07-product-demo',
+    960,
+    1200,
+    'A phone films an orange robotic arm gripping a carton on a packing line.'
+  ),
+  /** Square 320 px thumbnail of scene 07 for sample post cards (no srcset). */
+  scene07ProductDemoSquare: img(
+    'scenes/07-product-demo-square.webp',
+    320,
+    320,
+    'A phone films an orange robotic arm gripping a carton on a packing line.'
+  ),
+  scene08Verification: scene(
+    '08-verification',
+    1200,
+    800,
+    'Circular cutouts in layers of violet paper frame a single yellow dot.'
+  ),
+  scene09EditorialReview: scene(
+    '09-editorial-review',
+    1200,
+    800,
+    'Two colleagues review a printed draft together by a studio window.'
+  ),
+  scene10FirstConversation: scene(
+    '10-first-conversation',
+    1200,
+    800,
+    'Two steel tumblers of filter coffee sit beside a notebook on a blue table.'
+  ),
+  scene11WritersDesk: scene(
+    '11-writers-desk',
+    1200,
+    600,
+    'Leaf shadows fall across an open notebook, glasses and a yellow pencil.'
+  ),
+  scene12Industries: scene(
+    '12-industries',
+    1200,
+    600,
+    'A bank, hospital, office building and factory share a tree-lined street.'
+  ),
+  scene13BuyingSignals: scene('13-buying-signals', 1200, 800, 'A yellow bird flies against the direction of an indigo flock.'),
+  scene14NewMarket: scene('14-new-market', 1200, 800, 'A yellow route crosses a folded street map and leads to an arch.'),
+  scene15ExecutiveVoice: scene(
+    '15-executive-voice',
+    1200,
+    800,
+    "A gold line connects a woman's spoken words to a fountain pen."
+  ),
+  scene16BankSecurity: scene(
+    '16-bank-security',
+    1200,
+    800,
+    'A narrow crescent of yellow light shines through a bank vault door.'
+  ),
+  scene17FinanceSoftware: scene(
+    '17-finance-software',
+    1200,
+    800,
+    'A long roll of squared paper curls over a desk and a yellow calculator.'
+  ),
+  scene18Acquisition: scene(
+    '18-acquisition',
+    1200,
+    800,
+    'A yellow skybridge links two office buildings with different facades.'
+  ),
+  scene19Warehouse: scene('19-warehouse', 1200, 800, 'A yellow lorry stands at one of several warehouse loading bays.'),
+  scene20CrossBorder: scene(
+    '20-cross-border',
+    1200,
+    800,
+    "A parcel with yellow tape sits on a globe beneath a plane's flight path."
+  ),
+  scene21Hiring: scene('21-hiring', 1200, 800, 'A yellow chair stands apart from rows of empty blue office chairs.'),
+  scene22DigitalHospital: scene(
+    '22-digital-hospital',
+    1200,
+    800,
+    "A hospital's upper windows turn into a trail of small squares."
+  ),
+  scene23PackagingLine: scene(
+    '23-packaging-line',
+    1200,
+    800,
+    'A yellow carton leads a row of pale boxes along a roller conveyor.'
+  ),
+  scene24ErpMigration: scene(
+    '24-erp-migration',
+    1200,
+    800,
+    'An arc of small tiles carries data between two stacks of servers.'
+  ),
+
   /** Landscape 16:9, an empty centre with coffee cups at the corners: the FinalCTA panel background (decorative). */
   coffeeTable: img('coffee-table-1600.webp', 1600, 900, ''),
   coffeeTableSmall: img('coffee-table-800.webp', 800, 450, ''),
@@ -70,18 +180,36 @@ export const images = {
 
 export type ImageKey = keyof typeof images;
 
-/** The paper-craft image for each deck service group (small and full size). */
+/** srcSet and sizes for a record with a half-size twin (`srcSm`), or nothing. Spread onto any <img> (ui/Photo.tsx does this). */
+export function srcSetProps(image: ImageRecord, sizes: string): { srcSet?: string; sizes?: string } {
+  if (!image.srcSm || !image.widthSm) return {};
+  return { srcSet: `${image.srcSm} ${image.widthSm}w, ${image.src} ${image.width}w`, sizes };
+}
+
+/** The paper-craft image for each deck service group (192 px). */
 export const groupImage = {
-  'Find buyers': { sm: images.findBuyersSm, lg: images.findBuyers },
-  'Build your brand': { sm: images.brandProfileSm, lg: images.brandProfile },
-  'Plan a custom project': { sm: images.customPuzzleSm, lg: images.customPuzzle },
+  'Find buyers': { sm: images.findBuyersSm },
+  'Build your brand': { sm: images.brandProfileSm },
+  'Plan a custom project': { sm: images.customPuzzleSm },
 } as const;
 
-/** The hero photo for each service page (spec section 9). */
+/** The hero illustration for each service page and its card on /services/ (portrait 4:5). */
 export const serviceImage = {
-  'account-map': images.analyst,
-  'market-entry-program': images.port,
-  'executive-company-content': images.interview,
-  'brand-social-presence': images.robotArm,
-  'custom-engagement': images.popupCity,
+  'account-map': images.scene04AccountMap,
+  'market-entry-program': images.scene05MarketEntry,
+  'executive-company-content': images.scene06Interview,
+  'brand-social-presence': images.scene07ProductDemo,
+  'custom-engagement': images.scene03CombinedProject,
+} as const;
+
+/**
+ * Where to centre each service illustration when the 4:5 frame is cropped to a landscape (cards, phone heroes):
+ * the subject of each scene (the clipping, the yellow container, the speaker's face, the robot arm, the braid).
+ */
+export const serviceImagePosition = {
+  'account-map': 'center 50%',
+  'market-entry-program': '55% 52%',
+  'executive-company-content': 'center 28%',
+  'brand-social-presence': 'center 45%',
+  'custom-engagement': 'center 50%',
 } as const;

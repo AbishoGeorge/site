@@ -3,9 +3,8 @@ import type { ImageRecord } from '../../content/images';
 /**
  * <PaperArt image size surface eager alt />: one of the deck's paper-craft illustrations (white background).
  *
- * - image: a record from src/content/images.ts. Use the `...Sm` record for sizes up to 96 px and the full record
- *   above that.
- * - size: display size in px (square). Spec sizes: 40 (navbar), 56 (signals), 88 to 96 (lists and cards), 140 max.
+ * - image: a `...Sm` record (192 px) from src/content/images.ts, sharp up to 96 px.
+ * - size: display size in px (square). Spec sizes: 40 (navbar), 56 (signals), 88 to 96 (lists and cards).
  * - surface:
  *     'tile'  (default) sits on its own white rounded tile, so it works on any light surface and inside dark UI
  *             (the navbar menu). The image fills the tile edge to edge; its own white margin is the padding.

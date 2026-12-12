@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 import Container from '../ui/Container';
 import Section from '../ui/Section';
 import FAQ from '../FAQ';
+import Photo from '../ui/Photo';
 import { BlockHeading } from './ServiceParts';
 
 /**
@@ -41,19 +42,18 @@ export default function ServicesPage() {
               </Button>
             </div>
           </div>
-          {/* The Bengaluru pop-up book on a white tile (paper-craft art never sits directly on ink). The purple pop-up
-              city is Custom Engagement's own image, on its card below and its page. */}
-          <div className="hero-in hero-in-card mx-auto w-full max-w-[22rem] lg:col-span-5 lg:max-w-[26rem] lg:justify-self-end">
-            <div className="overflow-hidden rounded-3xl bg-white p-4 ring-1 ring-white/10">
-              <img
-                src={images.bengaluruBook.src}
-                width={images.bengaluruBook.width}
-                height={images.bengaluruBook.height}
-                alt={images.bengaluruBook.alt}
-                decoding="async"
-                className="block aspect-[6/5] h-auto w-full object-cover object-[center_62%] mix-blend-multiply"
-              />
-            </div>
+          {/* The paper city under the magnifying glass. Its own dark navy edges sit on the ink hero, so it needs no
+              white tile. On phones the frame is cropped a little and stays centred on the yellow building. */}
+          <div className="hero-in hero-in-card mx-auto w-full max-w-[26rem] lg:col-span-5 lg:max-w-[30rem] lg:justify-self-end">
+            <Photo
+              image={images.scene02Services}
+              aspect="6/5"
+              eager
+              position="42% 42%"
+              rounded="rounded-3xl"
+              sizes="(min-width: 1024px) 480px, (min-width: 448px) 416px, 92vw"
+              className="!bg-ink !ring-white/10"
+            />
           </div>
         </Container>
       </section>

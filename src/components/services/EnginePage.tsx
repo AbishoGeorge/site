@@ -6,7 +6,7 @@ import FinalCTA from '../FinalCTA';
 import HowItStarts from '../HowItStarts';
 import { Button, TextLink } from '../ui/Button';
 import Container from '../ui/Container';
-import PaperArt from '../ui/PaperArt';
+import Photo from '../ui/Photo';
 import Reveal from '../ui/Reveal';
 import Section from '../ui/Section';
 import Steps from '../ui/Steps';
@@ -56,9 +56,14 @@ export default function EnginePage() {
 
       <Section surface="sand" labelledBy="verify-title">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          <Reveal className="flex justify-center gap-4 sm:gap-6 lg:col-span-5">
-            <PaperArt image={images.calendarCheck} size={168} />
-            <PaperArt image={images.chatBubbles} size={168} />
+          {/* Layers of cut paper narrowing to one yellow dot: many signals checked down to the one worth acting on. */}
+          <Reveal className="lg:col-span-5">
+            <Photo
+              image={images.scene08Verification}
+              aspect="3/2"
+              sizes="(min-width: 1280px) 480px, (min-width: 1024px) 40vw, 100vw"
+              className="mx-auto max-w-[560px] lg:max-w-none"
+            />
           </Reveal>
           <div className="lg:col-span-7">
             <BlockHeading id="verify-title" title={verifyHeading.title} emphasis={verifyHeading.emphasis} support={verification.text} />

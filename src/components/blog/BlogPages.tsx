@@ -7,6 +7,7 @@ import { pathToService } from '../services/links';
 import { Button, TextLink } from '../ui/Button';
 import Container from '../ui/Container';
 import PaperArt from '../ui/PaperArt';
+import Photo from '../ui/Photo';
 import Reveal from '../ui/Reveal';
 import Section from '../ui/Section';
 import SectionHeading from '../ui/SectionHeading';
@@ -18,23 +19,43 @@ const categoryImage: Record<Post['category'], ImageRecord> = {
   'Build your brand': images.brandProfileSm,
 };
 
+/** Each article's cover illustration (3:2): the top of its card and under the byline on the article. */
+const postCover: Record<string, ImageRecord> = {
+  'what-makes-a-buying-signal-worth-acting-on': images.scene13BuyingSignals,
+  'questions-to-answer-before-entering-a-new-market': images.scene14NewMarket,
+  'executive-linkedin-content-that-sounds-like-you': images.scene15ExecutiveVoice,
+};
+
 /** /blog/: every article, newest first, as three-up white cards. */
 export function BlogPage() {
   return (
     <section aria-labelledby="blog-title" className="bg-paper-halo pb-16 pt-12 md:pb-20 lg:pb-28 lg:pt-20">
       <Container>
-        <SectionHeading
-          id="blog-title"
-          as="h1"
-          reveal={false}
-          title="Notes on buyers,"
-          emphasis="timing and voice."
-          support="Practical thinking from our work on buying signals, new markets and LinkedIn posts in your voice."
-        />
+        {/* Phones: the banner sits under the introduction. From lg up it moves beside the heading, so the first row of
+            articles still starts in the first screen. */}
+        <div className="mb-10 grid gap-7 lg:mb-14 lg:grid-cols-12 lg:items-end lg:gap-x-10">
+          <SectionHeading
+            id="blog-title"
+            as="h1"
+            reveal={false}
+            title="Notes on buyers,"
+            emphasis="timing and voice."
+            support="Practical thinking from our work on buying signals, new markets and LinkedIn posts in your voice."
+            className="!mb-0 lg:col-span-7 [&>div]:lg:col-span-12"
+          />
+          <Photo
+            image={images.scene11WritersDesk}
+            aspect="2/1"
+            eager
+            sizes="(min-width: 1280px) 480px, (min-width: 1024px) 40vw, 100vw"
+            className="hero-in hero-in-lead lg:col-span-5"
+          />
+        </div>
         <ul className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
           {posts.map((p, i) => (
             <Reveal as="li" key={p.slug} index={i % 3}>
-              <PostCard post={p} heading="h2" />
+              {/* The first cover is in the phone's first screen, so it loads eagerly (without priority). */}
+              <PostCard post={p} heading="h2" eager={i === 0} />
             </Reveal>
           ))}
         </ul>
@@ -53,19 +74,33 @@ function PostMeta({ post, className = '' }: { post: Post; className?: string }) 
   );
 }
 
-/** A linked white card: a sand header with the category and its paper-craft art, then the title and meta. */
-function PostCard({ post, heading: Heading }: { post: Post; heading: 'h2' | 'h3' }) {
+/**
+ * A linked white card: the article's cover illustration with the category chip on it (or, for an article without a
+ * cover, a sand header with the category and its paper-craft art), then the title and meta. The cover is decorative
+ * here (alt=""): the title beside it names the article, and the article page gives the cover its alt text.
+ */
+function PostCard({ post, heading: Heading, eager = false }: { post: Post; heading: 'h2' | 'h3'; eager?: boolean }) {
+  const cover = postCover[post.slug];
   return (
     <a
       href={postPath(post.slug)}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(18,22,51,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
     >
-      <div className="m-2 flex items-center justify-between rounded-xl bg-paper-sand py-3 pl-4 pr-3">
-        <span className="inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-[13px] font-medium text-ink-soft">
-          {post.category}
-        </span>
-        <PaperArt image={categoryImage[post.category]} size={72} surface="blend" />
-      </div>
+      {cover ? (
+        <div className="relative m-2">
+          <Photo image={cover} aspect="3/2" alt="" rounded="rounded-xl" eager={eager} priority={false} sizes="(min-width: 1280px) 384px, (min-width: 768px) 46vw, 100vw" />
+          <span className="absolute left-3 top-3 inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-[13px] font-medium text-ink-soft">
+            {post.category}
+          </span>
+        </div>
+      ) : (
+        <div className="m-2 flex items-center justify-between rounded-xl bg-paper-sand py-3 pl-4 pr-3">
+          <span className="inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-[13px] font-medium text-ink-soft">
+            {post.category}
+          </span>
+          <PaperArt image={categoryImage[post.category]} size={72} surface="blend" />
+        </div>
+      )}
       <div className="flex flex-1 flex-col px-6 pb-6 pt-4 lg:px-7 lg:pb-7">
         <Heading className="font-display text-[1.375rem] font-bold leading-[1.25] tracking-[-0.01em] text-ink [text-wrap:balance] group-hover:text-berry-700">
           {post.title}
@@ -82,6 +117,7 @@ export function PostPage({ slug }: { slug: string }) {
   if (!post) return null;
   const service = serviceById(post.service)!;
   const others = posts.filter((p) => p.slug !== post.slug);
+  const cover = postCover[post.slug];
   return (
     <>
       <article aria-labelledby="post-title" className="bg-paper">
@@ -119,6 +155,15 @@ export function PostPage({ slug }: { slug: string }) {
                 <span aria-hidden="true"> · </span>
                 {post.category}
               </p>
+              {cover && (
+                <Photo
+                  image={cover}
+                  aspect="3/2"
+                  eager
+                  sizes="(min-width: 768px) 680px, 100vw"
+                  className="hero-in hero-in-lead mt-8 lg:mt-10"
+                />
+              )}
             </div>
           </Container>
         </header>

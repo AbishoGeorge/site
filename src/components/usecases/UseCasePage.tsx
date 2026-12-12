@@ -10,7 +10,9 @@ import { useHashOverlay } from '../overlay/useHashOverlay';
 import { Button } from '../ui/Button';
 import Chip from '../ui/Chip';
 import IconTile from '../ui/IconTile';
+import Photo from '../ui/Photo';
 import { industryIcon } from './industryIcon';
+import { industryImage } from './industryImage';
 import { USE_CASE_HASH, openUseCase, pathToUseCase } from './links';
 
 /**
@@ -83,6 +85,7 @@ function UseCase({
   const Icon = industryIcon[item.icon];
   const NextIcon = industryIcon[next.icon];
   const story = item.useCase;
+  const scene = industryImage[item.id];
 
   return (
     <article className="mx-auto max-w-3xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
@@ -98,6 +101,15 @@ function UseCase({
         <Title className="mt-5 font-display text-[clamp(2rem,1.5rem+2vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink [text-wrap:balance]">
           {story.title}
         </Title>
+        {scene && (
+          <Photo
+            image={scene}
+            aspect="3/2"
+            eager={headingLevel === 1}
+            sizes="(min-width: 768px) 704px, 100vw"
+            className="mt-6"
+          />
+        )}
         <p className="mt-5 flex items-start gap-3 rounded-2xl border border-line bg-white p-4 text-body text-ink-soft">
           <Building2 aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-berry-700" strokeWidth={1.75} />
           <span>

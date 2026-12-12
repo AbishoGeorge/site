@@ -62,8 +62,8 @@ Deep ink bands alternate with warm ivory and sand paper. Berry purple (from the 
   - Reduced motion shows everything at once.
   - In-page anchor links scroll smoothly through `smoothAnchors.ts`. There is no global `scroll-behavior`.
 - **Images:**
-  - Deck images are exported as WebP to `public/img/` and listed in `src/content/images.ts`. Each `ImageRecord` holds `src`, `width`, `height` and `alt`, and `groupImage` and `serviceImage` map groups and services to images.
-  - Paper-craft icons have a full-size and a `...Sm` (192 px) version. They sit on white, or on ivory or sand.
+  - Deck images are exported as WebP to `public/img/` and listed in `src/content/images.ts`. Each `ImageRecord` holds `src`, `width`, `height` and `alt`, and `groupImage` and `serviceImage` map groups and services to images. The scene illustrations live in `public/img/scenes/` with a half-size `-sm` twin each; their records carry `srcSm` and `widthSm`, and `ui/Photo.tsx` (or `srcSetProps`) emits `srcset` and `sizes` from them. They are illustrations, never staff photos or testimonials.
+  - Paper-craft icons have a `...Sm` (192 px) version, for display up to 96 px. They sit on white, or on ivory or sand.
   - Always render with explicit width and height, and lazy loading below the fold (`Photo` and `PaperArt` do this).
   - The share image is `public/og-image.png` (1200x630).
 

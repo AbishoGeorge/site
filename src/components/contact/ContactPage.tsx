@@ -1,8 +1,10 @@
 import { Linkedin, Mail } from 'lucide-react';
 import { brand } from '../../brand';
 import { nextSteps } from '../../content/contact';
+import { images } from '../../content/images';
 import Container from '../ui/Container';
 import IconTile from '../ui/IconTile';
+import Photo from '../ui/Photo';
 import SectionHeading from '../ui/SectionHeading';
 import Steps from '../ui/Steps';
 import ContactForm from './ContactForm';
@@ -35,14 +37,22 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:pr-6">
-            <div className="hero-in hero-in-lead lg:mt-12">
+            <Photo
+              image={images.scene10FirstConversation}
+              aspect="16/10"
+              eager
+              priority={false}
+              sizes="(min-width: 1280px) 440px, (min-width: 1024px) 36vw, 100vw"
+              className="hero-in hero-in-lead"
+            />
+            <div className="hero-in hero-in-lead mt-10 lg:mt-8">
               <h2 className="font-display text-[1.5rem] font-extrabold leading-tight tracking-[-0.02em] text-ink">
                 Three steps <span className="text-berry-700">to a plan.</span>
               </h2>
               <Steps items={nextSteps} size="sm" reveal={false} className="mt-3" />
             </div>
 
-            <ul className="hero-in hero-in-actions mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <ul className="hero-in hero-in-actions mt-10 lg:mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               <li>
                 <a
                   href={`mailto:${brand.email}`}

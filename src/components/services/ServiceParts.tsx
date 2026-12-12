@@ -5,6 +5,7 @@ import {
   groupImage,
   images,
   serviceImage,
+  serviceImagePosition,
   type ImageRecord,
 } from "../../content/images";
 import {
@@ -142,7 +143,8 @@ export function ServiceHero({ service }: { service: ServiceLine }) {
             aspect="16/10"
             eager
             className="sm:aspect-[16/9] lg:aspect-[4/5]"
-            position="center 35%"
+            position={serviceImagePosition[service.id]}
+            sizes="(min-width: 1280px) 480px, (min-width: 1024px) 38vw, 100vw"
           />
         </div>
       </div>
@@ -267,24 +269,20 @@ export function SamplePostCard({
   text: string;
   className?: string;
 }) {
-  // A close crop of the phone screen in the page's hero photo (the same file, so it is already cached), so the
-  // thumbnail shows a detail rather than repeating the hero.
-  const photo = images.robotArm;
+  const photo = images.scene07ProductDemoSquare;
   return (
     <figure
       className={`flex items-center gap-5 rounded-3xl border border-line bg-white p-5 sm:p-6 ${className}`}
     >
-      <span aria-hidden="true" className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-paper-sand">
-        <img
-          src={photo.src}
-          width={photo.width}
-          height={photo.height}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute -left-8 top-[-198px] h-auto w-[240px] max-w-none"
-        />
-      </span>
+      <img
+        src={photo.src}
+        width={photo.width}
+        height={photo.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="h-24 w-24 shrink-0 rounded-2xl bg-paper-sand object-cover ring-1 ring-black/5"
+      />
       <figcaption className="min-w-0">
         <span className="block text-label text-berry-700">{label}</span>
         <span className="mt-1.5 block font-display text-[1.25rem] font-bold leading-snug text-ink sm:text-[1.375rem]">
@@ -308,7 +306,8 @@ function ServiceThumb({ id, compact }: { id: ServiceId; compact?: boolean }) {
       aspect="16/9"
       rounded="rounded-2xl"
       className={`md:aspect-auto md:h-full ${compact ? "md:min-h-[11rem]" : "md:min-h-[13rem]"}`}
-      position="center 35%"
+      position={serviceImagePosition[id]}
+      sizes={compact ? "(min-width: 1024px) 240px, (min-width: 768px) 40vw, 100vw" : "(min-width: 1024px) 320px, (min-width: 768px) 40vw, 100vw"}
     />
   );
 }

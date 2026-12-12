@@ -7,6 +7,7 @@ import { Button, TextLink } from '../ui/Button';
 import Chip from '../ui/Chip';
 import Container from '../ui/Container';
 import PaperArt from '../ui/PaperArt';
+import Photo from '../ui/Photo';
 import Reveal from '../ui/Reveal';
 import Section from '../ui/Section';
 import SectionHeading from '../ui/SectionHeading';
@@ -104,16 +105,19 @@ function Hero() {
 function Team() {
   return (
     <Section id="our-people" surface="sand" labelledBy="team-title">
-      <div className="grid gap-y-0 lg:grid-cols-12 lg:gap-x-8">
-        <div className="lg:col-span-7">
-          <SectionHeading id="team-title" title="A small team that" emphasis="checks its work." className="mb-6 lg:mb-6" />
+      <div className="grid gap-y-8 lg:grid-cols-12 lg:items-center lg:gap-x-12">
+        <div className="lg:col-span-6">
+          <SectionHeading id="team-title" title="A small team that" emphasis="checks its work." className="mb-6 lg:mb-6 [&>div]:lg:col-span-12" />
+          <Reveal>
+            {teamAbout.map((t) => (
+              <p key={t} className="mb-3 max-w-[60ch] text-body text-ink-soft last:mb-0">
+                {t}
+              </p>
+            ))}
+          </Reveal>
         </div>
-        <Reveal className="lg:col-span-5 lg:pt-3">
-          {teamAbout.map((t) => (
-            <p key={t} className="mb-3 max-w-[60ch] text-body text-ink-soft last:mb-0">
-              {t}
-            </p>
-          ))}
+        <Reveal className="lg:col-span-6">
+          <Photo image={images.scene09EditorialReview} aspect="3/2" sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw" />
         </Reveal>
       </div>
       <ul className="mt-10 grid gap-4 md:grid-cols-2 md:gap-6 lg:mt-14">

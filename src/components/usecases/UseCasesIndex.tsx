@@ -7,10 +7,12 @@ import { TextLink } from '../ui/Button';
 import Container from '../ui/Container';
 import IconTile from '../ui/IconTile';
 import PaperArt from '../ui/PaperArt';
+import Photo from '../ui/Photo';
 import Reveal from '../ui/Reveal';
 import Section from '../ui/Section';
 import SectionHeading from '../ui/SectionHeading';
 import { industryIcon } from './industryIcon';
+import { industryImage } from './industryImage';
 import { openUseCase, pathToUseCase } from './links';
 
 /** What every example comes back to: the Account Map deliverable, in deck words (slide 4). */
@@ -46,16 +48,27 @@ export default function UseCasesIndex({ behindOverlay = false }: { behindOverlay
     <>
       <section aria-labelledby="use-cases-title" className="bg-paper-halo pb-16 pt-12 md:pb-20 lg:pb-28 lg:pt-20">
         <Container>
-          <SectionHeading
-            id="use-cases-title"
-            as={behindOverlay ? 'h2' : 'h1'}
-            size="display"
-            reveal={false}
-            title="Example buying signals,"
-            emphasis="by industry."
-            support={`How an ${USE_CASE_SERVICE} could find accounts with recent buying signals, in nine industries.`}
-            className="mb-6 lg:mb-6"
-          />
+          {/* Phones: the banner sits under the introduction. From lg up it moves beside the heading, so the fictional
+              note and the first row of examples stay in the first screen. */}
+          <div className="mb-6 grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-x-10">
+            <SectionHeading
+              id="use-cases-title"
+              as={behindOverlay ? 'h2' : 'h1'}
+              size="display"
+              reveal={false}
+              title="Example buying signals,"
+              emphasis="by industry."
+              support={`How an ${USE_CASE_SERVICE} could find accounts with recent buying signals, in nine industries.`}
+              className="!mb-0 lg:col-span-7 [&>div]:lg:col-span-12"
+            />
+            <Photo
+              image={images.scene12Industries}
+              aspect="2/1"
+              eager={!behindOverlay}
+              sizes="(min-width: 1280px) 480px, (min-width: 1024px) 40vw, 100vw"
+              className="hero-in hero-in-lead lg:col-span-5"
+            />
+          </div>
           <p className="hero-in hero-in-lead mb-10 inline-flex max-w-full items-start gap-2.5 rounded-2xl bg-marigold-100 px-4 py-3 text-small text-marigold-700 lg:mb-14">
             <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
             <span>
@@ -66,27 +79,40 @@ export default function UseCasesIndex({ behindOverlay = false }: { behindOverlay
           <ul className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {stories.map((s, i) => {
               const Icon = industryIcon[s.icon];
+              const scene = industryImage[s.id];
               return (
                 <Reveal as="li" key={s.id} index={i % 3}>
                   <a
                     href={pathToUseCase(s.id)}
                     onClick={(e) => openUseCase(e, s.id)}
-                    className="group flex h-full flex-col rounded-2xl border border-line bg-white p-6 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(18,22,51,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper lg:p-7"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(18,22,51,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                   >
-                    <span className="flex items-center gap-3">
-                      <IconTile icon={Icon} />
-                      <span className="text-label text-berry-700">{s.tag}</span>
-                    </span>
-                    <CardHeading className="mt-5 font-display text-h3 text-ink [text-wrap:balance]">
-                      {s.useCase.title}
-                    </CardHeading>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-small font-semibold text-berry-700">
-                      Read the example
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                    {scene && (
+                      <Photo
+                        image={scene}
+                        aspect="3/2"
+                        alt=""
+                        rounded="rounded-xl"
+                        sizes="(min-width: 1280px) 384px, (min-width: 768px) 46vw, 100vw"
+                        className="m-2"
                       />
-                    </span>
+                    )}
+                    <div className="flex flex-1 flex-col px-6 pb-6 pt-4 lg:px-7 lg:pb-7">
+                      <span className="flex items-center gap-3">
+                        <IconTile icon={Icon} />
+                        <span className="text-label text-berry-700">{s.tag}</span>
+                      </span>
+                      <CardHeading className="mt-5 font-display text-h3 text-ink [text-wrap:balance]">
+                        {s.useCase.title}
+                      </CardHeading>
+                      <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-small font-semibold text-berry-700">
+                        Read the example
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                        />
+                      </span>
+                    </div>
                   </a>
                 </Reveal>
               );

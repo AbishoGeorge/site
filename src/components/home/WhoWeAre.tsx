@@ -1,6 +1,7 @@
 import { brand } from '../../brand';
 import { CAREERS_PATH } from '../../content/careers';
 import { images } from '../../content/images';
+import Photo from '../ui/Photo';
 import Reveal from '../ui/Reveal';
 import Section from '../ui/Section';
 import SectionHeading from '../ui/SectionHeading';
@@ -8,26 +9,20 @@ import { TextLink } from '../ui/Button';
 
 /**
  * "Researchers who check. Writers who listen." (spec section 8, home section 5; deck slide 2, About). The Bengaluru
- * pop-up book on a white tile and the deck's About sentence (the second one is said
+ * pop-up book illustration (a yellow auto on its way to Vidhana Soudha) and the deck's About sentence (the second one is said
  * elsewhere on the page already).
  */
 export default function WhoWeAre() {
-  const img = images.bengaluruBook;
   return (
     <Section id="about" surface="paper" size="compact" labelledBy="about-title">
       <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
         <Reveal className="lg:col-span-5">
-          <div className="mx-auto max-w-[320px] overflow-hidden rounded-3xl bg-white p-5 ring-1 ring-black/5 lg:mx-0 lg:max-w-[400px]">
-            <img
-              src={img.src}
-              width={img.width}
-              height={img.height}
-              alt={img.alt}
-              loading="lazy"
-              decoding="async"
-              className="block aspect-square h-auto w-full object-cover object-[center_62%] mix-blend-multiply"
-            />
-          </div>
+          <Photo
+            image={images.scene01Bengaluru}
+            aspect="1/1"
+            sizes="(min-width: 1024px) 420px, 360px"
+            className="mx-auto max-w-[360px] lg:mx-0 lg:max-w-[420px]"
+          />
         </Reveal>
         <div className="lg:col-span-7">
           <SectionHeading
