@@ -5,8 +5,9 @@
   // Handles POST /api/contact (emails form submissions through Resend). Everything else is the static site.
   "main": "worker/index.ts",
   "assets": {
-    // `npm run build` writes every public page to dist as finished HTML (/, /use-cases/<id>/), plus robots.txt,
-    // sitemap.xml and llms.txt. Panels inside the page open from the URL hash, so no index.html fallback is needed.
+    // `npm run build` writes every public page to dist as finished HTML (/, /services/, /services/<id>/,
+    // /how-it-works/, /contact/, /use-cases/<id>/), plus robots.txt, sitemap.xml and llms.txt. Panels inside the page open from
+    // the URL hash, so no index.html fallback is needed.
     "directory": "./dist",
     "binding": "ASSETS",
     // "/" is dist/index.html, "/use-cases/x/" is dist/use-cases/x/index.html. Unknown paths get a plain 404: there is

@@ -8,6 +8,8 @@
  *   CONTACT_FROM_EMAIL  the sender, on a domain verified in Resend, e.g. "Databery <abisho@databery.com>"
  */
 
+import { services } from '../src/content/services';
+
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   RESEND_API_KEY?: string;
@@ -15,7 +17,7 @@ interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-type Kind = 'demo' | 'top-accounts';
+type Kind = 'contact' | 'top-accounts';
 
 /** The fields each form sends, in the order they appear in the email. */
 interface Field {
@@ -30,30 +32,21 @@ const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2
 const DOMAIN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 const PHONE = /^[+()\d\s.-]{5,40}$/;
 const TEAM_SIZES = ['Just me', '2-10', '11-50', '51-200', '200+'];
-// The service names the booking form offers; keep in step with src/content/services.ts.
-const SERVICES = [
-  'Account Map',
-  'Market Entry Program',
-  'Executive & Company Content',
-  'Brand & Social Presence',
-  'Custom Engagement',
-  'Not sure yet',
-];
 
 const email = (v: string) => (EMAIL.test(v) ? null : 'Enter a valid email address.');
+/** The services a visitor can pick on the contact page, sent as their names joined with ", ". */
+const SERVICE_NAMES = services.map((s) => s.name);
+const interest = (v: string) =>
+  v.split(', ').every((name) => SERVICE_NAMES.includes(name)) ? null : 'Pick services from the list.';
 const domain = (v: string) => (DOMAIN.test(v) ? null : 'Enter a website like yourcompany.com.');
 
 const FIELDS: Record<Kind, Field[]> = {
-  demo: [
+  contact: [
     { key: 'name', label: 'Name', required: true, max: 100 },
     { key: 'email', label: 'Email', required: true, max: 254, check: email },
     { key: 'website', label: 'Website', required: true, max: 253, check: domain },
-    {
-      key: 'service',
-      label: 'Service',
-      max: 60,
-      check: (v) => (SERVICES.includes(v) ? null : 'Pick a service from the list.'),
-    },
+    // The services the visitor picked, if any.
+    { key: 'interest', label: 'Interested in', max: 300, check: interest },
     {
       key: 'teamSize',
       label: 'Team size',
@@ -71,12 +64,13 @@ const FIELDS: Record<Kind, Field[]> = {
 };
 
 const SUBJECTS: Record<Kind, string> = {
-  demo: 'Demo request',
+  contact: 'Contact request',
   'top-accounts': 'Top accounts request',
 };
 
-// The honeypot input is hidden from people; anything typed into it came from a bot.
-const HONEYPOT = 'company_fax';
+// The honeypot input is hidden from people; anything typed into it came from a bot. Must match HONEYPOT_FIELD in
+// src/components/overlay/lead.ts.
+const HONEYPOT = 'leave_blank';
 const MAX_BODY = 16_000;
 
 const json = (body: unknown, status = 200) =>
@@ -105,16 +99,23 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   // Quietly accept bot submissions so they don't retry, but send nothing.
-  if (typeof body[HONEYPOT] === 'string' && body[HONEYPOT].trim() !== '') return json({ ok: true });
+  if (typeof body[HONEYPOT] === 'string' && body[HONEYPOT].trim() !== '') {
+    // Logged, so a real message dropped by mistake shows up in the Worker's logs.
+    console.warn('Dropped a form submission: the hidden honeypot field was filled in.', { type: body.type });
+    return json({ ok: true });
+  }
 
   const kind = body.type as Kind;
-  if (!(kind in FIELDS)) return json({ error: 'Unknown form.' }, 400);
+  if (!(kind in FIELDS)) {
+    console.warn('Rejected a form submission of unknown type', kind);
+    return json({ error: 'Unknown form.' }, 400);
+  }
 
   const values: { label: string; value: string }[] = [];
   let replyTo = '';
   let name = '';
   let website = '';
-  let service = '';
+  let interests = '';
   for (const field of FIELDS[kind]) {
     const rawValue = body[field.key];
     if (rawValue !== undefined && typeof rawValue !== 'string') {
@@ -134,7 +135,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     if (field.key === 'email') replyTo = value;
     if (field.key === 'name') name = value;
     if (field.key === 'website') website = value;
-    if (field.key === 'service') service = value;
+    if (field.key === 'interest') interests = value;
   }
 
   if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
@@ -143,10 +144,10 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   // Names never go into the subject line raw: strip anything that could break the header.
-  const what = service && service !== 'Not sure yet' ? `Discovery call request (${service})` : SUBJECTS[kind];
-  const subject = `${what} from ${name.replace(/[\r\n]+/g, ' ')}${website ? ` (${website})` : ''}`;
+  const about = interests ? `: ${interests.replace(/[\r\n]+/g, ' ')}` : '';
+  const subject = `${SUBJECTS[kind]}${about} from ${name.replace(/[\r\n]+/g, ' ')}${website ? ` (${website})` : ''}`;
   const text = values.map(({ label, value }) => `${label}: ${value}`).join('\n');
-  const html = `<h2 style="font-family:sans-serif">${escapeHtml(what)}</h2><table style="font-family:sans-serif;border-collapse:collapse">${values
+  const html = `<h2 style="font-family:sans-serif">${escapeHtml(SUBJECTS[kind])}</h2><table style="font-family:sans-serif;border-collapse:collapse">${values
     .map(
       ({ label, value }) =>
         `<tr><td style="padding:6px 16px 6px 0;color:#64748b;vertical-align:top">${escapeHtml(label)}</td><td style="padding:6px 0;white-space:pre-wrap">${escapeHtml(value)}</td></tr>`
@@ -175,6 +176,9 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     console.error('Resend rejected the email', res.status, await res.text());
     return json({ error: "We couldn't send your message right now. Please try again." }, 502);
   }
+  // Resend's id for the email, to look it up in the Resend dashboard (Emails) and see whether it was delivered.
+  const sent = (await res.json().catch(() => null)) as { id?: string } | null;
+  console.log('Form submission emailed through Resend', { type: kind, id: sent?.id });
   return json({ ok: true });
 }
 

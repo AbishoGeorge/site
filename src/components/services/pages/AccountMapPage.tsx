@@ -124,7 +124,7 @@ function IcpStage() {
             <span className="text-xs font-medium text-slate-400">Example</span>
           </div>
           <motion.div {...staggerList(0.06)} className="mt-4 flex flex-wrap gap-2">
-            {['B2B healthcare', '500–5,000 staff', 'UK and Ireland', 'CIO, CTO, Head of IT'].map((c) => (
+            {['B2B healthcare', '500 to 5,000 staff', 'UK and Ireland', 'CIO, CTO, Head of IT'].map((c) => (
               <motion.span
                 key={c}
                 {...staggerItem}

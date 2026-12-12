@@ -44,8 +44,8 @@ export const services: ServiceLine[] = [
       '3 to 5 verified contacts and an outreach angle for each',
     ],
     facts: [
-      { value: '25–50', label: 'in-window accounts' },
-      { value: '3–5', label: 'verified contacts per account' },
+      { value: '25 to 50', label: 'in-window accounts' },
+      { value: '3 to 5', label: 'verified contacts per account' },
       { value: 'Every', label: 'signal dated and sourced' },
     ],
   },
@@ -64,7 +64,7 @@ export const services: ServiceLine[] = [
     ],
     facts: [
       { value: '6', label: 'deliverables in one entry plan' },
-      { value: '5–8', label: 'competitors analysed' },
+      { value: '5 to 8', label: 'competitors analysed' },
       { value: '50', label: 'first target accounts' },
     ],
   },
@@ -82,8 +82,8 @@ export const services: ServiceLine[] = [
       'Topics drawn from buyer concerns and market signals',
     ],
     facts: [
-      { value: '8–12', label: 'posts a month per executive' },
-      { value: '45–60', label: 'minute voice interview' },
+      { value: '8 to 12', label: 'posts a month per executive' },
+      { value: '45 to 60', label: 'minute voice interview' },
       { value: '100%', label: 'of posts approved by you' },
     ],
   },
@@ -101,7 +101,7 @@ export const services: ServiceLine[] = [
       'Scheduling, publishing and a monthly summary',
     ],
     facts: [
-      { value: '12–16', label: 'posts a month' },
+      { value: '12 to 16', label: 'posts a month' },
       { value: '1-page', label: 'brand guide' },
       { value: 'Monthly', label: 'performance summary' },
     ],
@@ -210,7 +210,7 @@ export const executiveContent = {
     { title: 'Profile review', text: 'Specific, recommended changes to their LinkedIn profile.' },
   ],
   monthly: [
-    { value: '8–12', title: 'LinkedIn posts', text: 'Written in their voice, every month.' },
+    { value: '8 to 12', title: 'LinkedIn posts', text: 'Written in their voice, every month.' },
     { value: '1', title: 'Round of revisions', text: 'On every post, before it is approved.' },
     { value: '1', title: 'Content calendar', text: 'The month’s posts, planned and visible in one place.' },
   ],
@@ -238,7 +238,7 @@ export const brandSocial = {
     { title: 'One-page brand guide', text: 'Your tone of voice, colors and post styles, agreed and written down.' },
   ],
   monthly: [
-    { value: '12–16', title: 'Posts a month', text: 'With captions and hashtags written for you.' },
+    { value: '12 to 16', title: 'Posts a month', text: 'With captions and hashtags written for you.' },
     { value: '1', title: 'Content calendar', text: 'The month planned ahead, ready for your review.' },
     { value: '✓', title: 'Scheduling and publishing', text: 'We post on schedule, so the page never goes quiet.' },
     { value: '1', title: 'Performance summary', text: 'A short monthly read on what worked.' },
@@ -319,3 +319,7 @@ export const customEngagement = {
     'Timely feedback at each milestone',
   ],
 };
+
+/** The services overview, and each service's own page beneath it. */
+export const SERVICES_PATH = '/services/';
+export const servicePath = (id: ServiceId) => `${SERVICES_PATH}${id}/`;

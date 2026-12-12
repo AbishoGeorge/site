@@ -1,8 +1,12 @@
-export type LeadKind = 'demo' | 'top-accounts';
+export type LeadKind = 'contact' | 'top-accounts';
 export type LeadResult = { status: 'sent' } | { status: 'error'; message?: string };
 
-/** Name of the hidden honeypot input; must match HONEYPOT in worker/index.ts. */
-export const HONEYPOT_FIELD = 'company_fax';
+/**
+ * Name of the hidden honeypot input; must match HONEYPOT in worker/index.ts. It must not contain anything browsers
+ * autofill by (company, name, email, phone, fax, address, url…): an autofilled honeypot looks like a bot, and the
+ * Worker drops the message without telling the visitor.
+ */
+export const HONEYPOT_FIELD = 'leave_blank';
 
 /**
  * Send a form to the site's Worker at /api/contact, which checks it and emails it through Resend. Returns the

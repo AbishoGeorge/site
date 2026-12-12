@@ -127,7 +127,7 @@ function BeforeAfter() {
               >
                 <p>Fresh, local and open seven days. Order ahead or visit us on the high street.</p>
                 <p className="flex items-center gap-1.5 text-xs">
-                  <MapPin className="h-3.5 w-3.5 text-orange-500" /> 12 High Street · Open today 8am–6pm
+                  <MapPin className="h-3.5 w-3.5 text-orange-500" /> 12 High Street · Open today 8am to 6pm
                 </p>
                 <p className="flex items-center gap-1.5 text-xs">
                   <Phone className="h-3.5 w-3.5 text-orange-500" /> Contact details up to date

@@ -127,7 +127,7 @@ export function MiniExecutive() {
             />
           ))}
         </div>
-        <div className="mt-2 text-[10px] font-semibold text-slate-500">8–12 posts this month</div>
+        <div className="mt-2 text-[10px] font-semibold text-slate-500">8 to 12 posts this month</div>
       </div>
     </div>
   );

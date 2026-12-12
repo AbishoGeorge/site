@@ -15,11 +15,15 @@ const minis: Record<ServiceId, { visual: ComponentType; bg: string }> = {
   'custom-engagement': { visual: MiniCustom, bg: 'bg-violet-50' },
 };
 
-/** The service lines, grouped as Intelligence, Brand and Tailored, right after the hero. */
-export default function Services() {
+/**
+ * The service lines, grouped as Intelligence, Brand and Tailored: right after the hero on the home page, and on
+ * /services/ under the page's own header (`bare`, without the section heading).
+ */
+export default function Services({ bare }: { bare?: boolean }) {
   return (
     <section id="services" className="scroll-mt-24 pt-20 sm:pt-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {!bare && (
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -33,11 +37,12 @@ export default function Services() {
           </h2>
           <p className="mt-4 text-lg text-slate-600">
             Four focused services with clear scopes, and a custom option when you need something different. Use one, or
-            combine them under one plan. We work with businesses in the UK and India.
+            combine them under one plan. We work with B2B teams worldwide.
           </p>
         </motion.div>
+        )}
 
-        <div className="mt-14 space-y-12 sm:space-y-16">
+        <div className={`space-y-12 sm:space-y-16 ${bare ? '' : 'mt-14'}`}>
           {serviceGroups.map(({ group, description }) => {
             const list = services.filter((s) => s.group === group);
             return (

@@ -202,7 +202,7 @@ function CompanyPage() {
           <div aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-[420px]">
             <div className="absolute inset-[14%] animate-[spin_40s_linear_infinite] rounded-full border border-dashed border-blue-200" />
             <div className="absolute inset-[30%] flex flex-col items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-center text-white shadow-[0_30px_60px_-20px_rgba(37,99,235,0.6)]">
-              <CountUp value="12–15" className="font-display text-4xl font-bold sm:text-5xl" />
+              <CountUp value="12 to 15" className="font-display text-3xl font-bold" />
               <span className="mt-1 text-xs font-semibold text-sky-100">posts a month</span>
             </div>
             {companyPage.mix.map((m, i) => {

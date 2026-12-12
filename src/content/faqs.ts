@@ -1,11 +1,15 @@
-/** The FAQ, also published as FAQPage structured data on the homepage. */
+/** The FAQ, also published as FAQPage structured data on the homepage. The contact page shows some by their wording. */
 export const faqs = [
   {
     q: 'What services does Databery offer?',
     a: 'Four focused services and a custom option. For intelligence: Account Map, which finds the accounts in a buying window now, and Market Entry Program, for entering a new region or segment. For brand: Executive & Company Content on LinkedIn, and Brand & Social Presence for Facebook and other pages. And Custom Engagement, when you need something built around a specific goal.',
   },
   {
-    q: 'What if I need something that isn’t listed?',
+    q: 'Which service should I start with?',
+    a: 'If you want to know which accounts to approach now, start with an Account Map. If you are planning a new region or segment, start with the Market Entry Program. If buyers need to recognise your name before they reply, add Executive & Company Content or Brand & Social Presence. Not sure? Book a call and we will tell you which one fits.',
+  },
+  {
+    q: "What if I need something that isn't listed?",
     a: "Book a free 30-minute call. We'll tell you whether it's within our expertise, and if it is, we'll send a written scope and a fixed quote within 3 working days.",
   },
   {
@@ -18,11 +22,19 @@ export const faqs = [
   },
   {
     q: 'Where do the signals come from?',
-    a: 'Public sources: job postings, funding and grant announcements, company news, regulatory filings, earnings calls, tenders and leadership changes. Every signal on an account links back to where it was found, with its date.',
+    a: 'Public sources only: job postings, funding and grant announcements, company news, regulatory filings, earnings calls, tenders and leadership changes. Every signal on an account links back to where it was found, with its date.',
   },
   {
     q: 'How do you decide an account is ready to buy?',
-    a: 'We start from the triggers that came before your past wins. Accounts are scored on how well they fit your ideal customer and on how many independent signals point to a buying window.',
+    a: 'We start from the triggers that came before your past wins. Accounts are scored on how well they fit your ideal customer and on how many independent signals point to a buying window, and how recent they are.',
+  },
+  {
+    q: 'What happens if a signal is wrong or an email bounces?',
+    a: "We replace it free. Every signal is checked against its original source and dated before it's sent, and every contact is verified before delivery. If a signal can't be shown, it isn't sent.",
+  },
+  {
+    q: 'How do accounts reach my team?',
+    a: 'In your CRM, in your inbox, or as a shared sheet. Each account comes with its evidence, a short "why now" note, the people to contact and an outreach angle based on the signal.',
   },
   {
     q: 'How often are accounts refreshed?',

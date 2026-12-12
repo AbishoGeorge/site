@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronRight, Mail, type LucideIcon } from 'lucide-react';
-import { bookingHref, brand, demoLinkProps } from '../../brand';
+import { bookServiceHref, brand, demoLinkProps } from '../../brand';
 import { services, type ServiceLine } from '../../content/services';
 import { pathToService } from './links';
 import { serviceStyle } from './serviceStyle';
@@ -95,7 +95,7 @@ export function ServiceHero({
 
             <motion.div {...blur(0.42)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                href={bookingHref(service.id)}
+                href={bookServiceHref(service.id)}
                 {...demoLinkProps}
                 className="group inline-flex items-center justify-between gap-4 rounded-full bg-slate-900 py-1.5 pl-6 pr-1.5 font-semibold text-white shadow-[0_12px_30px_-10px_rgba(15,23,42,0.6)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
               >
@@ -264,7 +264,7 @@ export function AddOns({
                 </div>
               </div>
               <a
-                href={bookingHref(service.id)}
+                href={bookServiceHref(service.id)}
                 {...demoLinkProps}
                 className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 md:self-center"
               >
@@ -309,18 +309,34 @@ export function AddOns({
   );
 }
 
-/** Links to the other services, at the foot of each service page. */
-export function OtherServices({ current }: { current: string }) {
-  const others = services.filter((x) => x.id !== current);
+/**
+ * Links to the other services, at the foot of each service page. `only` limits it to some services, with its own
+ * heading, for pages that aren't about one service.
+ */
+export function OtherServices({
+  current,
+  only,
+  title = 'Explore the other ways we help',
+  text = 'Each service has a clear scope and defined deliverables. Use one, or combine them under one plan.',
+}: {
+  current?: string;
+  only?: string[];
+  title?: string;
+  text?: string;
+}) {
+  const others = services.filter((x) => x.id !== current && (!only || only.includes(x.id)));
   return (
     <section className="border-t border-slate-200 bg-slate-50 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Our services"
-          title="Explore the other ways we help"
-          text="Each service has a clear scope and defined deliverables. Use one, or combine them under one plan."
+          title={title}
+          text={text}
         />
-        <motion.ul {...staggerList(0.08)} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <motion.ul
+          {...staggerList(0.08)}
+          className={`mt-10 grid gap-4 sm:grid-cols-2 ${others.length > 2 ? 'lg:grid-cols-4' : 'lg:max-w-4xl'}`}
+        >
           {others.map((o) => {
             const st = serviceStyle[o.id];
             const Icon = st.icon;
@@ -381,7 +397,7 @@ export function ServiceCTA({ service, title, text }: { service: ServiceLine; tit
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
-              href={bookingHref(service.id)}
+              href={bookServiceHref(service.id)}
               {...demoLinkProps}
               className="group inline-flex items-center gap-4 rounded-full bg-white py-1.5 pl-6 pr-1.5 font-semibold text-slate-900 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] transition-transform hover:-translate-y-0.5"
             >

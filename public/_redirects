@@ -1,0 +1,11 @@
+# Service pages from the earlier service lineup, sent to the service that replaced them.
+/services/ready-to-buy-program/ /services/account-map/ 301
+/services/account-intelligence/ /services/account-map/ 301
+/services/signal-watch/ /services/account-map/ 301
+/services/icp-trigger-discovery/ /services/account-map/ 301
+/services/market-entry-research/ /services/market-entry-program/ 301
+/services/ready-to-buy-program /services/account-map/ 301
+/services/account-intelligence /services/account-map/ 301
+/services/signal-watch /services/account-map/ 301
+/services/icp-trigger-discovery /services/account-map/ 301
+/services/market-entry-research /services/market-entry-program/ 301

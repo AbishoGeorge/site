@@ -16,6 +16,11 @@ export default function Honeypot({ value, onChange }: { value: string; onChange:
         type="text"
         tabIndex={-1}
         autoComplete="off"
+        // Password managers fill fields too; these tell the common ones to leave this one alone.
+        data-lpignore="true"
+        data-1p-ignore="true"
+        data-bwignore="true"
+        data-form-type="other"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

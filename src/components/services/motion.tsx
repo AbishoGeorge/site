@@ -23,7 +23,7 @@ export function Reveal({
 }
 
 /**
- * Counts up to the number at the start of `value` (e.g. "25–50" counts to 25, then shows the full text) once it is
+ * Counts up to the number at the start of `value` (e.g. "25 to 50" counts to 25, then shows the full text) once it is
  * on screen. Text without a leading number is shown as is.
  */
 export function CountUp({ value, className }: { value: string; className?: string }) {

@@ -2,61 +2,61 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, X } from 'lucide-react';
 import { brand, demoHref, demoLinkProps } from '../brand';
-import { serviceGroups, services } from '../content/services';
-import { useRoute } from '../route';
+import { ENGINE_PATH } from '../content/engine';
+import { SERVICES_PATH, servicePath, services } from '../content/services';
+import { useHomeLink, useRoute, type View } from '../route';
 import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
-import { pathToService } from './services/links';
 import { serviceStyle } from './services/serviceStyle';
 import Logo from './Logo';
 
-// Links point at the home page's sections with "/#...", so they work from a service page too. On the home page the
-// browser just scrolls.
-const links = [
-  { href: '/#top', label: 'Home' },
-  { href: '/#services', label: 'Services', menu: true },
-  { href: '/#use-cases', label: 'Use cases' },
-  { href: '/#about', label: 'About' },
-  { href: '/#faq', label: 'FAQ' },
-];
+type LinkId = 'home' | 'services' | 'engine' | 'use-cases' | 'faq';
 
-// Which link each section of the home page belongs to. The sections that show an Account Map in action count as
-// Services; the closing call to action highlights nothing.
-const sectionLink: Record<string, string> = {
-  top: '/#top',
-  services: '/#services',
-  industries: '/#services',
-  'live-accounts': '/#services',
-  'what-you-get': '/#services',
-  'use-cases': '/#use-cases',
-  about: '/#about',
-  faq: '/#faq',
+// On the home page, which link each section belongs to. The sections that explain the services count as Services;
+// About and the closing call to action highlight nothing.
+const sectionLink: Record<string, LinkId> = {
+  top: 'home',
+  services: 'services',
+  industries: 'services',
+  'live-accounts': 'services',
+  'what-you-get': 'services',
+  'use-cases': 'use-cases',
+  faq: 'faq',
 };
-const linkFor = (sectionId: string) => sectionLink[sectionId] ?? '';
+
+/** On every other page, the link for the page itself. */
+const pageLink = (view: View): LinkId | undefined =>
+  view.kind === 'services' || view.kind === 'service' ? 'services' : view.kind === 'engine' ? 'engine' : undefined;
 
 export default function Navbar() {
-  const route = useRoute();
-  const onServicePage = !!route.service;
+  const { view } = useRoute();
+  const home = useHomeLink();
+  const onHome = view.kind === 'home';
   const [open, setOpen] = useState(false);
-  const [mobileServices, setMobileServices] = useState(onServicePage);
   const [scrolled, setScrolled] = useState(false);
-  const [current, setCurrent] = useState(onServicePage ? '/#services' : '/#top');
+  const [section, setSection] = useState<LinkId | undefined>('home');
+  const current = onHome ? section : pageLink(view);
 
-  // Highlight the link for the section in the middle of the screen (home page only).
+  const links: { id: LinkId; href: string; label: string }[] = [
+    { id: 'home', href: onHome ? '#top' : '/', label: 'Home' },
+    { id: 'services', href: SERVICES_PATH, label: 'Services' },
+    { id: 'engine', href: ENGINE_PATH, label: 'How it works' },
+    { id: 'use-cases', href: home('use-cases'), label: 'Use cases' },
+    { id: 'faq', href: home('faq'), label: 'FAQ' },
+  ];
+
+  // On the home page, highlight the link for the section in the middle of the screen.
   useEffect(() => {
-    if (onServicePage) {
-      setCurrent('/#services');
-      return;
-    }
+    if (!onHome) return;
     const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setCurrent(linkFor(e.target.id));
+        for (const e of entries) if (e.isIntersecting) setSection(sectionLink[e.target.id]);
       },
       { rootMargin: '-45% 0px -50% 0px' }
     );
     sections.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [onServicePage]);
+  }, [onHome]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -65,31 +65,35 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const linkClass = (id: LinkId) =>
+    `rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-indigo-50 hover:text-slate-900 ${
+      current === id ? 'bg-indigo-50 text-slate-900' : 'text-slate-600'
+    }`;
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
       <nav
-        className={`mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full pl-4 pr-2 ring-1 transition-all duration-300 sm:pl-5 ${
+        aria-label="Main"
+        className={`relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full pl-4 pr-2 ring-1 transition-all duration-300 sm:pl-5 ${
           scrolled || open
             ? 'bg-white/80 shadow-lg shadow-indigo-900/5 ring-indigo-100 backdrop-blur-xl'
             : 'bg-white/60 ring-white/80 backdrop-blur-md'
         }`}
       >
-        <a href="/#top" className="text-slate-900" aria-label={`${brand.name} home`}>
+        <a href={onHome ? '#top' : '/'} className="text-slate-900" aria-label={`${brand.name} home`}>
           <Logo animated />
         </a>
 
         <div className="hidden items-center gap-0.5 lg:flex">
           {links.map((l) =>
-            l.menu ? (
-              <ServicesMenu key={l.href} active={current === l.href} currentService={route.service} />
+            l.id === 'services' ? (
+              <ServicesMenu key={l.id} className={linkClass(l.id)} />
             ) : (
               <a
-                key={l.href}
+                key={l.id}
                 href={l.href}
-                aria-current={current === l.href ? 'location' : undefined}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-indigo-50 hover:text-slate-900 ${
-                  current === l.href ? 'bg-indigo-50 text-slate-900' : 'text-slate-600'
-                }`}
+                aria-current={current === l.id ? (onHome ? 'location' : 'page') : undefined}
+                className={linkClass(l.id)}
               >
                 {l.label}
               </a>
@@ -135,74 +139,38 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="mx-auto mt-2 max-h-[calc(100svh-96px)] max-w-6xl overflow-y-auto rounded-3xl bg-white/95 p-3 shadow-xl shadow-indigo-900/10 ring-1 ring-indigo-100 backdrop-blur-xl lg:hidden"
+            className="mx-auto mt-2 max-h-[calc(100svh-90px)] max-w-6xl overflow-y-auto overscroll-contain rounded-3xl bg-white/95 p-3 shadow-xl shadow-indigo-900/10 ring-1 ring-indigo-100 backdrop-blur-xl lg:hidden"
           >
-            {links.map((l) =>
-              l.menu ? (
-                <div key={l.href}>
-                  <button
-                    type="button"
-                    onClick={() => setMobileServices((v) => !v)}
-                    aria-expanded={mobileServices}
-                    className="flex w-full items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-indigo-50"
-                  >
-                    Services
-                    <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${mobileServices ? 'rotate-180' : ''}`} />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {mobileServices && (
-                      <motion.ul
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="overflow-hidden pl-2"
-                      >
-                        {services.map((s) => {
-                          const st = serviceStyle[s.id];
-                          return (
-                            <li key={s.id}>
-                              <a
-                                href={pathToService(s.id)}
-                                onClick={() => setOpen(false)}
-                                aria-current={route.service === s.id ? 'page' : undefined}
-                                className={`flex items-center gap-3 rounded-2xl px-3 py-2 text-sm hover:bg-indigo-50 ${
-                                  route.service === s.id ? 'bg-indigo-50 font-semibold text-slate-900' : 'text-slate-700'
-                                }`}
-                              >
-                                <span className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br text-white ${st.tile}`}>
-                                  <st.icon className="h-3.5 w-3.5" />
-                                </span>
-                                {s.name}
-                              </a>
-                            </li>
-                          );
-                        })}
-                        <li>
-                          <a
-                            href="/#services"
-                            onClick={() => setOpen(false)}
-                            className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-indigo-600"
-                          >
-                            All services overview
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </a>
-                        </li>
-                      </motion.ul>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ) : (
+            {links.map((l) => (
+              <div key={l.id}>
                 <a
-                  key={l.href}
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-indigo-50"
+                  aria-current={current === l.id ? (onHome ? 'location' : 'page') : undefined}
+                  className={`block rounded-2xl px-4 py-2.5 text-sm font-medium hover:bg-indigo-50 ${
+                    current === l.id ? 'text-slate-900' : 'text-slate-700'
+                  }`}
                 >
-                  {l.label}
+                  {l.id === 'services' ? 'All services' : l.label}
                 </a>
-              )
-            )}
+                {/* Phones: every service is listed under Services, so it's one tap away. */}
+                {l.id === 'services' && (
+                  <ul className="mb-1 ml-4 border-l border-indigo-100 pl-2">
+                    {services.map((s) => (
+                      <li key={s.id}>
+                        <a
+                          href={servicePath(s.id)}
+                          onClick={() => setOpen(false)}
+                          className="block rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-slate-900"
+                        >
+                          {s.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               <a
                 href={`#${TOP_ACCOUNTS_HASH}`}
@@ -228,25 +196,26 @@ export default function Navbar() {
   );
 }
 
-/** "Services" with a menu of every service, grouped. Opens on hover or click, closes on Escape or leaving. */
-function ServicesMenu({ active, currentService }: { active: boolean; currentService?: string }) {
+/**
+ * Services in the desktop navbar: a button that opens a panel listing every service with one line each. Opens on
+ * hover or click, and closes on Escape, a click elsewhere, or moving away.
+ */
+function ServicesMenu({ className }: { className: string }) {
   const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number>();
-
-  const show = () => {
-    window.clearTimeout(closeTimer.current);
-    setOpen(true);
-  };
-  const hide = () => {
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setOpen(false), 140);
-  };
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    const onDown = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        ref.current?.querySelector('button')?.focus();
+      }
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
     window.addEventListener('keydown', onKey);
     window.addEventListener('pointerdown', onDown);
     return () => {
@@ -255,89 +224,99 @@ function ServicesMenu({ active, currentService }: { active: boolean; currentServ
     };
   }, [open]);
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  const show = () => {
+    window.clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  // A short delay, so moving the pointer from the button down to the panel doesn't close it.
+  const hide = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), 150);
+  };
 
   return (
     <div
-      ref={wrap}
-      className="relative"
+      ref={ref}
       onMouseEnter={show}
       onMouseLeave={hide}
-      onBlur={(e) => !wrap.current?.contains(e.relatedTarget as Node) && setOpen(false)}
+      onBlur={(e) => {
+        if (!ref.current?.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
     >
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-haspopup="true"
-        className={`flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-indigo-50 hover:text-slate-900 ${
-          active || open ? 'bg-indigo-50 text-slate-900' : 'text-slate-600'
-        }`}
+        aria-controls="services-menu"
+        onClick={() => setOpen(!open)}
+        className={`${className} flex items-center gap-1`}
       >
         Services
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
 
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute -left-40 top-full w-[700px] pt-3"
-          >
-            <div className="overflow-hidden rounded-3xl bg-white shadow-[0_30px_80px_-30px_rgba(30,27,75,0.35)] ring-1 ring-indigo-100">
-              <div className="grid grid-cols-3 gap-1 p-3">
-                {serviceGroups.map(({ group }) => (
-                  <div key={group} className="p-2">
-                    <div className="px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">{group}</div>
-                    <ul className="mt-2 space-y-1">
-                      {services
-                        .filter((s) => s.group === group)
-                        .map((s, i) => {
-                          const st = serviceStyle[s.id];
-                          const here = currentService === s.id;
-                          return (
-                            <motion.li
-                              key={s.id}
-                              initial={{ opacity: 0, y: 6 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: 0.04 + i * 0.04 }}
+          // Centered under the navbar. The outer box does the positioning, since the animation sets its own transform.
+          <div className="absolute left-1/2 top-full w-[min(720px,calc(100vw-2rem))] -translate-x-1/2 pt-3">
+            <motion.div
+              id="services-menu"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className="space-y-1 rounded-3xl bg-white p-2 shadow-2xl shadow-indigo-900/15 ring-1 ring-indigo-100"
+            >
+              <ul className="grid grid-cols-2 gap-1">
+                {services.map((s) => {
+                  const st = serviceStyle[s.id];
+                  const Icon = st.icon;
+                  // Custom Engagement spans the panel, set apart from the four services with a fixed scope.
+                  const program = s.id === 'custom-engagement';
+                  return (
+                    <li key={s.id} className={program ? 'col-span-2' : ''}>
+                      <a
+                        href={servicePath(s.id)}
+                        onClick={() => setOpen(false)}
+                        className={`flex items-start gap-3 rounded-2xl p-3 transition-colors ${
+                          program ? 'bg-[#0c0a24] text-white hover:bg-[#16133a]' : 'hover:bg-indigo-50/70'
+                        }`}
+                      >
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white ${st.tile}`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-x-2 font-semibold">
+                            {s.name}
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                                program ? 'bg-white/10 text-violet-200' : 'bg-slate-100 text-slate-500'
+                              }`}
                             >
-                              <a
-                                href={pathToService(s.id)}
-                                aria-current={here ? 'page' : undefined}
-                                onClick={() => setOpen(false)}
-                                className={`group flex gap-3 rounded-2xl p-2.5 transition-colors hover:bg-slate-50 ${here ? 'bg-slate-50' : ''}`}
-                              >
-                                <span
-                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm transition-transform duration-300 group-hover:scale-110 ${st.tile}`}
-                                >
-                                  <st.icon className="h-4 w-4" />
-                                </span>
-                                <span className="min-w-0">
-                                  <span className="block text-sm font-semibold text-slate-900">{s.name}</span>
-                                  <span className="mt-0.5 block text-xs leading-snug text-slate-500">{s.tagline}</span>
-                                </span>
-                              </a>
-                            </motion.li>
-                          );
-                        })}
-                    </ul>
-                  </div>
-                ))}
+                              {s.group}
+                            </span>
+                          </span>
+                          <span className={`mt-0.5 block text-sm leading-snug ${program ? 'text-slate-300' : 'text-slate-500'}`}>
+                            {s.tagline}
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm">
+                <a href={SERVICES_PATH} onClick={() => setOpen(false)} className="group flex items-center gap-1.5 font-semibold text-slate-900">
+                  All services
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </a>
+                <a href={ENGINE_PATH} onClick={() => setOpen(false)} className="text-slate-600 hover:text-slate-900">
+                  How we find buying signals
+                </a>
               </div>
-              <a
-                href="/#services"
-                onClick={() => setOpen(false)}
-                className="group flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-6 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-indigo-50 hover:text-slate-900"
-              >
-                Not sure which fits? See all services side by side
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </a>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>
