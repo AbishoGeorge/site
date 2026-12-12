@@ -1,4 +1,4 @@
-export type LeadKind = 'demo' | 'event' | 'top-accounts';
+export type LeadKind = 'demo' | 'top-accounts';
 export type LeadResult = { status: 'sent' } | { status: 'error'; message?: string };
 
 /** Name of the hidden honeypot input; must match HONEYPOT in worker/index.ts. */

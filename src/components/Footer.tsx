@@ -1,25 +1,31 @@
 import { ArrowUp, ArrowUpRight, Linkedin } from 'lucide-react';
-import { brand, demoHref, demoLinkProps, eventHref } from '../brand';
+import { bookingHref, brand, demoHref, demoLinkProps } from '../brand';
+import { services } from '../content/services';
 import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
+import { pathToService } from './services/links';
 import Logo from './Logo';
 
 const columns = [
   {
+    title: 'Services',
+    links: services.map((s) => ({ href: pathToService(s.id), label: s.name })),
+  },
+  {
     title: 'Explore',
     links: [
-      { href: '#top', label: 'Home' },
-      { href: '#services', label: 'Services' },
-      { href: '#use-cases', label: 'Use cases' },
-      { href: '#about', label: 'About' },
-      { href: '#faq', label: 'FAQ' },
+      { href: '/#top', label: 'Home' },
+      { href: '/#services', label: 'All services' },
+      { href: '/#use-cases', label: 'Use cases' },
+      { href: '/#about', label: 'About' },
+      { href: '/#faq', label: 'FAQ' },
     ],
   },
   {
     title: 'Get started',
     links: [
       { href: `#${TOP_ACCOUNTS_HASH}`, label: 'See my top accounts' },
-      { href: eventHref, label: 'Plan my next event' },
       { href: demoHref, label: 'Book a demo' },
+      { href: bookingHref('custom-engagement'), label: 'Discuss a custom project' },
     ],
   },
 ];
@@ -27,13 +33,12 @@ const columns = [
 export default function Footer() {
   return (
     <footer className="bg-slate-950 text-slate-400">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1.1fr_0.9fr_1fr_1.2fr] lg:px-8">
         <div className="text-white">
           <Logo tone="dark" />
           <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-300">{brand.tagline}</p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">
-            Account intelligence, event intelligence, ERP buying-intent research and qualified prospect databases for
-            B2B teams in the UK and India.
+            Account intelligence, market entry research and brand content for businesses in the UK and India.
           </p>
         </div>
         {columns.map((c) => (
@@ -42,7 +47,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {c.links.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href} className="transition-colors hover:text-white">
+                  <a href={l.href} {...(l.href === demoHref ? demoLinkProps : {})} className="transition-colors hover:text-white">
                     {l.label}
                   </a>
                 </li>
@@ -81,7 +86,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8">
           <span>
-            © {brand.year} {brand.name}. All rights reserved.
+            © {brand.year} {brand.name}™. All rights reserved.
           </span>
           <a href="#top" className="group flex items-center gap-1.5 transition-colors hover:text-white">
             Back to top

@@ -15,7 +15,7 @@ interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-type Kind = 'demo' | 'event' | 'top-accounts';
+type Kind = 'demo' | 'top-accounts';
 
 /** The fields each form sends, in the order they appear in the email. */
 interface Field {
@@ -30,6 +30,15 @@ const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2
 const DOMAIN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 const PHONE = /^[+()\d\s.-]{5,40}$/;
 const TEAM_SIZES = ['Just me', '2-10', '11-50', '51-200', '200+'];
+// The service names the booking form offers; keep in step with src/content/services.ts.
+const SERVICES = [
+  'Account Map',
+  'Market Entry Program',
+  'Executive & Company Content',
+  'Brand & Social Presence',
+  'Custom Engagement',
+  'Not sure yet',
+];
 
 const email = (v: string) => (EMAIL.test(v) ? null : 'Enter a valid email address.');
 const domain = (v: string) => (DOMAIN.test(v) ? null : 'Enter a website like yourcompany.com.');
@@ -40,24 +49,18 @@ const FIELDS: Record<Kind, Field[]> = {
     { key: 'email', label: 'Email', required: true, max: 254, check: email },
     { key: 'website', label: 'Website', required: true, max: 253, check: domain },
     {
+      key: 'service',
+      label: 'Service',
+      max: 60,
+      check: (v) => (SERVICES.includes(v) ? null : 'Pick a service from the list.'),
+    },
+    {
       key: 'teamSize',
-      label: 'Sales team size',
+      label: 'Team size',
       max: 20,
       check: (v) => (TEAM_SIZES.includes(v) ? null : 'Pick a team size from the list.'),
     },
     { key: 'message', label: 'Message', max: 2000 },
-  ],
-  event: [
-    { key: 'name', label: 'Name', required: true, max: 100 },
-    { key: 'email', label: 'Email', required: true, max: 254, check: email },
-    { key: 'website', label: 'Website', required: true, max: 253, check: domain },
-    {
-      key: 'teamSize',
-      label: 'Sales team size',
-      max: 20,
-      check: (v) => (TEAM_SIZES.includes(v) ? null : 'Pick a team size from the list.'),
-    },
-    { key: 'event', label: 'Event', max: 300 },
   ],
   'top-accounts': [
     { key: 'name', label: 'Name', required: true, max: 100 },
@@ -69,7 +72,6 @@ const FIELDS: Record<Kind, Field[]> = {
 
 const SUBJECTS: Record<Kind, string> = {
   demo: 'Demo request',
-  event: 'Event intelligence request',
   'top-accounts': 'Top accounts request',
 };
 
@@ -112,6 +114,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   let replyTo = '';
   let name = '';
   let website = '';
+  let service = '';
   for (const field of FIELDS[kind]) {
     const rawValue = body[field.key];
     if (rawValue !== undefined && typeof rawValue !== 'string') {
@@ -131,6 +134,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     if (field.key === 'email') replyTo = value;
     if (field.key === 'name') name = value;
     if (field.key === 'website') website = value;
+    if (field.key === 'service') service = value;
   }
 
   if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
@@ -139,9 +143,10 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   // Names never go into the subject line raw: strip anything that could break the header.
-  const subject = `${SUBJECTS[kind]} from ${name.replace(/[\r\n]+/g, ' ')}${website ? ` (${website})` : ''}`;
+  const what = service && service !== 'Not sure yet' ? `Discovery call request (${service})` : SUBJECTS[kind];
+  const subject = `${what} from ${name.replace(/[\r\n]+/g, ' ')}${website ? ` (${website})` : ''}`;
   const text = values.map(({ label, value }) => `${label}: ${value}`).join('\n');
-  const html = `<h2 style="font-family:sans-serif">${escapeHtml(SUBJECTS[kind])}</h2><table style="font-family:sans-serif;border-collapse:collapse">${values
+  const html = `<h2 style="font-family:sans-serif">${escapeHtml(what)}</h2><table style="font-family:sans-serif;border-collapse:collapse">${values
     .map(
       ({ label, value }) =>
         `<tr><td style="padding:6px 16px 6px 0;color:#64748b;vertical-align:top">${escapeHtml(label)}</td><td style="padding:6px 0;white-space:pre-wrap">${escapeHtml(value)}</td></tr>`

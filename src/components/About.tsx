@@ -56,7 +56,8 @@ export default function About() {
               </p>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-400">
                 We pair always-on monitoring with the judgment of a research team. Every account we hand you comes with
-                a reason to reach out, the evidence behind it and the right person to talk to.
+                a reason to reach out, the evidence behind it and the right person to talk to, and the content we write
+                makes sure those people already know your name.
               </p>
             </motion.div>
 

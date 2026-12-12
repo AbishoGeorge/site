@@ -5,17 +5,17 @@ import {
   BadgeCheck,
   Banknote,
   Check,
+  CheckCircle2,
   Clock3,
-  Contact,
   FileCheck2,
-  Filter,
   Loader2,
   Mail,
-  Phone,
   Radar,
   UserRoundCheck,
 } from 'lucide-react';
 import { brand } from '../../brand';
+import { serviceById, services, type ServiceLine } from '../../content/services';
+import { serviceStyle } from '../services/serviceStyle';
 import FloatField, { FloatTextArea } from '../overlay/FloatField';
 import OverlayShell from '../overlay/OverlayShell';
 import { useHashOverlay } from '../overlay/useHashOverlay';
@@ -23,32 +23,26 @@ import Honeypot from '../overlay/Honeypot';
 import { HONEYPOT_FIELD, submitLead } from '../overlay/lead';
 import { toDomain } from '../accounts/domain';
 
-/** Location hash that opens the booking page; #book-demo-event opens it set up for event intelligence. */
-export const BOOK_DEMO_HASH = /^book-demo(?:-(event))?$/;
+/**
+ * Location hash that opens the booking page. #book-demo-<service id> opens it as a discovery call for that service,
+ * with the service already picked in the form.
+ */
+export const BOOK_DEMO_HASH = /^book-demo(?:-([a-z-]+))?$/;
 
-// What the page says for each service. The event version is reached from "Plan my next event".
-const copy = {
-  demo: {
-    label: 'Book a demo',
-    lines: ['Meet your next customers.', 'Before anyone else does.'],
-    intro: 'See the accounts in your market that are ready to buy, the signals behind them and who to contact first.',
-    reasons: [
-      { icon: Radar, title: 'Your market, live', text: 'Accounts in your space that are showing buying signals today.' },
-      { icon: FileCheck2, title: 'The evidence behind each pick', text: 'Every signal dated and linked to its source.' },
-      { icon: UserRoundCheck, title: 'Who to reach first', text: 'The decision makers, and what to say to them.' },
-    ],
-  },
-  event: {
-    label: 'Plan your next event',
-    lines: ['Know who to meet.', 'Before you get there.'],
-    intro: "Tell us the event you're going to. We'll show you which attendees are your buyers and how to reach them.",
-    reasons: [
-      { icon: Filter, title: 'Everyone attending, filtered', text: 'Only the people who match your ideal customer.' },
-      { icon: Radar, title: 'Why each one is worth meeting', text: 'The intent behind every name on your list.' },
-      { icon: Contact, title: 'Ready to book meetings', text: 'Verified email and phone for each person.' },
-    ],
-  },
+const NOT_SURE = 'Not sure yet';
+
+// What the page says when it opens from "Book a demo", without a service.
+const demoCopy = {
+  label: 'Book a demo',
+  lines: ['Meet your next customers.', 'Before anyone else does.'],
+  intro: 'See the accounts in your market that are ready to buy, the signals behind them and who to contact first.',
+  reasons: [
+    { icon: Radar, title: 'Your market, live', text: 'Accounts in your space that are showing buying signals today.' },
+    { icon: FileCheck2, title: 'The evidence behind each pick', text: 'Every signal dated and linked to its source.' },
+    { icon: UserRoundCheck, title: 'Who to reach first', text: 'The decision makers, and what to say to them.' },
+  ],
 };
+
 const teamSizes = ['Just me', '2-10', '11-50', '51-200', '200+'];
 
 // Personal email providers: with one of these we can't tell the company from the email, so we ask for the website.
@@ -63,10 +57,17 @@ const rise = (delay: number) => ({
 
 export default function BookDemo() {
   const { open, close, openCount, param } = useHashOverlay(BOOK_DEMO_HASH);
-  const kind = param === 'event' ? 'event' : 'demo';
-  const page = copy[kind];
+  const service = serviceById(param);
+  const page = service
+    ? {
+        label: `Book a discovery call: ${service.name}`,
+        lines: [service.name, service.tagline],
+        intro: service.outcome,
+        reasons: service.highlights.map((h) => ({ icon: CheckCircle2, title: h, text: '' })),
+      }
+    : demoCopy;
   return (
-    <OverlayShell open={open} onClose={close} backLabel="Home" label={page.label}>
+    <OverlayShell open={open} onClose={close} backLabel="Back" label={page.label}>
       <section className="mx-auto grid min-h-full max-w-6xl content-center items-center gap-4 px-4 pb-4 sm:gap-6 sm:px-6 lg:grid-cols-[1fr_430px] lg:gap-12 lg:pb-6 xl:gap-16 [@media(max-height:700px)]:pb-4">
         {/* On very short screens the form alone is shown. */}
         <div className="tiny:hidden">
@@ -75,7 +76,7 @@ export default function BookDemo() {
             className="hidden items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 sm:inline-flex"
           >
             <Clock3 className="h-3.5 w-3.5 text-indigo-600" />
-            A 20-minute walkthrough
+            {service ? 'A free 30-minute discovery call' : 'A 20-minute walkthrough'}
           </motion.span>
           <motion.h1
             {...rise(0.06)}
@@ -93,12 +94,16 @@ export default function BookDemo() {
           <ul className="mt-6 hidden space-y-3.5 lg:block">
             {page.reasons.map(({ icon: Icon, title, text }, i) => (
               <motion.li key={title} {...rise(0.18 + i * 0.06)} className="flex items-start gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-600/25">
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg shadow-indigo-600/25 ${
+                    service ? serviceStyle[service.id].tile : 'from-indigo-500 to-violet-600'
+                  }`}
+                >
                   <Icon className="h-5 w-5" />
                 </span>
-                <div>
+                <div className={text ? '' : 'self-center'}>
                   <div className="font-semibold text-slate-900">{title}</div>
-                  <div className="text-sm text-slate-600">{text}</div>
+                  {text && <div className="text-sm text-slate-600">{text}</div>}
                 </div>
               </motion.li>
             ))}
@@ -106,23 +111,24 @@ export default function BookDemo() {
 
           <motion.div
             {...rise(0.4)}
-            className="mt-8 hidden max-w-sm [@media(min-height:880px)]:lg:block"
+            className={`mt-8 hidden max-w-sm ${service ? '' : '[@media(min-height:880px)]:lg:block'}`}
             aria-hidden="true"
           >
-            {kind === 'event' ? <AttendeeCard /> : <SignalCard />}
+            <SignalCard />
           </motion.div>
         </div>
 
         <motion.div {...rise(0.1)}>
-          <DemoForm key={`${openCount}-${kind}`} kind={kind} />
+          <DemoForm key={`${openCount}-${param}`} service={service} />
         </motion.div>
       </section>
     </OverlayShell>
   );
 }
 
-function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
-  const event = kind === 'event';
+function DemoForm({ service }: { service?: ServiceLine }) {
+  const call = !!service;
+  const [interest, setInterest] = useState(service?.name ?? '');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
@@ -155,12 +161,13 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
     }
     sending.current = true;
     setStatus('sending');
-    const result = await submitLead(kind, {
+    const result = await submitLead('demo', {
       name: name.trim(),
       email: email.trim(),
       website: domain,
+      service: interest,
       teamSize: team,
-      [event ? 'event' : 'message']: message.trim(),
+      message: message.trim(),
       [HONEYPOT_FIELD]: trap,
     });
     sending.current = false;
@@ -175,11 +182,11 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
           <Check className="h-7 w-7" />
         </span>
         <h2 className="mt-6 text-3xl font-bold tracking-tight text-slate-900">
-          {event ? "We're on it" : "You're booked in"}
+          {call ? 'Thanks, we’ll be in touch' : "You're booked in"}
         </h2>
         <p className="mt-3 text-slate-600">
-          Thanks, {name.split(' ')[0]}. We'll email {email}{' '}
-          {event ? 'to talk through your event and the buyers you want to meet.' : 'to pick a time that suits you.'}
+          Thanks, {name.split(' ')[0]}. We'll email {email} to pick a time that suits you
+          {interest && interest !== NOT_SURE ? ` for a conversation about ${interest}.` : '.'}
         </p>
       </div>
     );
@@ -192,12 +199,10 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
       className="relative rounded-3xl bg-white p-5 shadow-[0_30px_80px_-40px_rgba(49,46,129,0.5)] ring-1 ring-slate-200 sm:p-6 [@media(max-height:700px)]:p-5"
     >
       <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-        {event ? 'Plan your next event' : 'Book your demo'}
+        {call ? 'Book your discovery call' : 'Book your demo'}
       </h2>
       <p className="mt-1 text-balance text-sm text-slate-500 tiny:hidden">
-        {event
-          ? "Tell us the event. We'll email you to talk through your list."
-          : "It takes 30 seconds. We'll email you to pick a time."}
+        It takes 30 seconds. We'll email you to pick a time.
       </p>
 
       <Honeypot value={trap} onChange={setTrap} />
@@ -243,10 +248,32 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
             </motion.div>
           )}
         </AnimatePresence>
+        <fieldset>
+          <legend className="text-sm font-medium text-slate-800">
+            Service <span className="font-normal text-slate-400">(optional)</span>
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {[...services.map((s) => s.name), NOT_SURE].map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={interest === t}
+                onClick={() => setInterest(interest === t ? '' : t)}
+                className={`rounded-full px-3 py-1.5 text-[13px] font-medium ring-1 transition-colors ${
+                  interest === t
+                    ? 'bg-slate-900 text-white ring-slate-900'
+                    : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         {/* Optional, so phones skip it to keep the form on one screen. */}
         <fieldset className="hidden sm:block">
           <legend className="text-sm font-medium text-slate-800">
-            Sales team size <span className="font-normal text-slate-400">(optional)</span>
+            Team size <span className="font-normal text-slate-400">(optional)</span>
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {teamSizes.map((t) => (
@@ -268,10 +295,10 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
         </fieldset>
         <FloatTextArea
           id="demo-message"
-          label={event ? 'Which event? (optional)' : 'How can we help? (optional)'}
+          label="How can we help? (optional)"
           value={message}
           onChange={setMessage}
-          placeholder={event ? 'Event name and dates' : 'Your questions or goals'}
+          placeholder="Your questions or goals"
         />
       </div>
 
@@ -281,7 +308,7 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
         className="group mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-6 py-3 font-semibold text-white shadow-[0_12px_30px_-10px_rgba(49,46,129,0.55)] transition-transform hover:-translate-y-0.5 disabled:opacity-70"
       >
         {status === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {status === 'sending' ? 'Sending…' : event ? 'Plan my event' : 'Book my demo'}
+        {status === 'sending' ? 'Sending…' : call ? 'Book my call' : 'Book my demo'}
         {status !== 'sending' && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
       </button>
       {status === 'error' && (
@@ -290,13 +317,13 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
         </p>
       )}
       <p className="mt-3 text-balance text-center text-xs text-slate-500">
-        No commitment. We only use your details to {event ? 'plan your event' : 'arrange the demo'}.
+        No commitment. We only use your details to arrange the {call ? 'call' : 'demo'}.
       </p>
     </form>
   );
 }
 
-/** Example of what account intelligence delivers, shown beside the form on tall screens. */
+/** Example of what an Account Map delivers, shown beside the form on tall screens. */
 function SignalCard() {
   return (
     <div className="animate-[float_6s_ease-in-out_infinite] rounded-2xl bg-white p-4 shadow-[0_24px_60px_-28px_rgba(49,46,129,0.45)] ring-1 ring-indigo-100">
@@ -317,33 +344,6 @@ function SignalCard() {
         <span className="ml-auto flex items-center gap-1 font-mono text-[11px] text-slate-500">
           <Mail className="h-3 w-3" />
           pr•••@•••.com
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/** Example of what event intelligence delivers: one attendee who matches the buyer profile. */
-function AttendeeCard() {
-  return (
-    <div className="animate-[float_6s_ease-in-out_infinite] rounded-2xl bg-white p-4 shadow-[0_24px_60px_-28px_rgba(49,46,129,0.45)] ring-1 ring-indigo-100">
-      <div className="flex items-center gap-2 text-xs">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-50 text-emerald-600">
-          <BadgeCheck className="h-3.5 w-3.5" />
-        </span>
-        <span className="font-semibold text-emerald-700">Matches your buyer</span>
-        <span className="ml-auto text-slate-500">Attending</span>
-      </div>
-      <div className="mt-2 text-sm font-semibold text-slate-900">Head of Security at a retail bank</div>
-      <div className="mt-1 text-xs text-orange-700">Intent: moving core systems to the cloud</div>
-      <div className="mt-3 flex items-center gap-3 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-500">
-        <span className="flex items-center gap-1">
-          <Mail className="h-3 w-3" />
-          he•••@•••.com
-        </span>
-        <span className="flex items-center gap-1">
-          <Phone className="h-3 w-3" />
-          +44 7••• ••• 210
         </span>
       </div>
     </div>

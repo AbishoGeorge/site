@@ -5,6 +5,7 @@ import { industries, type Industry } from '../content/industries';
 import { signalIcon } from './signalIcon';
 import { accentStyle, industryIcon } from './usecases/industryStyle';
 import { openUseCase, pathToUseCase } from './usecases/links';
+import { pathToService } from './services/links';
 
 const ADVANCE_MS = 7000;
 
@@ -66,6 +67,13 @@ export default function Industries() {
     <section id="industries" className="scroll-mt-24 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
+          <a
+            href={pathToService('account-map')}
+            className="group mb-3 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600"
+          >
+            Account Map in action
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </a>
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
             Different markets send different signals.
           </h2>

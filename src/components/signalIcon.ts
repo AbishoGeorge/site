@@ -27,7 +27,7 @@ import {
 // Picks the icon for a signal from its label, so the same kind of signal looks the same wherever it is listed.
 // Order matters: the first pattern that matches wins.
 const rules: [RegExp, LucideIcon][] = [
-  // What event intelligence delivers.
+  // What a list delivers.
   [/attendee|exhibitor|speaker/i, UsersRound],
   [/filtered|buyers|mid-migration/i, Filter],
   [/contact|email|phone/i, Contact],

@@ -1,12 +1,16 @@
 /** The FAQ, also published as FAQPage structured data on the homepage. */
 export const faqs = [
   {
-    q: 'How is this different from a lead database?',
-    a: 'A database gives you every company that matches a filter. We give you the few that are showing buying signals right now, with the source and date for each signal, so your team knows why to reach out and what to say.',
+    q: 'What services does Databery offer?',
+    a: 'Four focused services and a custom option. For intelligence: Account Map, which finds the accounts in a buying window now, and Market Entry Program, for entering a new region or segment. For brand: Executive & Company Content on LinkedIn, and Brand & Social Presence for Facebook and other pages. And Custom Engagement, when you need something built around a specific goal.',
   },
   {
-    q: 'How does event intelligence work?',
-    a: "Tell us the event and who you sell to. We gather who is attending from the event's speakers, sponsors, exhibitors and the people who announce they're going, keep only the ones who match your ideal customer, and send you each person with why they're likely to buy now and their verified email and phone, ahead of the event.",
+    q: 'What if I need something that isn’t listed?',
+    a: "Book a free 30-minute call. We'll tell you whether it's within our expertise, and if it is, we'll send a written scope and a fixed quote within 3 working days.",
+  },
+  {
+    q: 'How is an Account Map different from a lead database?',
+    a: 'A database gives you every company that matches a filter. An Account Map gives you the 25 to 50 accounts showing buying signals right now, with the source and date for each signal, the people to contact and an outreach angle, so your team knows why to reach out and what to say.',
   },
   {
     q: 'Which industries do you work with?',
@@ -14,22 +18,26 @@ export const faqs = [
   },
   {
     q: 'Where do the signals come from?',
-    a: 'Public sources: job postings, funding and grant announcements, company news, regulatory filings, earnings calls, tenders and leadership changes. Every signal on an account links back to where it was found.',
+    a: 'Public sources: job postings, funding and grant announcements, company news, regulatory filings, earnings calls, tenders and leadership changes. Every signal on an account links back to where it was found, with its date.',
   },
   {
     q: 'How do you decide an account is ready to buy?',
-    a: 'We start from the triggers that came before your past deals. Accounts are scored on how well they fit your ideal customer and on how many independent signals point to a buying window.',
+    a: 'We start from the triggers that came before your past wins. Accounts are scored on how well they fit your ideal customer and on how many independent signals point to a buying window.',
   },
   {
     q: 'How often are accounts refreshed?',
-    a: 'Signals are monitored continuously. New accounts and changes to existing ones reach you on the schedule you choose.',
+    a: 'With the optional monthly refresh, you receive 25 to 50 new in-window accounts every month and a weekly digest of which accounts moved.',
+  },
+  {
+    q: 'Do you guarantee replies, meetings or sales?',
+    a: 'No. We stand behind the quality of what we deliver: every signal has a dated source, and wrong signals and bounced emails are replaced free. Replies, meetings and sales also depend on things outside our work, so we do not promise them.',
+  },
+  {
+    q: 'Who approves the content you write for us?',
+    a: 'You do. Every LinkedIn post is approved by you before it is published, with one round of revisions per post. Executive content runs for a minimum of three months, and we work with about four executive clients at a time to protect the quality of each voice.',
   },
   {
     q: 'What do I get from the free preview?',
     a: "Enter your website and you'll see how your top 10 accounts will look. Leave your details and we research the full list for your company and send it to you, with the people to contact.",
-  },
-  {
-    q: 'How do accounts reach my team?',
-    a: 'In your CRM, in your inbox, or as a shared list. Each account comes with its evidence, suggested contacts and a first outreach draft based on the signal.',
   },
 ];

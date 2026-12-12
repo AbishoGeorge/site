@@ -30,6 +30,8 @@ body {
 html,
 body {
   overflow-x: hidden;
+  /* clip, where supported, hides sideways overflow without breaking position: sticky. */
+  overflow-x: clip;
 }
 
 @keyframes marquee {
@@ -93,6 +95,36 @@ body {
   }
 }
 
+@keyframes sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+/* Voice-interview level bars. */
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+[class*='[animation:eq'] {
+  transform-origin: bottom;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -101,7 +133,8 @@ body {
   .animate-ping,
   .animate-spin,
   .animate-pulse,
-  [class*='animate-['] {
+  [class*='animate-['],
+  [class*='[animation:'] {
     animation: none !important;
   }
 }

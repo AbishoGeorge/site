@@ -7,7 +7,7 @@ export const brand = {
   email: 'abisho@databery.com',
   linkedin: 'https://www.linkedin.com/company/databery/',
   /**
-   * Calendar or booking link for every "Book a demo" button, e.g. a Calendly URL.
+   * Calendar or booking link for every "Book a demo" and "Book a discovery call" button, e.g. a Calendly URL.
    * Leave empty to use the on-site booking form instead.
    */
   demoUrl: '',
@@ -17,8 +17,11 @@ export const brand = {
 /** Where every "Book a demo" button points: the booking link if set, otherwise the on-site booking page. */
 export const demoHref = brand.demoUrl || '#book-demo';
 
-/** Where "Plan my next event" points: the booking link if set, otherwise the booking page set up for events. */
-export const eventHref = brand.demoUrl || '#book-demo-event';
+/**
+ * Where a service's "Book a discovery call" button points: the booking link if set, otherwise the on-site booking
+ * page with that service already picked.
+ */
+export const bookingHref = (serviceId: string) => brand.demoUrl || `#book-demo-${serviceId}`;
 
 /** External booking links open in a new tab. */
 export const demoLinkProps = /^https?:\/\//.test(brand.demoUrl) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
