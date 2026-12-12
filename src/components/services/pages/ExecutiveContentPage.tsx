@@ -1,258 +1,46 @@
-import { motion } from 'framer-motion';
-import {
-  ArrowRight,
-  Building2,
-  CalendarRange,
-  CheckCircle2,
-  FileSearch,
-  Lock,
-  Mic,
-  PenLine,
-  RefreshCcw,
-  ShieldCheck,
-  Signal,
-  UserCog,
-  UsersRound,
-  Briefcase,
-  Newspaper,
-  Package,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
-import { executiveContent, type ServiceLine } from '../../../content/services';
-import { AddOns, FactsStrip, SectionHeading, ServiceHero } from '../ServiceParts';
-import { CountUp, Reveal } from '../motion';
-import { ease, staggerItem, staggerList } from '../presets';
-import ExecutiveContentVisual from '../visuals/ExecutiveContentVisual';
+import { images } from '../../../content/images';
+import { serviceDetails } from '../../../content/services';
+import PaperArt from '../../ui/PaperArt';
+import Reveal from '../../ui/Reveal';
+import Section from '../../ui/Section';
+import SectionHeading from '../../ui/SectionHeading';
+import { BlockHeading, StepColumns } from '../ServiceParts';
 
-const setupIcons: LucideIcon[] = [Mic, FileSearch, Signal, UserCog];
-const monthlyIcons: LucideIcon[] = [PenLine, RefreshCcw, CalendarRange];
-const ruleIcons: LucideIcon[] = [Lock, UsersRound, ShieldCheck];
-const mixIcons: LucideIcon[] = [Package, Briefcase, UsersRound, Newspaper];
+const d = serviceDetails['executive-company-content'];
 
-export default function ExecutiveContentPage({ service }: { service: ServiceLine }) {
+/** Executive & Company Content (deck slide 7): the sample question, how a post gets made and the company page add-on. */
+export default function ExecutiveContentPage() {
   return (
     <>
-      <ServiceHero
-        service={service}
-        visual={<ExecutiveContentVisual />}
-        secondary={{ label: 'See what’s included', href: '#included' }}
-      />
-      <FactsStrip service={service} />
-      <Process />
-      <Topics />
-      <CompanyPage />
-      <AddOns service={service} items={executiveContent.addOns} />
-      <Rules />
-    </>
-  );
-}
-
-function Process() {
-  return (
-    <section id="included" className="scroll-mt-24 py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="What you receive"
-          title="From your voice to your buyers’ feed."
-          text="We start by learning how each leader thinks and speaks. Then, every month, we turn that into posts your buyers will recognise as theirs."
-        />
-
-        <div className="mt-14">
-          <Reveal className="flex items-center gap-3">
-            <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">One-time setup</span>
-            <span className="h-px flex-1 bg-gradient-to-r from-slate-300 to-transparent" />
-          </Reveal>
-          <motion.ol {...staggerList(0.1)} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {executiveContent.setup.map((step, i) => {
-              const Icon = setupIcons[i];
-              return (
-                <motion.li
-                  key={step.title}
-                  {...staggerItem}
-                  whileHover={{ y: -4, transition: { duration: 0.25 } }}
-                  className="group relative rounded-3xl bg-white p-6 ring-1 ring-slate-200 transition-shadow duration-300 hover:shadow-[0_30px_60px_-35px_rgba(30,58,138,0.45)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 transition-colors duration-300 group-hover:bg-indigo-600 group-hover:text-white">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="font-display text-3xl font-bold text-slate-100 transition-colors duration-300 group-hover:text-indigo-100">
-                      {i + 1}
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-bold text-slate-900">{step.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{step.text}</p>
-                </motion.li>
-              );
-            })}
-          </motion.ol>
-        </div>
-
-        <div className="mt-14">
-          <Reveal className="flex items-center gap-3">
-            <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
-              Every month, per executive
-            </span>
-            <span className="h-px flex-1 bg-gradient-to-r from-indigo-200 to-transparent" />
-          </Reveal>
-          <motion.ul {...staggerList(0.12)} className="mt-6 grid gap-4 md:grid-cols-3">
-            {executiveContent.monthly.map((m, i) => {
-              const Icon = monthlyIcons[i];
-              return (
-                <motion.li
-                  key={m.title}
-                  {...staggerItem}
-                  className="relative overflow-hidden rounded-3xl bg-slate-950 p-7 text-white"
-                >
-                  <Icon aria-hidden="true" className="absolute -right-4 -top-4 h-28 w-28 text-white/[0.06]" />
-                  <CountUp value={m.value} className="block font-display text-5xl font-bold tracking-tight" />
-                  <h3 className="mt-3 text-lg font-bold">{m.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-indigo-100/80">{m.text}</p>
-                </motion.li>
-              );
-            })}
-          </motion.ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// Examples, to show the difference in kind.
-const generic = ['Five lessons from my morning routine', 'Why culture eats strategy for breakfast', 'Humbled to share some news…'];
-const signalLed = [
-  'What the new reporting rules mean for mid-size lenders, and what to do first',
-  'Why IT leaders are pausing cloud spend this year, and what would change their mind',
-  'The three questions every CFO asked me this quarter about vendor consolidation',
-];
-
-function Topics() {
-  return (
-    <section className="px-2 sm:px-4">
-      <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-slate-950 px-5 py-20 text-white sm:px-10 sm:py-24">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeading dark eyebrow="What we write about" title={executiveContent.topics} />
-          <div className="mt-12 grid gap-5 lg:grid-cols-2">
-            <Reveal className="rounded-3xl bg-white/[0.04] p-6 ring-1 ring-white/10 sm:p-8">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-400">
-                <X className="h-4 w-4" />
-                Generic thought leadership
-              </div>
-              <ul className="mt-5 space-y-3">
-                {generic.map((g, i) => (
-                  <li key={g} className="relative overflow-hidden rounded-2xl bg-white/[0.04] px-4 py-3.5 text-slate-400">
-                    {g}
-                    <motion.span
-                      aria-hidden="true"
-                      initial={{ scaleX: 0 }}
-                      whileInView={{ scaleX: 1 }}
-                      viewport={{ once: true, margin: '-60px' }}
-                      transition={{ duration: 0.5, delay: 0.4 + i * 0.2, ease }}
-                      className="absolute left-4 right-4 top-1/2 h-px origin-left bg-slate-500"
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-            <Reveal delay={0.15} className="rounded-3xl bg-gradient-to-br from-indigo-500/15 to-indigo-600/10 p-6 ring-1 ring-indigo-300/30 sm:p-8">
-              <div className="flex items-center gap-2 text-sm font-semibold text-indigo-300">
-                <CheckCircle2 className="h-4 w-4" />
-                Buyer concerns and market signals
-              </div>
-              <motion.ul {...staggerList(0.18, 0.5)} className="mt-5 space-y-3">
-                {signalLed.map((t) => (
-                  <motion.li
-                    key={t}
-                    {...staggerItem}
-                    className="flex items-start gap-3 rounded-2xl bg-white px-4 py-3.5 font-medium text-slate-900 shadow-lg shadow-black/20"
-                  >
-                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-indigo-600" />
-                    {t}
-                  </motion.li>
-                ))}
-              </motion.ul>
-            </Reveal>
-          </div>
-          <p className="mt-6 text-sm text-slate-500">Example topics, for illustration.</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CompanyPage() {
-  const { companyPage } = executiveContent;
-  return (
-    <section className="pt-20 sm:pt-28">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <div>
-          <SectionHeading
-            eyebrow="Add-on"
-            title={companyPage.title}
-            text={`${companyPage.text} A mix of product, customer, hiring and industry content, so the company page supports what your leaders say.`}
+      <Section surface="sand" labelledBy="ec-quote-title">
+        <figure className="mx-auto max-w-4xl text-center">
+          <BlockHeading
+            id="ec-quote-title"
+            size="display"
+            title={<>&ldquo;{d.quote.title}</>}
+            emphasis={<>{d.quote.emphasis}&rdquo;</>}
           />
-          <Reveal delay={0.1} className="mt-8 flex items-center gap-3 text-slate-700">
-            <Building2 className="h-5 w-5 text-indigo-600" />
-            <span className="font-medium">Leaders and company, telling one consistent story.</span>
-          </Reveal>
-        </div>
-        <Reveal delay={0.1}>
-          <div aria-hidden="true" className="overflow-hidden rounded-[24px] bg-white shadow-[0_40px_80px_-50px_rgba(15,23,42,0.45)] ring-1 ring-slate-200">
-            <div className="flex items-end justify-between border-b border-slate-200 px-6 py-5">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Company page</p>
-                <p className="mt-1 font-semibold text-slate-900">A month’s content mix</p>
-              </div>
-              <div className="text-right">
-                <CountUp value="12 to 15" className="font-display text-2xl font-bold text-slate-900" />
-                <p className="text-xs text-slate-500">posts a month</p>
-              </div>
+          <figcaption className="mt-6 text-lead text-ink-soft">
+            A sample interview question.
+          </figcaption>
+        </figure>
+      </Section>
+
+      <Section surface="paper" labelledBy="ec-steps-title">
+        <SectionHeading id="ec-steps-title" title={d.steps.heading.title} emphasis={d.steps.heading.emphasis} />
+        <StepColumns items={d.steps.items} />
+        <Reveal className="mt-4 md:mt-6">
+          <div className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8">
+            <PaperArt image={images.brandProfileSm} size={96} surface="bare" className="-my-2" />
+            <div>
+              <h3 className="font-display text-[1.5rem] font-extrabold leading-tight tracking-[-0.02em] text-ink lg:text-[1.75rem]">
+                {d.companyPage.heading.title} <span className="text-berry-700">{d.companyPage.heading.emphasis}</span>
+              </h3>
+              <p className="mt-2 text-body text-ink-soft">{d.companyPage.text}</p>
             </div>
-            <motion.ul {...staggerList(0.1)} className="grid grid-cols-2">
-              {companyPage.mix.map((m, i) => {
-                const Icon = mixIcons[i];
-                return (
-                  <motion.li
-                    key={m}
-                    {...staggerItem}
-                    className={`flex items-center gap-3 px-6 py-5 ${i % 2 ? '' : 'border-r border-slate-100'} ${i < 2 ? 'border-b border-slate-100' : ''}`}
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span className="font-medium text-slate-900">{m}</span>
-                  </motion.li>
-                );
-              })}
-            </motion.ul>
           </div>
         </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function Rules() {
-  return (
-    <section className="border-t border-slate-200 bg-slate-50 py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="How we work together" title="A few rules that protect quality." />
-        <motion.ul {...staggerList(0.1)} className="mt-10 grid gap-4 md:grid-cols-3">
-          {executiveContent.rules.map((r, i) => {
-            const Icon = ruleIcons[i];
-            return (
-              <motion.li key={r.title} {...staggerItem} className="rounded-3xl bg-white p-7 ring-1 ring-slate-200">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-5 text-lg font-bold text-slate-900">{r.title}</h3>
-                <p className="mt-1.5 leading-relaxed text-slate-600">{r.text}</p>
-              </motion.li>
-            );
-          })}
-        </motion.ul>
-      </div>
-    </section>
+      </Section>
+    </>
   );
 }

@@ -7,18 +7,31 @@ export const brand = {
   tm: 'Databery™',
   /** The live address, no trailing slash. Canonical links, the sitemap and llms.txt are built from it. */
   siteUrl: 'https://databery.com',
-  tagline: 'Insights · Intelligence · Impact',
+  /** The deck descriptor (slide 1). */
+  tagline: 'Market intelligence and brand content',
+  /** The deck positioning line (slide 1). */
+  positioning: 'Know who to reach. Know what to say.',
+  location: 'Bengaluru, India',
   email: 'abisho@databery.com',
   linkedin: 'https://www.linkedin.com/company/databery/',
   /**
-   * Calendar or booking link for every "Book a demo" button, e.g. a Calendly URL.
+   * Calendar or booking link for every booking button, e.g. a Calendly URL.
    * Leave empty to use the contact page at /contact/ instead.
    */
   demoUrl: '',
   year: 2026,
 };
 
-/** Where every "Book a demo" button points: the booking link if set, otherwise the contact page. */
+/**
+ * The only call-to-action labels on the site (spec section 0). The older demo and discovery call labels are retired.
+ * Use `cta.long` wherever there is room and `cta.short` in the navbar and other tight spots.
+ */
+export const cta = {
+  long: 'Book a free 30-minute call',
+  short: 'Book a free call',
+} as const;
+
+/** Where every booking button points: the booking link if set, otherwise the contact page. */
 export const demoHref = brand.demoUrl || CONTACT_PATH;
 
 /**

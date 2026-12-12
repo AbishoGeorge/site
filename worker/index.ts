@@ -9,6 +9,7 @@
  */
 
 import { services } from '../src/content/services';
+import { teamSizes } from '../src/content/contact';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -30,7 +31,8 @@ interface Field {
 
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 const DOMAIN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
-const TEAM_SIZES = ['Just me', '2-10', '11-50', '51-200', '200+'];
+/** The team sizes the contact form offers (shared with the form, so the two always match). */
+const TEAM_SIZES = teamSizes;
 
 const email = (v: string) => (EMAIL.test(v) ? null : 'Enter a valid email address.');
 /** The services a visitor can pick on the contact page, sent as their names joined with ", ". */

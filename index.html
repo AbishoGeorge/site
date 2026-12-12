@@ -1,17 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#1e1b4b" />
+    <meta name="theme-color" content="#0B1030" />
+    <!--
+      Reveal system (see src/index.css and src/components/ui/Reveal.tsx). "js" on <html> enables the hidden state of
+      below-the-fold [data-reveal] content, so without JavaScript everything is simply visible. If the app has not
+      hydrated after 4 s (window.__hydrated, set in src/App.tsx), "reveal-all" shows everything anyway.
+    -->
+    <script>
+      document.documentElement.classList.add('js');
+      setTimeout(function () {
+        if (!window.__hydrated) document.documentElement.classList.add('reveal-all');
+      }, 4000);
+    </script>
     <!--app-head-->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-    <!-- Without JavaScript nothing animates in, so the page is shown as it ends up. -->
-    <noscript><style>[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
   </head>
   <body>
     <div id="root"><!--app-html--></div>

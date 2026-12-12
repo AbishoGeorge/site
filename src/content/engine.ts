@@ -1,65 +1,66 @@
 /**
- * The Account Intelligence Engine: the process Account Map and the Market Entry Program run on. Shown in full on
- * /how-it-works/.
+ * How we find buyers worth calling: the process behind an Account Map (deck slides 4 and 5). Shown in full on
+ * /how-it-works/ and summarised in the structured data and llms.txt.
+ *
+ * SOURCE OF TRUTH: the finalised deck. Only deck facts here: recent buying signals linked to a dated source, a fit
+ * and timing score, 3 to 5 verified contacts per account with a suggested topic, the optional monthly refresh with
+ * a weekly update, and free replacement of incorrect signals and bounced emails.
  */
 
 export const ENGINE_PATH = '/how-it-works/';
-export const ENGINE_NAME = 'The Account Intelligence Engine';
+export const ENGINE_NAME = 'How we find buyers worth calling';
 
-export type EngineStepId = 'sources' | 'scoring' | 'verification' | 'people' | 'delivery';
+export type EngineStepId = 'profile' | 'signals' | 'scoring' | 'contacts' | 'delivery';
 
-/** The five steps, in order, as the summaries show them. */
+/** The five steps, in order. Each id is also the anchor of its row on /how-it-works/. */
 export const engineSteps: { id: EngineStepId; title: string; text: string }[] = [
-  { id: 'sources', title: 'Signal sources', text: 'Public buying signals, from funding to tenders.' },
-  { id: 'scoring', title: 'Scoring', text: 'Each account scored on fit and on timing.' },
-  { id: 'verification', title: 'Verification', text: "Checked at the source. If it can't be shown, it isn't sent." },
-  { id: 'people', title: 'People mapping', text: 'Champion, decision maker and budget owner.' },
-  { id: 'delivery', title: 'Delivery', text: 'To your CRM, inbox or a shared sheet, with a first message.' },
-];
-
-export type SourceIcon = 'funding' | 'leadership' | 'hiring' | 'expansion' | 'regulatory' | 'tenders' | 'news';
-
-/** Step 1: where signals come from. All public. */
-export const signalSources: { icon: SourceIcon; title: string; examples: string }[] = [
-  { icon: 'funding', title: 'Funding and grants', examples: 'Funding rounds, investor announcements, government grants' },
-  { icon: 'leadership', title: 'Leadership changes', examples: 'New executive hires and appointments' },
-  { icon: 'hiring', title: 'Hiring', examples: 'Job posts that show new initiatives, tech changes or team build-outs' },
-  { icon: 'expansion', title: 'Expansion', examples: 'New offices, plants, markets or acquisitions' },
+  { id: 'profile', title: 'Your target profile', text: 'Tell us what you sell and who you want to reach.' },
   {
-    icon: 'regulatory',
-    title: 'Regulatory and financial',
-    examples: 'Filings, earnings calls, compliance deadlines (for example NIS2 and DORA)',
+    id: 'signals',
+    title: 'Recent buying signals',
+    text: 'Such as new funding or job openings, each linked to a dated source.',
   },
-  { icon: 'tenders', title: 'Tenders', examples: 'Public procurement notices and RFPs' },
-  { icon: 'news', title: 'Company news', examples: 'Press releases, local news and partnership announcements' },
+  { id: 'scoring', title: 'Fit and timing', text: 'We score every account.' },
+  {
+    id: 'contacts',
+    title: '3 to 5 verified contacts per account',
+    text: 'With a suggested topic based on the signal.',
+  },
+  { id: 'delivery', title: 'Delivered', text: 'With an optional monthly refresh and a weekly update.' },
 ];
 
-/** Step 2: the two things every account is scored on. */
+export type SourceIcon = 'funding' | 'hiring';
+
+/** The kinds of buying signal the deck's worked example shows, with the kind of dated source each links to. */
+export const signalSources: { icon: SourceIcon; title: string; examples: string }[] = [
+  { icon: 'funding', title: 'New funding', examples: 'Company announcements' },
+  { icon: 'hiring', title: 'Job openings', examples: 'Company careers pages' },
+];
+
+/** What every account is scored on. */
 export const scoring = {
-  fit: "How closely the account matches your ICP.",
-  timing: 'How many independent signals point to a buying window, and how recent they are.',
-  rule: 'An account with two or more fresh signals outranks one with a single old signal.',
+  fit: 'How well the account fits your target profile.',
+  timing: 'How recent its buying signals are.',
+  rule: 'Every signal links to a dated source.',
 };
 
-/** Step 3. */
-export const verification = [
-  {
-    title: 'Every signal is checked and dated',
-    text: 'Each signal is checked against its original source, and dated.',
-  },
-  { title: 'Every contact is verified', text: 'Contacts are verified before delivery.' },
-];
+/** The verification promise (deck slides 2 and 4). */
+export const verification = {
+  title: "If it can't be shown, it isn't sent.",
+  text: 'Our researchers verify every signal, source and contact. We replace incorrect signals and bounced emails free of charge.',
+};
 
-/** Step 4: the people we map at every account, not just one name. */
+/**
+ * Who you get at each account. Kept as a list for the structured data; the deck states the number of verified
+ * contacts, not their job titles.
+ */
 export const buyingRoles = [
-  { role: 'Champion', text: 'Feels the problem every day and will push for a fix.' },
-  { role: 'Decision maker', text: 'Makes the final call on what gets bought.' },
-  { role: 'Budget owner', text: 'Controls the money the purchase comes from.' },
+  { role: '3 to 5 verified contacts', text: 'Per account, with a suggested topic based on the signal.' },
 ];
 
-/** Step 5. */
+/** What arrives, and the replacement promise. */
 export const delivery = {
-  channels: ['Your CRM', 'Your inbox', 'A shared sheet'],
-  message: 'Each account includes a first message written from its specific signal.',
-  guarantee: 'Wrong signals and bounced emails are replaced free.',
+  refresh: 'Optional monthly refresh: 25 to 50 new accounts each month and a weekly update.',
+  message: 'Each account includes a suggested topic based on its signal.',
+  guarantee: 'We replace incorrect signals and bounced emails free of charge.',
 };

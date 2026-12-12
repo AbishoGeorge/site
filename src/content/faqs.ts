@@ -1,69 +1,75 @@
-/** The topics the home page FAQ can be filtered by. A question can sit under more than one. */
-export const faqCategories = ['Services', 'Account intelligence', 'Brand & content', 'Working with us'] as const;
-export type FaqCategory = (typeof faqCategories)[number];
+export type Faq = {
+  q: string;
+  a: string;
+  /** Shown in the five-question FAQ on the home page (spec section 8, home section 6). */
+  home?: boolean;
+};
 
-export type Faq = { q: string; a: string; categories: readonly FaqCategory[] };
-
-/** The FAQ, also published as FAQPage structured data on the homepage. The contact page shows some by their wording. */
+/**
+ * Every answer states deck facts only (deck/FACTS.md). The full list is published as FAQPage structured data on
+ * the home page and can be shown in full on the services overview (#faq). The home page shows the five marked
+ * `home`, in this order. The contact page picks some by their exact wording (content/contact.ts), so keep those
+ * question texts stable.
+ */
 export const faqs: Faq[] = [
   {
-    q: 'What services does Databery offer?',
-    a: 'Four focused services and a custom option. For intelligence: Account Map, which finds the accounts in a buying window now, and Market Entry Program, for entering a new region or segment. For brand: Executive & Company Content on LinkedIn, and Brand & Social Presence for Facebook and other pages. And Custom Engagement, when you need something built around a specific goal.',
-    categories: ['Services', 'Brand & content'],
-  },
-  {
     q: 'Which service should I start with?',
-    a: 'If you want to know which accounts to approach now, start with an Account Map. If you are planning a new region or segment, start with the Market Entry Program. If buyers need to recognise your name before they reply, add Executive & Company Content or Brand & Social Presence. Not sure? Book a call and we will tell you which one fits.',
-    categories: ['Services', 'Brand & content'],
-  },
-  {
-    q: "What if I need something that isn't listed?",
-    a: "Book a free 30-minute call. We'll tell you whether it's within our expertise, and if it is, we'll send a written scope and a fixed quote within 3 working days.",
-    categories: ['Services', 'Working with us'],
-  },
-  {
-    q: 'How is an Account Map different from a lead database?',
-    a: 'A database gives you every company that matches a filter. An Account Map gives you the 25 to 50 accounts showing buying signals right now, with the source and date for each signal, the people to contact and an outreach angle, so your team knows why to reach out and what to say.',
-    categories: ['Account intelligence'],
-  },
-  {
-    q: 'Which industries do you work with?',
-    a: 'We work with B2B teams selling into cybersecurity, software, IT services, logistics, fintech, HR and staffing, healthcare, manufacturing and ERP testing. The signals we watch are tuned to each market, so a security vendor and an ERP testing company get very different lists.',
-    categories: ['Account intelligence', 'Working with us'],
-  },
-  {
-    q: 'Where do the signals come from?',
-    a: 'Public sources only: job postings, funding and grant announcements, company news, regulatory filings, earnings calls, tenders and leadership changes. Every signal on an account links back to where it was found, with its date.',
-    categories: ['Account intelligence'],
-  },
-  {
-    q: 'How do you decide an account is ready to buy?',
-    a: 'We start from the triggers that came before your past wins. Accounts are scored on how well they fit your ideal customer and on how many independent signals point to a buying window, and how recent they are.',
-    categories: ['Account intelligence'],
+    a: "Need buyers now? Start with Account Map. Entering a new market? Start with Market Entry Program. Want buyers to know your name before you reach out? Add Executive & Company Content or Brand & Social Presence. Not sure? Book a free 30-minute call and we'll help you decide where to start.",
+    home: true,
   },
   {
     q: 'What happens if a signal is wrong or an email bounces?',
-    a: "We replace it free. Every signal is checked against its original source and dated before it's sent, and every contact is verified before delivery. If a signal can't be shown, it isn't sent.",
-    categories: ['Account intelligence', 'Working with us'],
+    a: 'We replace incorrect signals and bounced emails free of charge. Every signal links to a dated source, so you can check it yourself.',
+    home: true,
+  },
+  {
+    q: 'Can I get new accounts every month?',
+    a: 'Yes. With the optional monthly refresh, you get 25 to 50 new accounts each month and a weekly update.',
+    home: true,
+  },
+  {
+    q: 'Who approves the posts?',
+    a: 'You do. Each post includes one round of revisions and needs your approval. The minimum term for Executive & Company Content is three months.',
+    home: true,
+  },
+  {
+    q: "What if I need something that isn't listed?",
+    a: 'Ask for a Custom Engagement. For a launch in a new market, for example, we can combine market research, a target account list and LinkedIn posts.',
+    home: true,
+  },
+  {
+    q: 'What services does Databery™ offer?',
+    a: "To find buyers: Account Map and Market Entry Program. To build your brand: Executive & Company Content (LinkedIn posts in your executives' voice) and Brand & Social Presence (posts for your company's social pages). To plan a custom project: Custom Engagement.",
+  },
+  {
+    q: 'How does a project start?',
+    a: 'With a free 30-minute call: tell us your goal, audience and deadline. Within 3 working days, if we can help, we send a written scope with a fixed price, delivery dates and milestones. Nothing starts until you agree to the scope and price.',
+  },
+  {
+    q: 'How is an Account Map different from a lead database?',
+    a: 'A lead database lists every company that matches a filter. An Account Map gives you 25 to 50 accounts with recent buying signals. We link each signal to a dated source, score each account for fit and timing, and give you 3 to 5 verified contacts per account with a suggested topic based on the signal.',
+  },
+  {
+    q: 'Where do the signals come from?',
+    a: 'Recent buying signals are events such as new funding or job openings. Each one links to a dated source, such as a company announcement or a careers page, and our researchers verify every signal, source and contact.',
   },
   {
     q: 'How do accounts reach my team?',
-    a: 'In your CRM, in your inbox, or as a shared sheet. Each account comes with its evidence, a short "why now" note, the people to contact and an outreach angle based on the signal.',
-    categories: ['Account intelligence', 'Working with us'],
+    a: 'Each Account Map lists 25 to 50 accounts. For each account you get its buying signals with dated sources, a score for fit and timing, 3 to 5 verified contacts and a suggested topic based on the signal.',
   },
   {
-    q: 'How often are accounts refreshed?',
-    a: 'With the optional monthly refresh, you receive 25 to 50 new in-window accounts every month and a weekly digest of which accounts moved.',
-    categories: ['Account intelligence'],
+    q: 'What does the Market Entry Program include?',
+    a: 'We assess demand and barriers to entry, compare 5 to 8 competitors on pricing and positioning, then recommend target segments, pricing strategies and sales channels. You also get 50 target accounts, each with a buying signal, key contacts and a reason to reach out.',
+  },
+  {
+    q: 'What is included in Brand & Social Presence?',
+    a: 'We refresh your profile and cover image and create a one-page brand guide. Then, every month, we plan, write and publish 12 to 16 posts and send a performance report. Logo and brand identity design, community management and customer replies are optional.',
   },
   {
     q: 'Do you guarantee replies, meetings or sales?',
-    a: 'No. We stand behind the quality of what we deliver: every signal has a dated source, and wrong signals and bounced emails are replaced free. Replies, meetings and sales also depend on things outside our work, so we do not promise them.',
-    categories: ['Working with us'],
-  },
-  {
-    q: 'Who approves the content you write for us?',
-    a: 'You do. Every LinkedIn post is approved by you before it is published, with one round of revisions per post. Executive content runs for a minimum of three months, and we work with about four executive clients at a time to protect the quality of each voice.',
-    categories: ['Brand & content', 'Working with us'],
+    a: 'No. We replace incorrect signals and bounced emails free of charge, and every signal links to a dated source. Replies, meetings and sales depend on more than our research, so we do not promise them.',
   },
 ];
+
+/** The five questions on the home page, in order. */
+export const homeFaqs = faqs.filter((f) => f.home);

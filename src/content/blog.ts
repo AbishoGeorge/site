@@ -32,10 +32,10 @@ export const posts: Post[] = [
     slug: 'what-makes-a-buying-signal-worth-acting-on',
     title: 'What makes a buying signal worth acting on',
     excerpt:
-      'Funding rounds, new hires and expansion news are everywhere. Here is how to tell the signals that point to a real buying window from the noise.',
+      'Funding rounds, new hires and expansion news are everywhere. Here is how to tell the signals that point to a real reason to buy from the noise.',
     category: 'Account intelligence',
     date: '2026-12-12',
-    author: 'The Databery team',
+    author: 'The Databery™ team',
     service: 'account-map',
     sections: [
       {
@@ -45,10 +45,10 @@ export const posts: Post[] = [
         ],
       },
       {
-        heading: 'Start from your past wins, not a generic list',
+        heading: 'Start from your target profile, not a generic list',
         paragraphs: [
-          'The best signals for your business are the ones that came before the deals you already won. Look back at your last ten or twenty customers and ask what was happening at each company in the months before they signed. A new leader? A round of funding? A compliance deadline? A wave of hiring in a particular team?',
-          'Patterns usually appear quickly. Those patterns, not a generic list of triggers, are what you should be watching for in the rest of your market.',
+          'The best signals for your business are the ones that connect to what you sell. Start with your target profile: what you sell and who you want to reach. Then ask what usually changes at a company before it needs you. A new leader? A round of funding? A wave of hiring in a particular team?',
+          'Those changes, not a generic list of triggers, are what you should be watching for in your market.',
         ],
       },
       {
@@ -64,15 +64,15 @@ export const posts: Post[] = [
       {
         heading: 'Timing matters as much as fit',
         paragraphs: [
-          'A company can match your ideal customer profile perfectly and still have no reason to buy this quarter. That is why we score every account on two things: fit, meaning how closely it matches the customers you win, and timing, meaning how many fresh signals point to a buying window.',
+          'A company can match your target profile perfectly and still have no reason to buy this quarter. That is why we score every account on two things: fit, meaning how closely it matches your target profile, and timing, meaning how recent its signals are.',
           'An account with average fit and strong timing is often a better use of a salesperson’s week than a perfect-fit account with nothing happening.',
         ],
       },
       {
-        heading: 'Turn the signal into the first message',
+        heading: 'Let the signal choose the topic',
         paragraphs: [
-          'A signal is only useful if it changes what you say. If a company has just appointed a new Chief Information Officer, the first message should speak to what new technology leaders focus on in their first months, not repeat your standard pitch.',
-          'Done well, the signal tells your team who to contact, why now, and what to say. That is the difference between a list and a plan.',
+          'A signal is only useful if it changes what you say. If a company has just announced 40 job openings, the conversation should be about how it will hire and train those people, not your standard pitch. That is why every account we deliver comes with a suggested topic based on its signal.',
+          'Done well, the signal tells your team who to reach and what to say. That is the difference between a list and a plan.',
         ],
       },
     ],
@@ -84,13 +84,13 @@ export const posts: Post[] = [
       'A new region or segment can be the biggest growth move a business makes. These are the questions worth answering before the budget is spent.',
     category: 'Market entry',
     date: '2026-12-12',
-    author: 'The Databery team',
+    author: 'The Databery™ team',
     service: 'market-entry-program',
     sections: [
       {
         paragraphs: [
           'Entering a new market is exciting, expensive and easy to get wrong. Teams often commit to a launch date, a hire or a campaign before they know who they will sell to, who they will compete with, and whether buyers there want what they offer.',
-          'These six questions are the ones we work through with clients before they enter a new region or segment. Answering them early saves months later.',
+          'These six questions are worth answering before you enter a new region or segment. Answering them early saves months later.',
         ],
       },
       {
@@ -130,8 +130,8 @@ export const posts: Post[] = [
         ],
         list: [
           'Start with accounts that fit well and show recent buying signals',
-          'Map the decision maker, the champion and the budget owner',
-          'Give each account a reason to talk now',
+          'Find the key contacts at each account',
+          'Give each account a reason to reach out',
         ],
       },
     ],
@@ -143,7 +143,7 @@ export const posts: Post[] = [
       'Buyers can tell when a post was written by committee. Here is how we write executive content that sounds like a real person and earns attention.',
     category: 'Brand and content',
     date: '2026-12-12',
-    author: 'The Databery team',
+    author: 'The Databery™ team',
     service: 'executive-company-content',
     sections: [
       {
@@ -155,13 +155,13 @@ export const posts: Post[] = [
       {
         heading: 'Start with an interview, not a template',
         paragraphs: [
-          'Every executive we write for starts with a voice interview. We ask about the decisions they have made, the mistakes they learned from and the opinions they hold that others in their industry might not share. Their words, stories and phrases become the raw material for everything that follows.',
+          'Every executive we write for starts with a 45 to 60 minute interview. We ask questions such as "What did a customer ask you this week?", along with the decisions they have made and the opinions they hold that others in their industry might not share. Their words, stories and phrases become the raw material for every post.',
         ],
       },
       {
         heading: 'Write about what buyers worry about',
         paragraphs: [
-          'Good executive content is not about the executive. It is about the problems their buyers face, seen through the executive’s experience. We build topic pillars from the concerns buyers raise and from what is changing in the market, so each post is useful to the person reading it.',
+          'Good executive content is not about the executive. It is about the problems their buyers face, seen through the executive’s experience. We start from the questions buyers ask and from what is changing in the market, so each post is useful to the person reading it.',
         ],
         list: [
           'A specific lesson from a real situation, not a general principle',
@@ -172,13 +172,13 @@ export const posts: Post[] = [
       {
         heading: 'Consistency beats volume',
         paragraphs: [
-          'Two good posts a week, every week, does more than a burst of activity followed by silence. A content calendar keeps the rhythm steady, and gives the executive a clear view of what is coming.',
+          'A steady rhythm of good posts does more than a burst of activity followed by silence. That is why we write 8 to 12 LinkedIn posts per executive each month, with a minimum term of three months.',
         ],
       },
       {
         heading: 'The executive always has the final word',
         paragraphs: [
-          'Nothing is published without approval. Each post goes to the executive for review, with a round of revisions if something does not sound right. Over time, drafts need fewer changes as the voice settles in.',
+          'Nothing is published without approval. Each post includes one round of revisions and needs the executive’s approval.',
           'The result is content that reads like the person behind it, because it is built from what they actually think.',
         ],
       },

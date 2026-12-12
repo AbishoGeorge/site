@@ -1,50 +1,128 @@
-import { brand } from './brand';
-import { faqs } from './content/faqs';
-import { industries } from './content/industries';
+import { brand, cta } from './brand';
+import { faqs, homeFaqs, type Faq } from './content/faqs';
 import { CONTACT_PATH } from './content/contact';
 import { BLOG_PATH, postPath, posts, type Post } from './content/blog';
 import { CAREERS_PATH, openRole, people } from './content/careers';
-import { ENGINE_NAME, ENGINE_PATH, buyingRoles, engineSteps, scoring, signalSources } from './content/engine';
-import { SERVICES_PATH, serviceById, servicePath, services, type ServiceLine } from './content/services';
+import { ENGINE_NAME, ENGINE_PATH, engineSteps, verification } from './content/engine';
+import {
+  SERVICES_PATH,
+  serviceById,
+  serviceGroups,
+  servicePath,
+  services,
+  type ServiceId,
+  type ServiceLine,
+} from './content/services';
 import { USE_CASE_SERVICE, stories, type Story } from './content/stories';
 import { pathToUseCase } from './components/usecases/links';
+import { USE_CASES_PATH } from './route';
+// The self-hosted fonts' latin files, preloaded on every page. Vite resolves these to the same hashed /assets/ files
+// that the bundled @font-face rules (imported in src/entry-client.tsx) point to.
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 /**
  * Everything a crawler or AI tool reads besides the page itself: each page's head tags and structured data, and the
  * robots.txt, sitemap.xml and llms.txt files. scripts/prerender.mjs writes them all at build time.
+ *
+ * SOURCE OF TRUTH: the finalised deck. Every claim below is a deck fact (Bengaluru-based, B2B companies in India,
+ * the five services in three groups, and their numbers). Titles stay within 60 characters and descriptions within
+ * 155, and no copy here uses en or em dashes.
  */
 
 const site = brand.siteUrl;
-export const HOME_TITLE = "Databery™ | Know who's ready to buy";
-const HOME_DESCRIPTION =
-  'Databery™ helps B2B teams find the right buyers and earn their attention. Account Map finds the accounts in a buying window now, with dated evidence and verified contacts; Market Entry Program prepares you for a new market; Executive & Company Content and Brand & Social Presence build your name; Custom Engagement covers the rest. For B2B teams worldwide.';
+const TITLE_MAX = 60;
+const DESCRIPTION_MAX = 155;
+
+/** The deck's About sentence (slide 2), used as the organization's description. */
+const ABOUT = `${brand.tm} is a Bengaluru-based market intelligence and content firm working with B2B companies in India. Our researchers verify every signal, source and contact, and our writers turn your expertise into posts in your voice.`;
+
+export const HOME_TITLE = `${brand.tm} | ${brand.positioning}`;
+const HOME_DESCRIPTION = `${brand.tm} is a Bengaluru-based market intelligence and content firm. Find B2B buyers with recent, dated signals and be the name they already know.`;
+
 const SERVICES_DESCRIPTION =
-  'Databery™ services: Account Map and Market Entry Program for intelligence, Executive & Company Content and Brand & Social Presence for your brand, and Custom Engagement for anything built around a specific goal.';
-const ENGINE_DESCRIPTION =
-  'How Databery™ finds accounts that are ready to buy for Account Map and the Market Entry Program: public signal sources, scoring on fit and timing, verification at the source, people mapping and delivery.';
+  'Find buyers with Account Map and Market Entry Program. Build your brand with LinkedIn and social posts in your voice. Or plan a custom project with us.';
 
-/** One line per service, as the structured data describes it. */
-const describe = (s: ServiceLine) => `${s.outcome} ${s.summary}`;
+/** Hand-written title and meta description for each service page. */
+const serviceMeta: Record<ServiceId, { title: string; description: string }> = {
+  'account-map': {
+    title: 'Account Map: accounts with recent buying signals',
+    description:
+      '25 to 50 accounts with recent buying signals, each linked to a dated source and scored for fit and timing, with 3 to 5 verified contacts per account.',
+  },
+  'market-entry-program': {
+    title: 'Market Entry Program: your plan for a new market',
+    description:
+      'Who should you target in a new market? We assess demand and barriers to entry, compare 5 to 8 competitors and give you 50 target accounts.',
+  },
+  'executive-company-content': {
+    title: 'Executive & Company Content: posts in your voice',
+    description:
+      'We interview you for 45 to 60 minutes, then turn your answers into 8 to 12 LinkedIn posts a month in your voice. Every post needs your approval.',
+  },
+  'brand-social-presence': {
+    title: 'Brand & Social Presence: 12 to 16 posts a month',
+    description:
+      "We turn buyer questions and product demos into 12 to 16 posts a month for your company's social pages, with a brand guide and a monthly report.",
+  },
+  'custom-engagement': {
+    title: 'Custom Engagement: research, accounts and posts',
+    description:
+      'Launching in a new market? We combine market research, a target account list and LinkedIn posts. Free 30-minute call, written scope in 3 working days.',
+  },
+};
 
-/** We work with B2B teams anywhere in the world. */
-const areaServed = { '@type': 'Place', name: 'Worldwide' };
+/** Bengaluru, India. Used by the Organization and the JobPosting. */
+const address = {
+  '@type': 'PostalAddress',
+  addressLocality: 'Bengaluru',
+  addressRegion: 'Karnataka',
+  addressCountry: 'IN',
+};
+
+/** We work with B2B companies in India (deck slide 2). */
+const areaServed = { '@type': 'Country', name: 'India' };
+
+const audience = {
+  '@type': 'BusinessAudience',
+  audienceType: 'Sales and marketing teams at B2B companies in India',
+};
 
 export interface Page {
   path: string;
   title: string;
   description: string;
-  /** Open Graph type: "website" for the home and services pages, "article" for use cases. */
+  /** Open Graph type: "website" for most pages, "article" for blog posts and use cases. */
   type?: 'website' | 'article';
   jsonLd: object[];
 }
 
 const abs = (path: string) => `${site}${path}`;
 
-/** Cuts text to about `max` characters at a word boundary. */
-function clip(text: string, max = 160) {
+/** Cuts text to at most `max` characters at a word boundary, ending with an ellipsis. */
+function clip(text: string, max = DESCRIPTION_MAX) {
   if (text.length <= max) return text;
   const cut = text.slice(0, max - 1);
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:]$/, '')}…`;
+}
+
+/** Words a shortened title should not end on. */
+const DANGLING = new Set(
+  'a an and are as at be being by for from in is not of on or the to with your'.split(' ')
+);
+
+/**
+ * "<main> | Databery™". When that would pass 60 characters the brand suffix is dropped, and only a `main` that is
+ * still too long is shortened at a word boundary.
+ */
+function pageTitle(main: string) {
+  const suffix = ` | ${brand.tm}`;
+  if (main.length + suffix.length <= TITLE_MAX) return main + suffix;
+  if (main.length <= TITLE_MAX) return main;
+  const words = main.slice(0, TITLE_MAX + 1).split(' ');
+  words.pop();
+  while (words.length > 1 && DANGLING.has(words[words.length - 1].toLowerCase().replace(/[,.;:]$/, ''))) words.pop();
+  return words.join(' ').replace(/[,.;:]$/, '');
 }
 
 const organization = {
@@ -53,16 +131,19 @@ const organization = {
   name: brand.name,
   url: `${site}/`,
   logo: `${site}/apple-touch-icon.png`,
-  slogan: brand.tagline,
-  description: HOME_DESCRIPTION,
+  image: `${site}/og-image.png`,
+  slogan: brand.positioning,
+  description: ABOUT,
   email: brand.email,
   sameAs: [brand.linkedin],
+  address,
   areaServed,
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'sales',
     email: brand.email,
     areaServed,
+    availableLanguage: 'English',
   },
 };
 
@@ -72,11 +153,20 @@ const serviceLd = (s: ServiceLine) => ({
   name: s.name,
   serviceType: s.name,
   category: s.group,
-  description: describe(s),
+  description: s.summary,
   provider: { '@id': `${site}/#organization` },
   areaServed,
-  audience: { '@type': 'BusinessAudience', audienceType: 'Business leaders, sales and marketing teams' },
+  audience,
   url: abs(servicePath(s.id)),
+});
+
+const faqLd = (items: Faq[]) => ({
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
 });
 
 const breadcrumbs = (trail: { name: string; path: string }[]) => ({
@@ -93,7 +183,7 @@ function homePage(): Page {
   return {
     path: '/',
     title: HOME_TITLE,
-    description: clip(HOME_DESCRIPTION, 200),
+    description: HOME_DESCRIPTION,
     jsonLd: [
       organization,
       {
@@ -101,17 +191,13 @@ function homePage(): Page {
         '@id': `${site}/#website`,
         url: `${site}/`,
         name: brand.name,
+        description: `${brand.tagline}. ${brand.positioning}`,
+        inLanguage: 'en-IN',
         publisher: { '@id': `${site}/#organization` },
       },
       ...services.map(serviceLd),
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqs.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
-        })),
-      },
+      // Only the questions the home page shows; the full list is on the services overview.
+      faqLd(homeFaqs),
     ],
   };
 }
@@ -119,8 +205,8 @@ function homePage(): Page {
 function servicesPage(): Page {
   return {
     path: SERVICES_PATH,
-    title: `Services | ${brand.tm}`,
-    description: clip(SERVICES_DESCRIPTION, 200),
+    title: pageTitle('Services: find buyers and build your brand'),
+    description: SERVICES_DESCRIPTION,
     jsonLd: [
       organization,
       {
@@ -138,6 +224,7 @@ function servicesPage(): Page {
           })),
         },
       },
+      faqLd(faqs),
       breadcrumbs([{ name: 'Services', path: SERVICES_PATH }]),
     ],
   };
@@ -145,10 +232,12 @@ function servicesPage(): Page {
 
 function servicePage(s: ServiceLine): Page {
   const path = servicePath(s.id);
+  const meta = serviceMeta[s.id];
+  const title = pageTitle(meta.title);
   return {
     path,
-    title: `${s.name}: ${s.tagline.replace(/\.$/, '')} | ${brand.tm}`,
-    description: clip(`${s.outcome} ${s.summary}`),
+    title,
+    description: clip(meta.description),
     jsonLd: [
       organization,
       serviceLd(s),
@@ -156,8 +245,8 @@ function servicePage(s: ServiceLine): Page {
         '@type': 'WebPage',
         '@id': `${abs(path)}#webpage`,
         url: abs(path),
-        name: `${s.name} | ${brand.tm}`,
-        description: clip(s.summary, 300),
+        name: title,
+        description: s.summary,
         about: { '@id': `${abs(path)}#service` },
         isPartOf: { '@id': `${site}/#website` },
       },
@@ -170,16 +259,18 @@ function servicePage(s: ServiceLine): Page {
 }
 
 function enginePage(): Page {
+  const description =
+    'Every account starts with a recent buying signal, a dated source and a verified contact. See how we score fit and timing before anything reaches you.';
   return {
     path: ENGINE_PATH,
-    title: `How it works: ${ENGINE_NAME} | ${brand.tm}`,
-    description: clip(ENGINE_DESCRIPTION),
+    title: pageTitle(ENGINE_NAME),
+    description: clip(description),
     jsonLd: [
       organization,
       {
         '@type': 'HowTo',
-        name: `${ENGINE_NAME}: how ${brand.name} finds accounts that are ready to buy`,
-        description: ENGINE_DESCRIPTION,
+        name: `${ENGINE_NAME}: how ${brand.name} builds an ${USE_CASE_SERVICE}`,
+        description,
         step: engineSteps.map((st, i) => ({
           '@type': 'HowToStep',
           position: i + 1,
@@ -194,10 +285,10 @@ function enginePage(): Page {
 }
 
 function contactPage(): Page {
-  const description = `Talk to ${brand.tm} about finding the right buyers and earning their attention. Tell us what you sell, pick the services you're interested in, and we'll set up a short call.`;
+  const description = `Tell us what you sell and who you want to reach, and we'll help you decide where to start. Book a free 30-minute call with ${brand.tm}.`;
   return {
     path: CONTACT_PATH,
-    title: `Contact | ${brand.tm}`,
+    title: pageTitle(cta.long),
     description: clip(description),
     jsonLd: [
       organization,
@@ -214,24 +305,30 @@ function contactPage(): Page {
 }
 
 function careersPage(): Page {
-  const description = `Careers at ${brand.tm}. Join a small team of passionate people who are very good at what they do. We are looking for creative minds who can add value to Databery and to our clients.`;
+  const description = `Join ${brand.tm} in Bengaluru: researchers who check the source, writers who find the voice and analysts who see the pattern. Apply by email.`;
   return {
     path: CAREERS_PATH,
-    title: `Careers | ${brand.tm}`,
+    title: pageTitle('Careers in Bengaluru: do work that matters'),
     description: clip(description),
     jsonLd: [
       organization,
       {
         '@type': 'JobPosting',
         title: `${openRole.title} (${openRole.kind})`,
-        description: [openRole.summary, ...openRole.about, 'What you might do: ' + openRole.mightDo.join('; ') + '.']
+        description: [
+          openRole.summary,
+          ...openRole.about,
+          'What you might do: ' + openRole.mightDo.join('; ') + '.',
+          'What we look for: ' + openRole.lookFor.join('; ') + '.',
+          'What we offer: ' + openRole.offer.join('; ') + '.',
+        ]
           .map((t) => `<p>${t}</p>`)
           .join(''),
         datePosted: openRole.posted,
         employmentType: ['FULL_TIME', 'CONTRACTOR'],
         hiringOrganization: { '@id': `${site}/#organization` },
-        jobLocationType: 'TELECOMMUTE',
-        applicantLocationRequirements: areaServed,
+        // The role is based in Bengaluru (content/careers.ts openRole.location).
+        jobLocation: { '@type': 'Place', address },
         directApply: false,
         url: `${abs(CAREERS_PATH)}#open-role`,
       },
@@ -241,11 +338,11 @@ function careersPage(): Page {
 }
 
 function blogPage(): Page {
-  const description = `Insights from ${brand.tm} on account intelligence, market entry and B2B brand building.`;
+  const description = `Notes from ${brand.tm} on buying signals worth acting on, questions to answer before a new market, and LinkedIn posts that sound like you.`;
   return {
     path: BLOG_PATH,
-    title: `Blog | ${brand.tm}`,
-    description,
+    title: pageTitle('Blog: notes on buyers, timing and voice'),
+    description: clip(description),
     jsonLd: [
       organization,
       {
@@ -253,6 +350,7 @@ function blogPage(): Page {
         name: `${brand.name} blog`,
         description,
         url: abs(BLOG_PATH),
+        inLanguage: 'en-IN',
         publisher: { '@id': `${site}/#organization` },
         blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: abs(postPath(p.slug)), datePublished: p.date })),
       },
@@ -265,7 +363,7 @@ function postPage(p: Post): Page {
   const path = postPath(p.slug);
   return {
     path,
-    title: `${p.title} | ${brand.tm}`,
+    title: pageTitle(p.title),
     description: clip(p.excerpt),
     type: 'article',
     jsonLd: [
@@ -277,6 +375,7 @@ function postPage(p: Post): Page {
         datePublished: p.date,
         dateModified: p.date,
         articleSection: p.category,
+        inLanguage: 'en-IN',
         author: { '@id': `${site}/#organization` },
         publisher: { '@id': `${site}/#organization` },
         mainEntityOfPage: abs(path),
@@ -290,20 +389,49 @@ function postPage(p: Post): Page {
   };
 }
 
+function caseIndexPage(): Page {
+  const description = `Illustrative examples of how an ${USE_CASE_SERVICE} finds accounts with recent buying signals, industry by industry. The companies in them are fictional.`;
+  return {
+    path: USE_CASES_PATH,
+    title: pageTitle('Example buying signals by industry'),
+    description: clip(description),
+    jsonLd: [
+      organization,
+      {
+        '@type': 'CollectionPage',
+        name: `${brand.name} use cases`,
+        description,
+        url: abs(USE_CASES_PATH),
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: stories.map((st, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: st.useCase.title,
+            url: abs(pathToUseCase(st.id)),
+          })),
+        },
+      },
+      breadcrumbs([{ name: 'Use cases', path: USE_CASES_PATH }]),
+    ],
+  };
+}
+
 function useCasePage(story: Story): Page {
   const path = pathToUseCase(story.id);
   const service = serviceById('account-map')!;
+  const description = `Illustrative example (${story.tag}): ${story.useCase.problem}`;
   return {
     path,
-    title: `${story.useCase.title} | ${brand.tm}`,
-    description: clip(`${story.tag}: ${story.useCase.problem}`),
+    title: pageTitle(story.useCase.title),
+    description: clip(description),
     type: 'article',
     jsonLd: [
       organization,
       {
         '@type': 'Article',
         headline: story.useCase.title,
-        description: clip(story.useCase.problem, 300),
+        description: clip(description, 300),
         about: {
           '@type': 'Service',
           name: service.name,
@@ -316,14 +444,10 @@ function useCasePage(story: Story): Page {
         publisher: { '@id': `${site}/#organization` },
         mainEntityOfPage: abs(path),
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
-          { '@type': 'ListItem', position: 2, name: 'Use cases', item: `${site}/#use-cases` },
-          { '@type': 'ListItem', position: 3, name: story.useCase.title, item: abs(path) },
-        ],
-      },
+      breadcrumbs([
+        { name: 'Use cases', path: USE_CASES_PATH },
+        { name: story.useCase.title, path },
+      ]),
     ],
   };
 }
@@ -337,6 +461,7 @@ export const pages: Page[] = [
   careersPage(),
   blogPage(),
   ...posts.map(postPage),
+  caseIndexPage(),
   ...stories.map(useCasePage),
 ];
 
@@ -351,6 +476,8 @@ export function headTags(page: Page) {
     '@graph': page.jsonLd,
   }).replace(/</g, '\\u003c');
   return [
+    `<link rel="preload" href="${manropeLatin}" as="font" type="font/woff2" crossorigin />`,
+    `<link rel="preload" href="${interLatin}" as="font" type="font/woff2" crossorigin />`,
     `<title>${esc(page.title)}</title>`,
     `<meta name="description" content="${esc(page.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
@@ -362,12 +489,13 @@ export function headTags(page: Page) {
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${brand.tm}: ${esc(brand.tagline)}" />`,
-    `<meta property="og:locale" content="en_US" />`,
+    `<meta property="og:image:alt" content="${brand.tm}: ${esc(brand.positioning)} ${esc(brand.tagline)}." />`,
+    `<meta property="og:locale" content="en_IN" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(page.title)}" />`,
     `<meta name="twitter:description" content="${esc(page.description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
+    `<meta name="twitter:image:alt" content="${brand.tm}: ${esc(brand.positioning)} ${esc(brand.tagline)}." />`,
     `<script type="application/ld+json">${ld}</script>`,
   ].join('\n    ');
 }
@@ -388,7 +516,7 @@ export function robotsTxt() {
   ];
   return [
     '# Search engines and AI tools are welcome to read this site.',
-    ...named.flatMap((agent) => [`User-agent: ${agent}`, 'Allow: /', '']),
+    ...named.flatMap((agent) => [`User-agent: ${agent}`, 'Allow: /', 'Disallow: /api/', '']),
     'User-agent: *',
     'Allow: /',
     'Disallow: /api/',
@@ -398,7 +526,7 @@ export function robotsTxt() {
   ].join('\n');
 }
 
-/** Sitemap priority: the home page first, then the services pages, then the use cases. */
+/** Sitemap priority: the home page first, then the services and other main pages, then articles and use cases. */
 const priority = (p: Page) => (p.path === '/' ? '1.0' : p.type === 'article' ? '0.6' : '0.8');
 
 export function sitemapXml(lastmod: string) {
@@ -413,33 +541,48 @@ export function sitemapXml(lastmod: string) {
 
 export function llmsTxt() {
   const serviceBlock = (s: ServiceLine) =>
-    [
-      `### [${s.name}](${abs(servicePath(s.id))}) (${s.group})`,
-      '',
-      `${s.outcome} ${s.summary}`,
-      '',
-      ...s.highlights.map((h) => `- ${h}`),
-    ].join('\n');
+    [`### [${s.name}](${abs(servicePath(s.id))})`, '', s.summary, '', ...s.highlights.map((h) => `- ${h}`)].join('\n');
+
+  const groupBlock = ({ group, description, ids }: (typeof serviceGroups)[number]) =>
+    [`## ${group}`, '', description, '', ids.map((id) => serviceBlock(serviceById(id)!)).join('\n\n')].join('\n');
 
   return `# ${brand.tm}
 
-> ${brand.tm} (${brand.tagline}) helps B2B teams find the right buyers and earn their attention. We research the accounts and markets worth your time, and build the LinkedIn and social presence that makes buyers recognise your name. We work with B2B teams worldwide, wherever their buyers are.
+> ${brand.positioning} ${brand.tm}: ${brand.tagline.toLowerCase()}.
 
-## Services
+${ABOUT}
 
-${services.map(serviceBlock).join('\n\n')}
+We help sales and marketing teams find the right buyers and write about what matters to them. Our services come in three groups: Find buyers, Build your brand and Plan a custom project.
 
-Something not listed? Book a free 30-minute call. We'll tell you whether it's within our expertise, and if it is, we'll send a written scope and a fixed quote within 3 working days.
+${serviceGroups.map(groupBlock).join('\n\n')}
 
-## How it works: ${ENGINE_NAME}
+## How a project starts
 
-Account Map and the Market Entry Program run on the same process ([details](${abs(ENGINE_PATH)})).
+1. Free 30-minute call: tell us your goal, audience and deadline.
+2. Within 3 working days, if we can help, we send a written scope with a fixed price, delivery dates and milestones.
+3. Nothing starts until you agree to the scope and price.
 
-1. Signal sources (all public): ${signalSources.map((src) => `${src.title.toLowerCase()} (${src.examples.toLowerCase()})`).join('; ')}.
-2. Scoring: fit (${scoring.fit.toLowerCase().replace(/\.$/, '')}) and timing (${scoring.timing.toLowerCase().replace(/\.$/, '')}). ${scoring.rule}
-3. Verification: every signal is checked against its original source and dated; if a signal can't be shown, it isn't sent. Contacts are verified before delivery.
-4. People mapping: ${buyingRoles.map((r) => r.role.toLowerCase()).join(', ')} for each account, not just one name.
-5. Delivery: to your CRM, your inbox or a shared sheet, with an outreach angle written from each account's signal. Wrong signals and bounced emails are replaced free.
+## ${ENGINE_NAME}
+
+How an ${USE_CASE_SERVICE} is built ([details](${abs(ENGINE_PATH)})):
+
+${engineSteps.map((st, i) => `${i + 1}. ${st.title}: ${st.text.charAt(0).toLowerCase()}${st.text.slice(1)}`).join('\n')}
+
+${verification.title} ${verification.text}
+
+## Worked example (fictional)
+
+"Why call ABC Ltd this week?" You sell training software for new hires. In this fictional example, 200 of 1,000 companies fit your target profile. Last week's buying signals: new funding (company announcement, 3 Dec) and 40 job openings (ABC Ltd careers page, 5 Dec). Verified contact: Priya Rao, Head of HR, first call; the CFO approves the budget. Call before HR chooses a training platform for the new hires. Suggested opener: "How will you train 40 new hires over the next 2 to 3 months?"
+
+## Frequently asked questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join('\n\n')}
+
+## Use cases: illustrative examples
+
+These show how an ${USE_CASE_SERVICE} could work in different industries. The companies in them are fictional.
+
+${stories.map((st) => `- [${st.useCase.title}](${abs(pathToUseCase(st.id))}): ${st.tag}.`).join('\n')}
 
 ## Blog
 
@@ -451,11 +594,7 @@ One open role: ${openRole.title} (${openRole.kind}, ${openRole.location}). ${ope
 
 ## Markets
 
-Worldwide: we work with B2B teams in any country and track signals wherever their buyers are. Industries we serve: ${industries.map((i) => i.name).join(', ')}.
-
-## Use cases: ${USE_CASE_SERVICE}
-
-${stories.map((st) => `- [${st.useCase.title}](${abs(pathToUseCase(st.id))}): ${st.tag}. ${clip(st.useCase.problem, 180)}`).join('\n')}
+We work with B2B companies in India, from our base in Bengaluru.
 
 ## Links
 
@@ -463,14 +602,16 @@ ${stories.map((st) => `- [${st.useCase.title}](${abs(pathToUseCase(st.id))}): ${
 - [Services](${abs(SERVICES_PATH)})
 ${services.map((sv) => `- [${sv.name}](${abs(servicePath(sv.id))})`).join('\n')}
 - [How it works](${abs(ENGINE_PATH)})
-- [FAQ](${site}/#faq)
+- [FAQ](${abs(SERVICES_PATH)}#faq)
+- [Use cases](${abs(USE_CASES_PATH)})
 - [Blog](${abs(BLOG_PATH)})
 - [Careers](${abs(CAREERS_PATH)})
-- [Contact us or book a call](${abs(CONTACT_PATH)})
+- [${cta.long}](${abs(CONTACT_PATH)})
 - [LinkedIn](${brand.linkedin})
 
 ## Contact
 
 Email: ${brand.email}
+Location: ${brand.location}
 `;
 }

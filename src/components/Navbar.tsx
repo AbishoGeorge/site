@@ -1,30 +1,27 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, HelpCircle, LayoutGrid, Menu, X, type LucideIcon } from 'lucide-react';
-import { brand, demoHref, demoLinkProps } from '../brand';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { BookOpen, ChevronDown, LayoutGrid, Menu, X, type LucideIcon } from 'lucide-react';
+import { brand, cta, demoHref, demoLinkProps } from '../brand';
 import { ENGINE_PATH } from '../content/engine';
-import { SERVICES_PATH, servicePath, services } from '../content/services';
-import { useHomeLink, useRoute, type View } from '../route';
-import { BLOG_PATH, formatDate, postPath, posts } from '../content/blog';
+import { BLOG_PATH } from '../content/blog';
 import { CAREERS_PATH } from '../content/careers';
-import { serviceStyle } from './services/serviceStyle';
+import { groupImage } from '../content/images';
+import { SERVICES_PATH, serviceGroups, servicePath, servicesInGroup } from '../content/services';
+import { USE_CASES_PATH, useRoute, type View } from '../route';
 import Logo from './Logo';
+import { Button, TextLink } from './ui/Button';
+import Container from './ui/Container';
+import IconTile from './ui/IconTile';
+import PaperArt from './ui/PaperArt';
 
-type LinkId = 'home' | 'services' | 'engine' | 'resources' | 'careers';
+/*
+ * The site navbar (spec section 9): fixed, a constant 72 px tall, solid ink-950 (no backdrop blur, no canvas), with
+ * only box-shadow transitioning once the page scrolls. Services and Resources open dropdown panels on hover or
+ * click (Escape and clicking elsewhere close them); phones get a solid full-screen sheet.
+ */
 
-// On the home page, which link each section belongs to. The sections that explain the services count as Services;
-// About and the closing call to action highlight nothing.
-const sectionLink: Record<string, LinkId> = {
-  top: 'home',
-  services: 'services',
-  industries: 'services',
-  'live-accounts': 'services',
-  'what-you-get': 'services',
-  'use-cases': 'resources',
-  faq: 'resources',
-};
+type LinkId = 'services' | 'engine' | 'resources' | 'careers';
 
-/** On every other page, the link for the page itself. */
+/** The navbar item for the current page, which gets the marigold underline. */
 const pageLink = (view: View): LinkId | undefined => {
   switch (view.kind) {
     case 'services':
@@ -34,6 +31,8 @@ const pageLink = (view: View): LinkId | undefined => {
       return 'engine';
     case 'blog':
     case 'post':
+    case 'use-cases':
+    case 'use-case':
       return 'resources';
     case 'careers':
       return 'careers';
@@ -42,44 +41,25 @@ const pageLink = (view: View): LinkId | undefined => {
   }
 };
 
-/** What the Resources menu lists. `home` turns a home page section into a link that works from any page. */
-const resourceLinks = (home: (section: string) => string): { href: string; label: string; text: string; icon: LucideIcon }[] => [
-  { href: home('use-cases'), label: 'Use cases', text: 'How teams in nine industries use buying signals.', icon: LayoutGrid },
-  { href: home('faq'), label: 'FAQ', text: 'Answers to the questions we hear most.', icon: HelpCircle },
-  { href: BLOG_PATH, label: 'Blog', text: 'Insights on finding buyers and earning their attention.', icon: BookOpen },
+const resources: { href: string; label: string; text: string; icon: LucideIcon }[] = [
+  { href: BLOG_PATH, label: 'Blog', text: 'Notes on buyers, timing and voice.', icon: BookOpen },
+  { href: USE_CASES_PATH, label: 'Use cases', text: 'Example buying signals by industry.', icon: LayoutGrid },
 ];
+
+const linkBase =
+  'relative inline-flex h-[72px] items-center gap-1 px-3 text-[15px] font-medium transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-berry-300';
+
+/** The 2 px marigold underline under the active item. */
+const Underline = ({ on }: { on: boolean }) =>
+  on ? <span aria-hidden="true" className="absolute inset-x-3 bottom-[18px] h-0.5 rounded-full bg-marigold-400" /> : null;
 
 export default function Navbar() {
   const { view } = useRoute();
-  const home = useHomeLink();
   const onHome = view.kind === 'home';
+  const current = pageLink(view);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [section, setSection] = useState<LinkId | undefined>('home');
-  const current = onHome ? section : pageLink(view);
-
-  const links: { id: LinkId; href: string; label: string }[] = [
-    { id: 'home', href: onHome ? '#top' : '/', label: 'Home' },
-    { id: 'services', href: SERVICES_PATH, label: 'Services' },
-    { id: 'engine', href: ENGINE_PATH, label: 'How it works' },
-    { id: 'resources', href: BLOG_PATH, label: 'Resources' },
-    { id: 'careers', href: CAREERS_PATH, label: 'Careers' },
-  ];
-  const resources = resourceLinks(home);
-
-  // On the home page, highlight the link for the section in the middle of the screen.
-  useEffect(() => {
-    if (!onHome) return;
-    const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setSection(sectionLink[e.target.id]);
-      },
-      { rootMargin: '-45% 0px -50% 0px' }
-    );
-    sections.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [onHome]);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -88,160 +68,224 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const linkClass = (id: LinkId) =>
-    `rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-indigo-50 hover:text-slate-900 ${
-      current === id ? 'bg-indigo-50 text-slate-900' : 'text-slate-600'
-    }`;
+  // The phone sheet: lock page scroll behind it, close on Escape and when the screen grows to desktop.
+  useEffect(() => {
+    if (!open) return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onMq = () => mq.matches && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    mq.addEventListener('change', onMq);
+    return () => {
+      html.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+      mq.removeEventListener('change', onMq);
+    };
+  }, [open]);
+
+  const linkClass = (id: LinkId) => `${linkBase} ${current === id ? 'text-white' : 'text-mist'}`;
+  const close = () => setOpen(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
-      <nav
-        aria-label="Main"
-        className={`relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full pl-4 pr-2 ring-1 transition-all duration-300 sm:pl-5 ${
-          scrolled || open
-            ? 'bg-white/80 shadow-lg shadow-indigo-900/5 ring-indigo-100 backdrop-blur-xl'
-            : 'bg-white/60 ring-white/80 backdrop-blur-md'
-        }`}
-      >
-        <a href={onHome ? '#top' : '/'} className="text-slate-900" aria-label={`${brand.name} home`}>
-          <Logo animated />
+    <header
+      className={`fixed inset-x-0 top-0 z-50 h-[72px] bg-ink-950 transition-shadow duration-200 ${
+        scrolled || open ? 'shadow-[0_1px_0_#2A3060]' : ''
+      }`}
+    >
+      <Container as="nav" className="flex h-full items-center justify-between gap-6">
+        <a
+          href={onHome ? '#top' : '/'}
+          aria-label={`${brand.name} home`}
+          className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
+        >
+          <Logo variant="light" className="text-[17px]" />
         </a>
 
-        <div className="hidden items-center gap-0.5 lg:flex">
-          {links.map((l) =>
-            l.id === 'services' ? (
-              <ServicesMenu key={l.id} className={linkClass(l.id)} />
-            ) : l.id === 'resources' ? (
-              <ResourcesMenu key={l.id} className={linkClass(l.id)} links={resources} />
-            ) : (
-              <a
-                key={l.id}
-                href={l.href}
-                aria-current={current === l.id ? (onHome ? 'location' : 'page') : undefined}
-                className={linkClass(l.id)}
-              >
-                {l.label}
-              </a>
-            )
-          )}
-        </div>
+        <ul className="hidden items-center lg:flex" aria-label="Main">
+          <li>
+            <Dropdown label="Services" className={linkClass('services')} active={current === 'services'} panelClass="w-[min(880px,calc(100vw-2rem))]">
+              {(closeMenu) => <ServicesPanel onNavigate={closeMenu} />}
+            </Dropdown>
+          </li>
+          <li>
+            <a href={ENGINE_PATH} className={linkClass('engine')} aria-current={current === 'engine' ? 'page' : undefined}>
+              How it works
+              <Underline on={current === 'engine'} />
+            </a>
+          </li>
+          <li>
+            <Dropdown label="Resources" className={linkClass('resources')} active={current === 'resources'} panelClass="w-[min(420px,calc(100vw-2rem))]">
+              {(closeMenu) => (
+                <ul className="space-y-1">
+                  {resources.map((r) => (
+                    <li key={r.href}>
+                      <a
+                        href={r.href}
+                        onClick={closeMenu}
+                        className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-300"
+                      >
+                        <IconTile icon={r.icon} tone="dark" />
+                        <span>
+                          <span className="block font-semibold text-white">{r.label}</span>
+                          <span className="mt-0.5 block text-sm text-mist">{r.text}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Dropdown>
+          </li>
+          <li>
+            <a href={CAREERS_PATH} className={linkClass('careers')} aria-current={current === 'careers' ? 'page' : undefined}>
+              Careers
+              <Underline on={current === 'careers'} />
+            </a>
+          </li>
+        </ul>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <a
-            href={demoHref}
-            {...demoLinkProps}
-            className="group inline-flex items-center gap-2 rounded-full bg-slate-900 py-2 pl-4 pr-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
-          >
-            Book a demo
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform duration-300 group-hover:rotate-45">
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </span>
-          </a>
+        <div className="hidden lg:block">
+          <Button href={demoHref} {...demoLinkProps} size="sm" tone="dark">
+            {cta.short}
+          </Button>
         </div>
 
         <button
+          ref={menuButton}
           type="button"
           onClick={() => setOpen(!open)}
-          className="rounded-full p-2.5 hover:bg-indigo-50 lg:hidden"
+          className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-300 lg:hidden"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
+          aria-controls="mobile-menu"
         >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
-      </nav>
+      </Container>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="mx-auto mt-2 max-h-[calc(100svh-90px)] max-w-6xl overflow-y-auto overscroll-contain rounded-3xl bg-white/95 p-3 shadow-xl shadow-indigo-900/10 ring-1 ring-indigo-100 backdrop-blur-xl lg:hidden"
-          >
-            {links.map((l) => (
-              <div key={l.id}>
-                {l.id === 'resources' ? (
-                  <p className="px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Resources</p>
-                ) : (
-                <a
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={current === l.id ? (onHome ? 'location' : 'page') : undefined}
-                  className={`block rounded-2xl px-4 py-2.5 text-sm font-medium hover:bg-indigo-50 ${
-                    current === l.id ? 'text-slate-900' : 'text-slate-700'
-                  }`}
-                >
-                  {l.id === 'services' ? 'All services' : l.label}
-                </a>
-                )}
-                {l.id === 'resources' && (
-                  <ul className="mb-1 ml-4 border-l border-indigo-100 pl-2">
-                    {resources.map((r) => (
-                      <li key={r.label}>
-                        <a
-                          href={r.href}
-                          onClick={() => setOpen(false)}
-                          className="block rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-slate-900"
-                        >
-                          {r.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {/* Phones: every service is listed under Services, so it's one tap away. */}
-                {l.id === 'services' && (
-                  <ul className="mb-1 ml-4 border-l border-indigo-100 pl-2">
-                    {services.map((s) => (
-                      <li key={s.id}>
-                        <a
-                          href={servicePath(s.id)}
-                          onClick={() => setOpen(false)}
-                          className="block rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-slate-900"
-                        >
-                          {s.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-            <div className="mt-2">
-              <a
-                href={demoHref}
-                {...demoLinkProps}
-                onClick={() => setOpen(false)}
-                className="block rounded-full bg-slate-900 px-4 py-3 text-center text-sm font-semibold text-white"
-              >
-                Book a demo
+      {open && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 bottom-0 top-[72px] overflow-y-auto overscroll-contain bg-ink-950 lg:hidden"
+        >
+          <Container className="pb-10 pt-4">
+            <nav aria-label="Mobile">
+              <a href={SERVICES_PATH} onClick={close} className="block py-3 font-display text-2xl font-bold text-white">
+                Services
               </a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <div className="space-y-5 border-l border-line-ink pb-4 pl-4">
+                {serviceGroups.map((g) => (
+                  <div key={g.group}>
+                    <p className="flex items-center gap-2.5 text-sm font-semibold text-berry-300">
+                      <PaperArt image={groupImage[g.group].sm} size={32} />
+                      {g.group}
+                    </p>
+                    <ul className="mt-1">
+                      {servicesInGroup(g.group).map((s) => (
+                        <li key={s.id}>
+                          <a href={servicePath(s.id)} onClick={close} className="block py-2 text-base text-mist hover:text-white">
+                            {s.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              {[
+                { href: ENGINE_PATH, label: 'How it works' },
+                ...resources.map((r) => ({ href: r.href, label: r.label })),
+                { href: CAREERS_PATH, label: 'Careers' },
+              ].map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={close}
+                  className="block border-t border-line-ink py-3 font-display text-2xl font-bold text-white"
+                >
+                  {l.label}
+                </a>
+              ))}
+              <div className="mt-6">
+                <Button href={demoHref} {...demoLinkProps} onClick={close} tone="dark" fullWidth>
+                  {cta.long}
+                </Button>
+              </div>
+            </nav>
+          </Container>
+        </div>
+      )}
     </header>
   );
 }
 
+/** Services panel: the three deck groups as columns, each with its paper-craft thumbnail and services. */
+function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <div>
+      <div className="grid grid-cols-3 gap-2">
+        {serviceGroups.map((g) => (
+          <div key={g.group} className="rounded-2xl p-3">
+            <p className="flex items-center gap-3 font-display text-base font-bold text-white">
+              <PaperArt image={groupImage[g.group].sm} size={40} />
+              {g.group}
+            </p>
+            <ul className="mt-3 space-y-1">
+              {servicesInGroup(g.group).map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={servicePath(s.id)}
+                    onClick={onNavigate}
+                    className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-300"
+                  >
+                    <span className="block font-semibold text-white">{s.name}</span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-mist">{s.line}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-4 rounded-2xl bg-white/5 px-5 py-3 text-sm">
+        <TextLink href={SERVICES_PATH} tone="dark" onClick={onNavigate}>
+          Compare all services
+        </TextLink>
+        <a href={ENGINE_PATH} onClick={onNavigate} className="text-mist hover:text-white">
+          How we find buyers
+        </a>
+      </div>
+    </div>
+  );
+}
+
 /**
- * A navbar button that opens a panel under the navbar. Opens on hover or click, and closes on Escape, a click
- * elsewhere, or moving away.
+ * A navbar button that opens a panel under the navbar. Opens on hover or click; closes on Escape (focus returns to
+ * the button), a click elsewhere, moving the pointer away, or focus leaving it. The panel fades in with opacity and
+ * a small translate only.
  */
 function Dropdown({
-  id,
   label,
   className,
-  width,
+  active,
+  panelClass,
   children,
 }: {
-  id: string;
   label: string;
   className: string;
-  width: string;
+  active: boolean;
+  panelClass: string;
   children: (close: () => void) => ReactNode;
 }) {
+  const id = useId();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number>();
@@ -265,6 +309,8 @@ function Dropdown({
     };
   }, [open]);
 
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
   const show = () => {
     window.clearTimeout(closeTimer.current);
     setOpen(true);
@@ -284,127 +330,18 @@ function Dropdown({
         if (!ref.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-        className={`${className} flex items-center gap-1`}
-      >
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className={className}>
         {label}
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+        <Underline on={active} />
       </button>
-
-      <AnimatePresence>
-        {open && (
-          // Centered under the navbar. The outer box does the positioning, since the animation sets its own transform.
-          <div className={`absolute left-1/2 top-full -translate-x-1/2 pt-3 ${width}`}>
-            <motion.div
-              id={id}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-              className="rounded-3xl bg-white p-2 shadow-2xl shadow-indigo-900/15 ring-1 ring-indigo-100"
-            >
-              {children(() => setOpen(false))}
-            </motion.div>
+      {open && (
+        <div className={`absolute left-1/2 top-full -translate-x-1/2 ${panelClass}`}>
+          <div id={id} className="menu-in rounded-3xl bg-ink-900 p-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,.6)] ring-1 ring-line-ink">
+            {children(() => setOpen(false))}
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
-  );
-}
-
-/** Services: every service with one line each. */
-function ServicesMenu({ className }: { className: string }) {
-  return (
-    <Dropdown id="services-menu" label="Services" className={className} width="w-[min(720px,calc(100vw-2rem))]">
-      {(close) => (
-        <div className="space-y-1">
-          <ul className="grid grid-cols-2 gap-1">
-            {services.map((s) => {
-              const st = serviceStyle[s.id];
-              const Icon = st.icon;
-              // Custom Engagement spans the panel, set apart from the four services with a fixed scope.
-              const wide = s.id === 'custom-engagement';
-              return (
-                <li key={s.id} className={wide ? 'col-span-2' : ''}>
-                  <a
-                    href={servicePath(s.id)}
-                    onClick={close}
-                    className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-slate-50"
-                  >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${st.soft} ${st.text}`}>
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="flex flex-wrap items-center gap-x-2 font-semibold text-slate-900">
-                        {s.name}
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{s.group}</span>
-                      </span>
-                      <span className="mt-0.5 block text-sm leading-snug text-slate-500">{s.tagline}</span>
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm">
-            <a href={SERVICES_PATH} onClick={close} className="group flex items-center gap-1.5 font-semibold text-slate-900">
-              All services
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <a href={ENGINE_PATH} onClick={close} className="text-slate-600 hover:text-slate-900">
-              How we find buying signals
-            </a>
-          </div>
-        </div>
-      )}
-    </Dropdown>
-  );
-}
-
-/** Resources: use cases, FAQ and the blog, with the latest article beside them. */
-function ResourcesMenu({ className, links }: { className: string; links: ReturnType<typeof resourceLinks> }) {
-  const latest = posts[0];
-  return (
-    <Dropdown id="resources-menu" label="Resources" className={className} width="w-[min(640px,calc(100vw-2rem))]">
-      {(close) => (
-        <div className="grid grid-cols-[1fr_1fr] gap-2">
-          <ul className="space-y-1">
-            {links.map((l) => {
-              const Icon = l.icon;
-              return (
-                <li key={l.label}>
-                  <a href={l.href} onClick={close} className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-slate-50">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span>
-                      <span className="block font-semibold text-slate-900">{l.label}</span>
-                      <span className="mt-0.5 block text-sm leading-snug text-slate-500">{l.text}</span>
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-          <a
-            href={postPath(latest.slug)}
-            onClick={close}
-            className="group flex flex-col rounded-2xl bg-slate-950 p-5 text-white transition-colors hover:bg-slate-900"
-          >
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-300">Latest article</span>
-            <span className="mt-3 text-lg font-semibold leading-snug">{latest.title}</span>
-            <span className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{formatDate(latest.date)}</span>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
-              Read it
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </a>
-        </div>
-      )}
-    </Dropdown>
   );
 }

@@ -2,29 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
-}
+/*
+ * Global styles for the "Clear proof, warm ink" design. Utilities defined here (all documented below):
+ *   .bg-ink-glow       static dark band texture (no filter, no animation)
+ *   .bg-paper-halo     optional light halo for inner page heroes on paper
+ *   .hero-in           CSS-only entrance for above-the-fold content (works without JS), with delay helpers
+ *   [data-reveal]      below-the-fold entrance driven by src/components/ui/Reveal.tsx
+ *   .swash             the marigold underline drawn under one emphasised heading phrase
+ *
+ * Rules of motion: animate transform and opacity only, one easing curve (--ease), nothing loops, no filters.
+ */
 
 :root {
-  /* Hero backdrop: a cool lavender grey, deep enough for the white globe to stand out. */
-  --hero-bg: #d6dbf0;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Height of the fixed navbar; in-page anchors land below it. */
+  --nav-h: 72px;
+}
+
+/*
+ * Metric-matched fallbacks, so text barely moves when the self-hosted variable fonts swap in. The tailwind
+ * font stacks list these right after the real fonts.
+ */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Arial');
+  size-adjust: 106%;
+  ascent-override: 100%;
+  descent-override: 28%;
+  line-gap-override: 0%;
 }
 
 @layer base {
+  html {
+    /* No smooth scroll-behavior here on purpose: in-page anchors scroll smoothly via ui/smoothAnchors.ts, which
+       respects reduced motion. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   h1,
   h2,
   h3 {
     @apply font-display;
     text-wrap: balance;
   }
-}
 
-body {
-  background: #ffffff;
-  color: #0f172a;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Anything linked to by id lands below the fixed navbar. */
+  [id] {
+    scroll-margin-top: calc(var(--nav-h) + 16px);
+  }
+
+  /* A visible focus ring everywhere by default; components may replace it with their own ring classes. */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #7c3aed;
+    outline-offset: 2px;
+  }
 }
 
 html,
@@ -34,107 +83,151 @@ body {
   overflow-x: clip;
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
+/* ---------------------------------------------------------------------------------------------------------------
+ * Surfaces
+ * ------------------------------------------------------------------------------------------------------------- */
+
+/* Dark bands (hero, How it starts, careers hero, facts strips): a static berry glow top right and a faint
+   marigold warmth bottom left over ink-950. */
+.bg-ink-glow {
+  background:
+    radial-gradient(60% 55% at 85% 10%, rgba(93, 32, 156, 0.38), transparent 70%),
+    radial-gradient(45% 45% at 0% 100%, rgba(247, 181, 72, 0.1), transparent 70%),
+    #0b1030;
 }
 
-@keyframes drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-6%, 8%, 0);
-  }
+/* Inner page heroes on paper (optional). */
+.bg-paper-halo {
+  background:
+    radial-gradient(600px circle at 80% 30%, #ede7fb, transparent 70%),
+    #fbf8f3;
 }
 
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-10%, 6%, 0);
-  }
-}
+/* ---------------------------------------------------------------------------------------------------------------
+ * Hero entrance: pure CSS, so it runs without JS and the prerendered HTML is final. Never put it on an h1.
+ * Usage: className="hero-in hero-in-lead" (or set style={{'--d': '120ms'}} for a custom delay).
+ * ------------------------------------------------------------------------------------------------------------- */
 
-@keyframes drift-c {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(12%, -8%, 0);
-  }
-}
-
-@keyframes grow {
+@keyframes hero-in {
   from {
-    transform: scaleX(0);
+    opacity: 0;
+    transform: translateY(12px);
   }
   to {
-    transform: scaleX(1);
+    opacity: 1;
+    transform: none;
   }
 }
 
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+.hero-in {
+  animation: hero-in 0.45s var(--ease) both;
+  animation-delay: var(--d, 0ms);
 }
 
-@keyframes shimmer {
-  to {
-    transform: translateX(100%);
-  }
+.hero-in-lead {
+  --d: 80ms;
+}
+.hero-in-actions {
+  --d: 160ms;
+}
+.hero-in-card {
+  --d: 200ms;
+}
+.hero-in-chips {
+  --d: 220ms;
+}
+.hero-in-row1 {
+  --d: 380ms;
+}
+.hero-in-row2 {
+  --d: 500ms;
 }
 
-@keyframes sweep {
+/* Navbar dropdown panels: a quick fade and lift when they open. */
+.menu-in {
+  animation: hero-in 0.16s var(--ease) both;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Reveal (below the fold). The server renders data-reveal; ui/Reveal.tsx adds data-in when the element scrolls
+ * into view (one shared IntersectionObserver, once). Content is hidden only when JS runs (.js on <html>, set by
+ * the inline script in index.html), and .reveal-all (the 4 s fail-safe if hydration never finished) shows
+ * everything. Stagger with style={{'--d': '60ms'}} (Reveal's `delay` prop does this).
+ *
+ * Put data-reveal on a wrapper, not on an element with its own hover transition: the transition below
+ * replaces it.
+ * ------------------------------------------------------------------------------------------------------------- */
+
+.js [data-reveal]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.js [data-reveal][data-in] {
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.45s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+
+.reveal-all [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Swash: the marigold stroke under a heading's emphasised phrase (ui/SectionHeading.tsx). The path uses
+ * pathLength="1". Drawn by default (no JS); with JS it starts hidden and draws once when an ancestor gets data-in,
+ * or by itself on load with .swash-auto (used for headings that are not revealed, such as heroes).
+ * ------------------------------------------------------------------------------------------------------------- */
+
+.swash path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.js .swash path {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.6s var(--ease) 0.15s;
+}
+
+.js [data-in] .swash path,
+.reveal-all .swash path {
+  stroke-dashoffset: 0;
+}
+
+@keyframes swash-draw {
   from {
-    transform: translateX(0);
+    stroke-dashoffset: 1;
   }
   to {
-    transform: translateX(400%);
+    stroke-dashoffset: 0;
   }
 }
 
-@keyframes dash {
-  to {
-    stroke-dashoffset: -22;
-  }
+.js .swash-auto path {
+  animation: swash-draw 0.6s var(--ease) 0.35s both;
 }
 
-/* Voice-interview level bars. */
-@keyframes eq {
-  0%,
-  100% {
-    transform: scaleY(0.45);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-[class*='[animation:eq'] {
-  transform-origin: bottom;
-}
+/* ---------------------------------------------------------------------------------------------------------------
+ * Reduced motion: nothing moves, everything is shown in its final state.
+ * ------------------------------------------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 
-  .animate-ping,
-  .animate-spin,
-  .animate-pulse,
-  [class*='animate-['],
-  [class*='[animation:'] {
-    animation: none !important;
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .swash path,
+  .js .swash path {
+    stroke-dashoffset: 0;
   }
 }

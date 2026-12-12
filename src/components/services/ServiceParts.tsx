@@ -1,412 +1,565 @@
-import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, ChevronRight, Mail, type LucideIcon } from 'lucide-react';
-import { bookServiceHref, brand, demoLinkProps } from '../../brand';
-import { services, type ServiceLine } from '../../content/services';
-import { pathToService } from './links';
-import { serviceStyle } from './serviceStyle';
-import { CountUp, Reveal } from './motion';
-import { ease, staggerItem, staggerList } from './presets';
+import { type ReactNode } from "react";
+import { ArrowRight, Check } from "lucide-react";
+import { bookServiceHref, cta } from "../../brand";
+import {
+  groupImage,
+  images,
+  serviceImage,
+  type ImageRecord,
+} from "../../content/images";
+import {
+  serviceById,
+  SERVICES_PATH,
+  servicePath,
+  type ServiceId,
+  type ServiceLine,
+} from "../../content/services";
+import { Button, TextLink } from "../ui/Button";
+import Chip from "../ui/Chip";
+import PaperArt from "../ui/PaperArt";
+import Photo from "../ui/Photo";
+import Reveal from "../ui/Reveal";
+import Section from "../ui/Section";
+import SectionHeading from "../ui/SectionHeading";
+import Swash from "../ui/Swash";
+import { useReveal } from "../ui/useReveal";
+import { focusRing, type Tone } from "../ui/surfaces";
 
-/** The top of a service page: where it sits in the site, the name and promise, the calls to action and its visual. */
-export function ServiceHero({
-  service,
-  visual,
-  secondary,
+/*
+ * The building blocks of the services overview, every service page and /how-it-works/ (spec section 9). Everything
+ * renders fully in the prerendered HTML; below-the-fold entrances use the CSS reveal system (data-reveal), and the
+ * hero uses the CSS-only .hero-in entrance. No framer-motion, no sticky panels, no scroll-linked effects.
+ */
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Headings
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * The SectionHeading look (title, berry emphasis with the marigold swash, optional support line) for a heading that
+ * sits inside a column or card, where the full-width 12-column SectionHeading would be too narrow.
+ */
+export function BlockHeading({
+  title,
+  emphasis,
+  support,
+  tone = "light",
+  as: Tag = "h2",
+  size = "h2",
+  swash = true,
+  reveal = true,
+  id,
+  className = "",
 }: {
-  service: ServiceLine;
-  visual: ReactNode;
-  secondary?: { label: string; href: string; icon?: LucideIcon };
+  title: ReactNode;
+  emphasis?: ReactNode;
+  support?: ReactNode;
+  tone?: Tone;
+  as?: "h1" | "h2" | "h3";
+  size?: "display" | "h2" | "card";
+  swash?: boolean;
+  reveal?: boolean;
+  id?: string;
+  className?: string;
 }) {
-  const s = serviceStyle[service.id];
-  const Icon = s.icon;
-  const blur = (delay: number) => ({
-    initial: { opacity: 0, y: 14 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease },
-  });
+  const r = useReveal<HTMLDivElement>();
+  const dark = tone === "dark";
+  const sizeClass =
+    size === "display"
+      ? "text-display"
+      : size === "h2"
+        ? "text-h2"
+        : "text-[1.75rem] font-extrabold leading-[1.15] tracking-[-0.02em] lg:text-[2rem]";
   return (
-    <section id="top" className="scroll-mt-20 px-2 pt-2 sm:px-4 sm:pt-4">
-      <div
-        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] ring-1 ring-black/5"
-        style={{ background: s.heroBg }}
+    <div {...(reveal ? r : {})} className={className}>
+      <Tag
+        id={id}
+        className={`font-display ${sizeClass} [text-wrap:balance] ${dark ? "text-white" : "text-ink"}`}
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute -right-[10%] -top-[30%] h-[130%] w-[65%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.85),transparent)]" />
-          <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(15,23,42,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.05)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_20%_30%,black,transparent_70%)]" />
-        </div>
-
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-10 sm:px-10 sm:pb-24 sm:pt-14 lg:grid-cols-[1.02fr_1fr] lg:gap-10 lg:pb-28 lg:pt-16 xl:px-12">
-          <div>
-            <motion.nav {...blur(0)} aria-label="Breadcrumb">
-              <ol className="flex flex-wrap items-center gap-1 text-sm text-slate-500">
-                <li>
-                  <a href="/" className="transition-colors hover:text-slate-900">
-                    Home
-                  </a>
-                </li>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                <li>
-                  <a href="/services/" className="transition-colors hover:text-slate-900">
-                    Services
-                  </a>
-                </li>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                <li aria-current="page" className="font-medium text-slate-800">
-                  {service.name}
-                </li>
-              </ol>
-            </motion.nav>
-
-            <motion.div {...blur(0.05)} className="mt-8 flex items-center gap-3">
-              <span
-                className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white ${s.tile}`}
-              >
-                <Icon className="h-5 w-5" />
-              </span>
-              <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-600 ring-1 ring-black/5 backdrop-blur">
-                {service.group}
-              </span>
-            </motion.div>
-
-            <motion.h1
-              {...blur(0.12)}
-              className="mt-6 text-[2.6rem] font-bold leading-[1.02] tracking-[-0.035em] text-slate-900 sm:text-6xl xl:text-[4.4rem]"
+        {title}
+        {emphasis != null && (
+          <>
+            {" "}
+            <span
+              className={`relative inline-block sm:whitespace-nowrap ${dark ? "text-berry-300" : "text-berry-700"}`}
             >
-              {service.name}
-            </motion.h1>
-            <motion.p
-              {...blur(0.22)}
-              className="mt-4 max-w-xl font-display text-2xl font-medium leading-snug tracking-tight text-slate-500 sm:text-[1.9rem]"
-            >
-              {service.tagline}
-            </motion.p>
-            <motion.p {...blur(0.32)} className="mt-5 max-w-xl text-lg leading-relaxed text-slate-700">
-              {service.outcome}
-            </motion.p>
-
-            <motion.div {...blur(0.42)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a
-                href={bookServiceHref(service.id)}
-                {...demoLinkProps}
-                className="group inline-flex items-center justify-between gap-4 rounded-full bg-slate-900 py-1.5 pl-6 pr-1.5 font-semibold text-white shadow-[0_12px_30px_-10px_rgba(15,23,42,0.6)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-              >
-                Book a discovery call
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-900 transition-transform duration-300 group-hover:rotate-45">
-                  <ArrowUpRight className="h-5 w-5" />
-                </span>
-              </a>
-              {secondary && (
-                <a
-                  href={secondary.href}
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-white/80 px-6 py-3.5 font-semibold text-slate-800 shadow-sm ring-1 ring-black/5 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
-                >
-                  {secondary.icon && <secondary.icon className={`h-4 w-4 ${s.text}`} />}
-                  {secondary.label}
-                  {!secondary.icon && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
-                </a>
-              )}
-            </motion.div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2, ease }}
-          >
-            {visual}
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Three key facts, overlapping the bottom of the hero. */
-export function FactsStrip({ service }: { service: ServiceLine }) {
-  return (
-    <div className="relative z-10 mx-auto -mt-10 max-w-5xl px-4 sm:-mt-14 sm:px-6">
-      <motion.ul
-        {...staggerList(0.1, 0.5)}
-        className="grid divide-y divide-slate-100 rounded-3xl bg-white shadow-[0_30px_70px_-40px_rgba(15,23,42,0.45)] ring-1 ring-slate-200/80 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
-      >
-        {service.facts.map((f) => (
-          <motion.li key={f.label} {...staggerItem} className="flex items-center gap-4 px-6 py-5 sm:block sm:px-8 sm:py-7">
-            <CountUp
-              value={f.value}
-              className="block shrink-0 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"
-            />
-            <span className="block text-sm font-medium text-slate-600 sm:mt-1">{f.label}</span>
-          </motion.li>
-        ))}
-      </motion.ul>
+              {emphasis}
+              {swash && <Swash tone={tone} auto={!reveal} />}
+            </span>
+          </>
+        )}
+      </Tag>
+      {support && (
+        <p
+          className={`mt-4 max-w-[52ch] text-lead ${dark ? "text-mist" : "text-ink-soft"}`}
+        >
+          {support}
+        </p>
+      )}
     </div>
   );
 }
 
-export function SectionHeading({
-  eyebrow,
-  title,
-  text,
-  center = false,
-  dark = false,
-  className = '',
-}: {
-  eyebrow?: string;
-  title: ReactNode;
-  text?: ReactNode;
-  center?: boolean;
-  dark?: boolean;
-  className?: string;
-}) {
+/* ------------------------------------------------------------------------------------------------------------------
+ * Service page hero and facts strip
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * Service page hero (paper with the light halo, grid 7/5): breadcrumb, the service name as h1 (no swash), the deck
+ * lead, the primary CTA and "All services", and the service photo in a 4:5 frame (16:10 on phones).
+ */
+export function ServiceHero({ service }: { service: ServiceLine }) {
   return (
-    <Reveal className={`${center ? 'mx-auto text-center' : ''} max-w-3xl ${className}`}>
-      {eyebrow && (
-        <div
-          className={`text-xs font-semibold uppercase tracking-[0.2em] ${dark ? 'text-white/60' : 'text-indigo-600'}`}
-        >
-          {eyebrow}
+    <section
+      aria-labelledby="service-title"
+      className="bg-paper-halo pb-14 pt-8 md:pt-10 lg:pb-20 lg:pt-16"
+    >
+      <div className="mx-auto grid w-full max-w-container items-center gap-10 px-5 md:px-8 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-7 lg:pr-6">
+          <Breadcrumbs
+            crumbs={[
+              { href: SERVICES_PATH, label: "Services" },
+              { label: service.name },
+            ]}
+          />
+          <h1
+            id="service-title"
+            className="mt-5 font-display text-display text-ink [text-wrap:balance]"
+          >
+            {service.name}
+          </h1>
+          <p className="hero-in hero-in-lead mt-6 max-w-[46ch] text-lead text-ink-soft lg:text-[1.3125rem] lg:leading-[1.5]">
+            {service.outcome}
+          </p>
+          <div className="hero-in hero-in-actions mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Button href={bookServiceHref(service.id)}>{cta.long}</Button>
+            <TextLink href={SERVICES_PATH}>All services</TextLink>
+          </div>
         </div>
-      )}
-      <h2
-        className={`mt-3 text-3xl font-bold tracking-tight sm:text-[2.75rem] sm:leading-[1.1] ${dark ? 'text-white' : 'text-slate-900'}`}
-      >
-        {title}
-      </h2>
-      {text && <p className={`mt-4 text-lg leading-relaxed ${dark ? 'text-slate-300' : 'text-slate-600'}`}>{text}</p>}
-    </Reveal>
-  );
-}
-
-/** A titled list, for scope notes such as what is not included or what you provide. */
-export function ListCard({
-  icon: Icon,
-  title,
-  items,
-  tone = 'neutral',
-  delay = 0,
-}: {
-  icon: LucideIcon;
-  title: string;
-  items: string[];
-  tone?: 'neutral' | 'muted' | 'positive';
-  delay?: number;
-}) {
-  const tones = {
-    neutral: { card: 'bg-white ring-slate-200', icon: 'bg-slate-900 text-white', bullet: 'bg-slate-900' },
-    muted: { card: 'bg-slate-50 ring-slate-200', icon: 'bg-slate-200 text-slate-600', bullet: 'bg-slate-400' },
-    positive: { card: 'bg-white ring-emerald-200', icon: 'bg-emerald-500 text-white', bullet: 'bg-emerald-500' },
-  }[tone];
-  return (
-    <Reveal delay={delay} className={`h-full rounded-3xl p-6 ring-1 sm:p-8 ${tones.card}`}>
-      <div className="flex items-center gap-3">
-        <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones.icon}`}>
-          <Icon className="h-5 w-5" />
-        </span>
-        <h3 className="text-xl font-bold text-slate-900">{title}</h3>
-      </div>
-      <ul className="mt-5 space-y-3">
-        {items.map((item) => (
-          <li key={item} className="flex items-start gap-3 leading-relaxed text-slate-700">
-            <span className={`mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full ${tones.bullet}`} />
-            {item}
-          </li>
-        ))}
-      </ul>
-    </Reveal>
-  );
-}
-
-/** Optional extras, as cards with a plus. */
-export function AddOns({
-  service,
-  items,
-  title = 'Optional add-ons',
-  text,
-}: {
-  service: ServiceLine;
-  items: { title: string; text: string }[];
-  title?: string;
-  text?: string;
-}) {
-  const s = serviceStyle[service.id];
-  return (
-    <section className="py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {items.length === 1 ? (
-          <Reveal className="relative overflow-hidden rounded-[28px] bg-white p-7 ring-1 ring-slate-200 sm:p-10">
-            <span
-              aria-hidden="true"
-              className="absolute -right-16 -top-24 h-64 w-64 rounded-full opacity-25 blur-3xl"
-              style={{ background: s.hex }}
-            />
-            <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="flex items-start gap-5">
-                <span
-                  aria-hidden="true"
-                  className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br font-display text-2xl font-bold text-white shadow-lg ${s.tile}`}
-                >
-                  +
-                </span>
-                <div>
-                  <div className={`text-xs font-semibold uppercase tracking-[0.2em] ${s.text}`}>{title.replace(/s$/, '')}</div>
-                  <h3 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">{items[0].title}</h3>
-                  <p className="mt-2 max-w-xl text-lg leading-relaxed text-slate-600">{items[0].text}</p>
-                </div>
-              </div>
-              <a
-                href={bookServiceHref(service.id)}
-                {...demoLinkProps}
-                className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 md:self-center"
-              >
-                Ask about it on your call
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </a>
-            </div>
-          </Reveal>
-        ) : (
-          <>
-            <SectionHeading eyebrow="Extend it" title={title} text={text} />
-        <motion.ul
-          {...staggerList(0.1)}
-          className={`mt-10 grid gap-4 ${items.length === 1 ? 'max-w-xl' : items.length === 2 ? 'sm:grid-cols-2' : 'md:grid-cols-3'}`}
-        >
-          {items.map((a) => (
-            <motion.li
-              key={a.title}
-              {...staggerItem}
-              whileHover={{ y: -4, transition: { duration: 0.25 } }}
-              className="group relative overflow-hidden rounded-3xl bg-white p-6 ring-1 ring-slate-200 transition-shadow duration-300 hover:shadow-[0_30px_60px_-35px_rgba(15,23,42,0.4)] sm:p-7"
-            >
-              <span
-                aria-hidden="true"
-                className={`absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-60 ${s.dot}`}
-              />
-              <span
-                aria-hidden="true"
-                className={`relative flex h-10 w-10 items-center justify-center rounded-xl font-display text-xl font-bold transition-transform duration-500 group-hover:rotate-90 ${s.soft} ${s.text}`}
-              >
-                +
-              </span>
-              <h3 className="relative mt-5 text-lg font-bold text-slate-900">{a.title}</h3>
-              <p className="relative mt-1.5 leading-relaxed text-slate-600">{a.text}</p>
-            </motion.li>
-          ))}
-        </motion.ul>
-          </>
-        )}
+        <div className="hero-in hero-in-card lg:col-span-5">
+          <Photo
+            image={serviceImage[service.id]}
+            aspect="16/10"
+            eager
+            className="sm:aspect-[16/9] lg:aspect-[4/5]"
+            position="center 35%"
+          />
+        </div>
       </div>
     </section>
+  );
+}
+
+/** The ink facts strip under a service hero: 2 or 3 marigold numerals, each with a mist caption. */
+export function FactsStrip({ service }: { service: ServiceLine }) {
+  const cols =
+    service.facts.length === 3
+      ? "sm:grid-cols-3"
+      : "sm:grid-cols-2 lg:max-w-[52rem]";
+  return (
+    <Section
+      surface="ink-glow"
+      size="none"
+      className="py-12 md:py-14"
+      labelledBy="facts-title"
+    >
+      <h2 id="facts-title" className="sr-only">
+        {service.name} at a glance
+      </h2>
+      <dl className={`grid gap-8 sm:gap-6 ${cols}`}>
+        {service.facts.map((f, i) => (
+          <Reveal
+            key={f.label}
+            index={i}
+            className="sm:border-l sm:border-line-ink sm:pl-6 first:sm:border-l-0 first:sm:pl-0"
+          >
+            <dt className="sr-only">{f.label}</dt>
+            <dd>
+              <span className="block font-display text-stat tabular-nums text-marigold-400">
+                {f.value}
+              </span>
+              <span className="mt-2 block max-w-[28ch] text-body text-mist">
+                {f.label}
+              </span>
+            </dd>
+          </Reveal>
+        ))}
+      </dl>
+    </Section>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Content blocks
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * A white feature card led by a deck question or headline: paper-craft art, the heading (berry emphasis) and the
+ * deck sentence, plus optional extra content.
+ */
+export function FeatureCard({
+  image,
+  title,
+  emphasis,
+  text,
+  children,
+  index = 0,
+  as = "h3",
+}: {
+  image: ImageRecord;
+  title: string;
+  emphasis?: string;
+  text?: ReactNode;
+  children?: ReactNode;
+  index?: number;
+  as?: "h2" | "h3";
+}) {
+  return (
+    <Reveal index={index} className="h-full">
+      <article className="flex h-full flex-col rounded-3xl border border-line bg-white p-6 sm:p-8 lg:p-10">
+        <PaperArt
+          image={image}
+          size={96}
+          surface="bare"
+          className="-ml-2 -mt-2"
+        />
+        <BlockHeading
+          as={as}
+          size="card"
+          title={title}
+          emphasis={emphasis}
+          swash={false}
+          reveal={false}
+          className="mt-5"
+        />
+        {text && (
+          <p className="mt-3 max-w-[46ch] text-body text-ink-soft">{text}</p>
+        )}
+        {children}
+      </article>
+    </Reveal>
   );
 }
 
 /**
- * Links to the other services, at the foot of each service page. `only` limits it to some services, with its own
- * heading, for pages that aren't about one service.
+ * Numbered rows joined by a static hairline spine (drawn between the numerals, so it needs no masking background). Numerals are text-stat (berry on light, marigold on dark).
+ * Pass `ids` to make each row an anchor.
  */
-export function OtherServices({
-  current,
-  only,
-  title = 'Explore the other ways we help',
-  text = 'Each service has a clear scope and defined deliverables. Use one, or combine them under one plan.',
+export function NumberedRows({
+  items,
+  tone = "light",
+  className = "",
 }: {
-  current?: string;
-  only?: string[];
-  title?: string;
-  text?: string;
+  items: readonly { id?: string; title: string; text?: string }[];
+  tone?: Tone;
+  className?: string;
 }) {
-  const others = services.filter((x) => x.id !== current && (!only || only.includes(x.id)));
+  const dark = tone === "dark";
   return (
-    <section className="border-t border-slate-200 bg-slate-50 py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Our services"
-          title={title}
-          text={text}
-        />
-        <motion.ul
-          {...staggerList(0.08)}
-          className={`mt-10 grid gap-4 sm:grid-cols-2 ${others.length > 2 ? 'lg:grid-cols-4' : 'lg:max-w-4xl'}`}
+    <ol className={className}>
+      {items.map((it, i) => (
+        <li
+          key={it.title}
+          id={it.id}
+          className="relative flex gap-5 py-4 sm:gap-7"
         >
-          {others.map((o) => {
-            const st = serviceStyle[o.id];
-            const Icon = st.icon;
-            return (
-              <motion.li key={o.id} {...staggerItem}>
-                <a
-                  href={pathToService(o.id)}
-                  className="group flex h-full flex-col rounded-3xl bg-white p-6 ring-1 ring-slate-200 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-35px_rgba(15,23,42,0.45)] hover:ring-slate-300"
-                >
-                  <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md ${st.tile}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{o.group}</span>
-                  <span className="mt-1 text-lg font-bold text-slate-900">{o.name}</span>
-                  <span className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{o.tagline}</span>
-                  <span className="mt-5 flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                    Learn more
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </span>
-                </a>
-              </motion.li>
-            );
-          })}
-        </motion.ul>
-      </div>
-    </section>
+          {i < items.length - 1 && (
+            <span
+              aria-hidden="true"
+              className={`absolute -bottom-2 left-[1.375rem] top-[4.25rem] w-px sm:left-7 sm:top-[5rem] ${dark ? "bg-line-ink" : "bg-line-strong"}`}
+            />
+          )}
+          <span
+            aria-hidden="true"
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center font-display text-[1.75rem] font-extrabold tabular-nums sm:h-14 sm:w-14 sm:text-stat ${
+              dark ? "text-marigold-400" : "text-berry-700"
+            }`}
+          >
+            {i + 1}
+          </span>
+          <div className="min-w-0 pt-1.5 sm:pt-2.5">
+            <h3
+              className={`font-display text-h3 ${dark ? "text-white" : "text-ink"}`}
+            >
+              <span className="sr-only">Step {i + 1}: </span>
+              {it.title}
+            </h3>
+            {it.text && (
+              <p
+                className={`mt-1.5 max-w-[56ch] text-body ${dark ? "text-mist" : "text-ink-soft"}`}
+              >
+                {it.text}
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
-/** The closing call to action on a service page. */
-export function ServiceCTA({ service, title, text }: { service: ServiceLine; title?: string; text?: string }) {
-  const s = serviceStyle[service.id];
+/** Steps in a row (stacked on phones): a marigold-on-light numeral chip, a title and one line each. */
+export function StepColumns({
+  items,
+  className = "",
+}: {
+  items: readonly { title: string; text: string }[];
+  className?: string;
+}) {
+  const cols =
+    items.length === 4
+      ? "sm:grid-cols-2 lg:grid-cols-4"
+      : items.length === 2
+        ? "sm:grid-cols-2"
+        : "sm:grid-cols-3";
   return (
-    <section id="contact" className="scroll-mt-24 px-2 py-10 sm:px-4 sm:py-14">
-      <Reveal className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-[#0c0a24] px-6 py-20 text-center sm:py-24">
-        <div
-          aria-hidden="true"
-          className="absolute -left-32 -top-40 -z-10 h-[460px] w-[460px] animate-[drift-c_22s_ease-in-out_infinite] rounded-full"
-          style={{ background: `radial-gradient(closest-side, ${s.hex}66, transparent)` }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-48 -right-24 -z-10 h-[520px] w-[520px] animate-[drift-a_26s_ease-in-out_infinite] rounded-full"
-          style={{ background: `radial-gradient(closest-side, ${s.hex2}44, transparent)` }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.3)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
-        />
-        <div className="mx-auto max-w-2xl">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
-            {title ?? `Let’s talk about your ${service.name}.`}
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-slate-300">
-            {text ?? 'Book a short discovery call. We’ll learn your goals and show you exactly what you would receive.'}
-          </p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a
-              href={bookServiceHref(service.id)}
-              {...demoLinkProps}
-              className="group inline-flex items-center gap-4 rounded-full bg-white py-1.5 pl-6 pr-1.5 font-semibold text-slate-900 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] transition-transform hover:-translate-y-0.5"
+    <ol className={`grid gap-4 md:gap-6 ${cols} ${className}`}>
+      {items.map((s, i) => (
+        <Reveal as="li" key={s.title} index={i} className="h-full">
+          <div className="h-full rounded-2xl border border-line bg-white p-6 lg:p-7">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-berry-50 font-display text-lg font-extrabold tabular-nums text-berry-700"
             >
-              Book a discovery call
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white transition-transform duration-300 group-hover:rotate-45">
-                <ArrowUpRight className="h-5 w-5" />
-              </span>
-            </a>
-            <a
-              href={`mailto:${brand.email}?subject=${encodeURIComponent(service.name)}`}
-              className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3.5 font-semibold text-white transition-colors hover:border-white hover:bg-white/10"
-            >
-              <Mail className="h-4 w-4" />
-              Email us
-            </a>
+              {i + 1}
+            </span>
+            <h3 className="mt-5 font-display text-h3 text-ink">
+              <span className="sr-only">Step {i + 1}: </span>
+              {s.title}
+            </h3>
+            <p className="mt-2 text-body text-ink-soft">{s.text}</p>
           </div>
-        </div>
-      </Reveal>
-    </section>
+        </Reveal>
+      ))}
+    </ol>
+  );
+}
+
+/** A row of light chips (terms and optional extras). */
+export function ChipList({
+  items,
+  check = true,
+  className = "",
+}: {
+  items: readonly string[];
+  check?: boolean;
+  className?: string;
+}) {
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`}>
+      {items.map((t) => (
+        <li key={t}>
+          <Chip check={check}>{t}</Chip>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The deck's sample post for an automation supplier (slide 8), as a small white card. */
+export function SamplePostCard({
+  label,
+  text,
+  className = "",
+}: {
+  label: string;
+  text: string;
+  className?: string;
+}) {
+  const thumb = images.robotArmThumb;
+  return (
+    <figure
+      className={`flex items-center gap-5 rounded-3xl border border-line bg-white p-5 sm:p-6 ${className}`}
+    >
+      <img
+        src={thumb.src}
+        width={thumb.width}
+        height={thumb.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="h-20 w-20 shrink-0 rounded-2xl object-cover sm:h-24 sm:w-24"
+      />
+      <figcaption className="min-w-0">
+        <span className="block text-label text-berry-700">{label}</span>
+        <span className="mt-1.5 block font-display text-[1.25rem] font-bold leading-snug text-ink sm:text-[1.375rem]">
+          &ldquo;{text}&rdquo;
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Service cards
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/** The thumbnail for a service card: its photo, or for Custom Engagement its three parts as paper-craft art. */
+function ServiceThumb({ id, compact }: { id: ServiceId; compact?: boolean }) {
+  if (id === "custom-engagement") {
+    const parts = [images.findBuyersSm, images.peopleSm, images.brandProfileSm];
+    return (
+      <div
+        className={`flex h-full items-center justify-center gap-1 rounded-2xl bg-paper-sand sm:gap-3 ${
+          compact
+            ? "aspect-video md:aspect-auto"
+            : "aspect-video md:aspect-auto md:min-h-[13rem]"
+        }`}
+      >
+        {parts.map((p) => (
+          <PaperArt
+            key={p.src}
+            image={p}
+            size={compact ? 72 : 96}
+            surface="blend"
+          />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <Photo
+      image={serviceImage[id]}
+      alt=""
+      aspect="16/9"
+      rounded="rounded-2xl"
+      className={`md:aspect-auto md:h-full ${compact ? "md:min-h-[11rem]" : "md:min-h-[13rem]"}`}
+      position="center 35%"
+    />
+  );
+}
+
+/**
+ * A wide, horizontal white service card: photo, name, the deck question or headline, deck facts as a check list and
+ * "See what's included". The whole card is one link. `compact` (for "Works well with") drops the chips and uses the
+ * one-line row text.
+ */
+export function ServiceCard({
+  service,
+  compact = false,
+}: {
+  service: ServiceLine;
+  compact?: boolean;
+}) {
+  return (
+    <a
+      href={servicePath(service.id)}
+      className={`group grid h-full gap-5 rounded-3xl border border-line bg-white p-3 transition-[transform,box-shadow] duration-150 ease-brand hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(18,22,51,.35)] md:grid-cols-12 md:gap-0 ${focusRing()}`}
+    >
+      <div className="md:col-span-5">
+        <ServiceThumb id={service.id} compact={compact} />
+      </div>
+      <div
+        className={`flex flex-col px-3 pb-4 md:col-span-7 md:py-4 ${compact ? "md:pl-6 md:pr-4" : "md:pl-8 md:pr-6 lg:pl-10"}`}
+      >
+        <h3
+          className={`font-display font-extrabold tracking-[-0.02em] text-ink ${compact ? "text-[1.375rem] leading-tight" : "text-[1.5rem] leading-tight lg:text-[1.75rem]"}`}
+        >
+          {service.name}
+        </h3>
+        <p
+          className={`mt-2 text-ink-soft ${compact ? "text-body" : "text-lead"}`}
+        >
+          {compact ? service.line : service.tagline}
+        </p>
+        {!compact && (
+          <ul className="mt-5 space-y-2">
+            {service.highlights
+              .filter((h) => !service.tagline.startsWith(h))
+              .map((h) => (
+                <li
+                  key={h}
+                  className="flex items-start gap-2.5 text-small text-ink-soft"
+                >
+                  <Check
+                    aria-hidden="true"
+                    strokeWidth={2.25}
+                    className="mt-0.5 h-4 w-4 shrink-0 text-verify"
+                  />
+                  {h}
+                </li>
+              ))}
+          </ul>
+        )}
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-6 font-semibold text-berry-700 underline-offset-4 group-hover:underline">
+          See what&apos;s included
+          <ArrowRight
+            aria-hidden="true"
+            className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+          />
+        </span>
+      </div>
+    </a>
+  );
+}
+
+/** "Works well with." Two related services as compact cards (sand band, so the FinalCTA's paper follows it). */
+export function WorksWellWith({ ids }: { ids: readonly ServiceId[] }) {
+  const related = ids
+    .map((id) => serviceById(id))
+    .filter((s): s is ServiceLine => !!s);
+  return (
+    <Section surface="sand" labelledBy="related-title">
+      <SectionHeading
+        id="related-title"
+        title="Works well"
+        emphasis="with."
+        action={<TextLink href={SERVICES_PATH}>Compare all services</TextLink>}
+      />
+      <ul className="grid gap-4 md:gap-6 lg:grid-cols-2">
+        {related.map((s, i) => (
+          <Reveal as="li" key={s.id} index={i}>
+            <ServiceCard service={s} compact />
+          </Reveal>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+/** The paper-craft art for a deck group, for headings on the services overview. */
+export function GroupArt({ group }: { group: keyof typeof groupImage }) {
+  return (
+    <PaperArt
+      image={groupImage[group].sm}
+      size={96}
+      surface="blend"
+      className="-ml-3"
+    />
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Breadcrumbs
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/** Breadcrumb trail: "Services / Account Map". The last crumb is the current page. */
+export function Breadcrumbs({ crumbs }: { crumbs: { href?: string; label: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb">
+      <ol className="flex flex-wrap items-center gap-1.5 text-small text-ink-muted">
+        {crumbs.map((c, i) => (
+          <li key={c.label} className="flex items-center gap-1.5">
+            {i > 0 && (
+              <span aria-hidden="true" className="text-line-strong">
+                /
+              </span>
+            )}
+            {c.href ? (
+              <a
+                href={c.href}
+                className="rounded-sm underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500"
+              >
+                {c.label}
+              </a>
+            ) : (
+              <span aria-current="page" className="font-medium text-ink-soft">
+                {c.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }

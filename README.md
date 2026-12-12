@@ -1,23 +1,100 @@
-# Signal globe site
+# Databery™ website
 
-A one-page marketing site for an account-intelligence service. The hero is a live globe that flies between countries, drops a pin, and opens an evidence-backed account card for each one.
+The marketing site for Databery™, a Bengaluru-based market intelligence and content firm working with B2B companies in India. Positioning: "Know who to reach. Know what to say." Descriptor: "Market intelligence and brand content".
+
+Built with Vite 5, React 18, TypeScript and Tailwind 3. Every page is prerendered to static HTML at build time, and React hydrates it in the browser.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev
+npm run dev        # dev server
+npm run typecheck  # app and Worker types
+npm run lint
+npm run build      # type-check, client build, SSR build, prerender into dist/
 ```
 
-`npm run build` type-checks, builds the app, then renders every public page to finished HTML in `dist/` (`scripts/prerender.mjs`): the home page, the services overview at `/services/`, one page per service at `/services/<id>/`, the engine at `/how-it-works/`, the contact page at `/contact/` and one page per use case at `/use-cases/<id>/`. Search engines, AI tools and anything else that doesn't run JavaScript get the full text; in the browser React takes over the same HTML (`src/entry-client.tsx`). Any static host can serve `dist/`.
+`npm run build` renders every public page to finished HTML in `dist/` (`scripts/prerender.mjs` calls `render()` from `src/entry-server.tsx`). Search engines, AI tools and visitors without JavaScript get the full text, and `src/entry-client.tsx` hydrates the same HTML. The build stops if the home page is not the prerendered page (canonical link, og:image, JSON-LD, exactly one h1). Any static host can serve `dist/`.
 
-The build also writes `robots.txt`, `sitemap.xml` and `llms.txt`. Each page's title, description, canonical link, Open Graph and Twitter tags and JSON-LD (Organization, Service, FAQPage, Article) come from `src/seo.ts`; canonical URLs use `brand.siteUrl` in `src/brand.ts`, so update it if the live domain changes. The share image is `public/og-image.png`.
+## Content rules
 
-### Deploying to Cloudflare Workers
+- **The deck is the source of truth.** Every claim on the site is a fact from the finalised deck: the five services and their numbers, Bengaluru, B2B companies in India. Do not add numbers, clients, testimonials, logos or results. Fictional examples (the ABC Ltd account card, the use cases) must say they are examples.
+- **Brand mark:** visible mentions use `brand.tm` (Databery™). The plain name is fine in URLs, alt text and structured data.
+- **No en or em dashes** anywhere, including titles, meta tags and JSON-LD. Write ranges as "25 to 50".
+- **One call to action:** "Book a free 30-minute call" (`cta.long` in `src/brand.ts`), or "Book a free call" (`cta.short`) in tight spots.
+- **Headings, not eyebrows:** no small uppercase labels or numbered kickers. Every section opens with `SectionHeading`.
 
-`wrangler.jsonc` serves `dist/` as static assets on a Worker named `site`. With Workers Builds connected to this repo, use build command `npm run build`, deploy command `npx wrangler deploy` and root directory `/`. To check the config locally: `npm run build && npx wrangler deploy --dry-run`.
+## Pages
 
-The Worker needs these in the Cloudflare dashboard (Workers & Pages → site → Settings → Variables and Secrets):
+| Path | Component | Copy |
+|---|---|---|
+| `/` | `src/components/home/HomePage.tsx`: Hero, ServicesCompact, BrandContent, HowItStarts, WhoWeAre, HomeFAQ, FinalCTA | home components, `content/services.ts`, `content/faqs.ts` (`home: true`) |
+| `/services/` | `src/components/services/ServicesPage.tsx` | `content/services.ts`, full FAQ at `#faq` |
+| `/services/<id>/` | `src/components/services/ServicePage.tsx`, shared parts in `ServiceParts.tsx`, one body per service in `services/pages/` | `serviceDetails` in `content/services.ts` |
+| `/how-it-works/` | `src/components/services/EnginePage.tsx` | `content/engine.ts` |
+| `/use-cases/` and `/use-cases/<id>/` | `src/components/usecases/` (each use case also opens as a panel at `#use-case-<id>`) | `content/industries.ts`, `content/stories.ts` |
+| `/blog/` and `/blog/<slug>/` | `src/components/blog/BlogPages.tsx` | `content/blog.ts`, newest first |
+| `/careers/` | `src/components/careers/CareersPage.tsx` | `content/careers.ts` |
+| `/contact/` | `src/components/contact/` | `content/contact.ts` |
+
+Routing is `viewFor()` in `src/route.ts` and the page switch in `src/App.tsx`. The navbar (`Navbar.tsx`) and footer (`Footer.tsx`) read the service list and the three deck groups (Find buyers, Build your brand, Plan a custom project) from `content/services.ts`. To add a page, add its view to `route.ts`, render it in `App.tsx` and add its metadata to `pages` in `src/seo.ts`, which is what makes it prerender and appear in the sitemap.
+
+## Design system: "Clear proof, warm ink"
+
+Deep ink bands alternate with warm ivory and sand paper. Berry purple (from the logo) is the accent for highlights and links, and marigold marks the next step (primary buttons, numerals on dark, the heading swash).
+
+- **Tokens** (`tailwind.config.js`):
+  - Colours: `ink` (950 for dark bands, DEFAULT for headings, `soft` for body, `muted` for captions on ivory or white only), `paper` (DEFAULT ivory, `sand`, `white`), `line`, `berry` (700 on light, 300 on dark), `marigold` (400 for buttons with ink text; never as text on light), `mist` (text on ink) and `verify` (verified ticks).
+  - Type scale: `text-display`, `text-h2`, `text-h3`, `text-stat` (with `font-display`), `text-lead`, `text-body`, `text-small`, `text-label`.
+  - `max-w-container` (1200 px) and `ease-brand`.
+- **Fonts:** Manrope (display, 700 and 800) and Inter (text), self-hosted with `@fontsource-variable` and imported in `src/entry-client.tsx`. `src/index.css` has metric-matched fallback faces, and `headTags()` in `src/seo.ts` preloads both latin files. No Google Fonts requests.
+- **Primitives** (`src/components/ui/`, import from `components/ui`):
+  - `Container` and `Section` (surfaces `paper`, `sand`, `white`, `ink`, `ink-glow`; sizes `standard`, `compact`, `none`).
+  - `SectionHeading`: title plus a short emphasis phrase with the marigold swash, an optional support line and action, light or dark tone, h1 or h2.
+  - `Button` (primary, secondary-light, secondary-dark) and `TextLink`; both render an `<a>`.
+  - `Chip`, `IconTile` (lucide icon in a 40 px tile), `PaperArt` (paper-craft image on a tile) and `Photo` (framed, lazy photo with a fixed aspect ratio).
+  - `Reveal` and `useReveal` for scroll entrances.
+  - Shared blocks: `AccountCard.tsx` (the fictional ABC Ltd example from the deck), `HowItStarts.tsx`, `FinalCTA.tsx` and `Logo.tsx` (static SVG wordmark; `variant="light"` on dark surfaces).
+- **Motion, built for smooth scrolling:**
+  - Only `transform` and `opacity` animate. No CSS filter blur or backdrop blur, no infinite or scroll-linked animation, no marquees or auto-advancing carousels.
+  - Above the fold, the hero uses CSS-only `.hero-in` entrances (never on the h1), so it is fully visible in the prerendered HTML.
+  - Below the fold, elements carry `data-reveal`, and one shared IntersectionObserver sets `data-in` once they scroll into view. CSS hides content only under `.js [data-reveal]:not([data-in])`. The inline script in `index.html` adds `js`, then adds `reveal-all` after 4 s if the app has not hydrated, so content never stays hidden.
+  - Reduced motion shows everything at once.
+  - In-page anchor links scroll smoothly through `smoothAnchors.ts`. There is no global `scroll-behavior`.
+- **Images:**
+  - Deck images are exported as WebP to `public/img/` and listed in `src/content/images.ts`. Each `ImageRecord` holds `src`, `width`, `height` and `alt`, and `groupImage` and `serviceImage` map groups and services to images.
+  - Paper-craft icons have a full-size and a `...Sm` (192 px) version. They sit on white, or on ivory or sand.
+  - Always render with explicit width and height, and lazy loading below the fold (`Photo` and `PaperArt` do this).
+  - The share image is `public/og-image.png` (1200x630).
+
+## SEO and AI files
+
+`src/seo.ts` builds, for every page:
+- the title (60 characters at most) and meta description (155 at most)
+- the canonical link, Open Graph and Twitter tags
+- JSON-LD:
+  - Organization, with a Bengaluru, IN address and areaServed India
+  - WebSite
+  - Service, one per service, with the deck group as its category
+  - FAQPage: the home questions on `/`, the full list on `/services/`
+  - HowTo, JobPosting (located in Bengaluru), Blog and BlogPosting, CollectionPage, Article for the use cases, and breadcrumbs
+
+The build also writes `robots.txt`, `sitemap.xml` and `llms.txt`.
+
+Canonical URLs use `brand.siteUrl` in `src/brand.ts`, so update it if the live domain changes. `public/_headers` stops HTML pages being served from a stale cache, and caches `/assets/*` (hashed) for good and `/img/*` for a week. `public/_redirects` sends retired service URLs to their replacements.
+
+## Deploying to Cloudflare Workers
+
+`wrangler.jsonc` serves `dist/` as static assets on a Worker named `site`. With Workers Builds connected to this repo, use:
+- build command: `npm run build`
+- deploy command: `npx wrangler deploy`
+- root directory: `/`
+
+To check the config locally, run `npm run build && npx wrangler deploy --dry-run`.
+
+The Worker (`worker/index.ts`) handles `POST /api/contact`. It validates the form (required fields, email and website format, length limits, services from the list, a hidden honeypot) and emails it through Resend, with reply-to set to the visitor.
+
+Set these in the Cloudflare dashboard (Workers & Pages, then site, then Settings, then Variables and Secrets):
 
 - `RESEND_API_KEY`: type **Secret**, your Resend API key.
 - `CONTACT_TO_EMAIL`: type **Text**, where submissions go (several addresses can be comma-separated).
@@ -27,18 +104,13 @@ The Worker needs these in the Cloudflare dashboard (Workers & Pages → site →
 
 ## Make it yours
 
-- **Brand name, tagline, email and demo link:** `src/brand.ts`. The Databery mark is drawn in `src/components/BerryMark.tsx` (used by `Logo.tsx`, and copied into `public/favicon.svg`); the 3D berry in Who we are is `src/components/BerryOrb.tsx`.
-- **Accounts shown on the globe:** `src/components/globe/signals.ts`. The companies there are fictional examples. Each entry's `country` must match a name in `world-atlas/countries-110m.json`, and `zoom` sets how far the globe zooms in.
-- **Globe timing and look:** constants at the top of `src/components/globe/GlobeEngine.ts`.
-- **Service lines:** all wording is in `src/content/services.ts`: the five services (Account Map, Market Entry Program, Executive & Company Content, Brand & Social Presence, Custom Engagement), their groups (Intelligence, Brand, Tailored), taglines, facts and each page's deliverables, add-ons and scope notes. The home page's Services section is `src/components/Services.tsx` (also used, without its heading, on the overview at `/services/`, `src/components/services/ServicesPage.tsx`); the navbar's Services menu, the footer, the contact form's service picker, the Worker, the structured data and llms.txt read the same list.
-- **Service pages:** `src/components/services/`. `ServicePage.tsx` picks the page for `/services/<id>/`; each service has its own layout in `pages/` and its own animated hero visual in `visuals/` (the small home page card animations are `visuals/MiniVisuals.tsx`). Shared pieces (hero, facts strip, add-ons, other services, closing call to action) are in `ServiceParts.tsx`, colors and icons in `serviceStyle.ts`. Companies, people and topics shown in the visuals are invented examples.
-- **How it works:** `src/content/engine.ts` describes the Account Intelligence Engine behind Account Map and the Market Entry Program (signal sources, scoring, verification, people mapping, delivery), shown in full at `/how-it-works/` (`src/components/services/EnginePage.tsx`).
-- **Contact page:** `/contact/` (`src/components/contact/`), with its copy in `src/content/contact.ts`. Every "Book a demo" and "Book a call" button leads there. The form asks for name and work email, and optionally which services the visitor is interested in (any number, or none), their team size and a message. It takes the company website from the work email and asks for it only when someone uses a personal address. "Book a call" on a service's page opens `/contact/?service=<id>`, with that service already selected. Old `#book-demo` links forward to the contact page. Set `demoUrl` in `src/brand.ts` to send every "Book a demo" and "Book a call" button to a booking link (for example Calendly) instead.
-- **Contact form:** posts JSON to `/api/contact`, which `worker/index.ts` validates (required fields, email and website format, length limits, services from the list, a hidden honeypot field) and emails through Resend, with reply-to set to the visitor. A contact email's subject names the services picked.
-- **Industries and use cases:** `src/content/industries.ts`. One entry per industry (nine, including ERP testing) feeds both the "Different markets send different signals" explorer and the use cases strip, and gives each industry its own use case page (`/use-cases/<id>/`; links inside the site open it as a panel at `#use-case-<id>`). Each entry holds what we watch in that market and who we help you reach, plus a `useCase`: one company described by what it sells, its specific problem, how we solve it, the signals used and the outcome. There are no client names or results figures; add real ones only once customers approve them. Icons and accent colors are in `src/components/usecases/industryStyle.ts`, the generated artwork in `src/components/usecases/IndustryArt.tsx`, and the icon for each signal is picked in `src/components/signalIcon.ts`.
-- **Careers:** `/careers/` (`src/components/careers/CareersPage.tsx`), with its copy in `src/content/careers.ts`: the kinds of people at Databery, how we work, and the one open role. Applications go by email to `brand.email`.
-- **Blog:** `/blog/` and `/blog/<slug>/` (`src/components/blog/BlogPages.tsx`). Articles are in `src/content/blog.ts`, newest first; add one there and it appears on the blog, in the navbar's Resources menu (the newest), the sitemap and llms.txt.
-- **Navbar:** Home, Services (menu), How it works, Resources (Use cases, FAQ, Blog) and Careers, in `src/components/Navbar.tsx`.
-- **Who we are:** `src/components/About.tsx`. The copy describes the product's approach; add your own story (when and why you started, the team, where you work).
-- **Accounts in the "This is what your active targets look like" carousel:** `src/components/LiveAccounts.tsx`. They show the format of an account brief; the companies and people are invented, and the caption says the names are illustrative.
-- **Company logo on the scan screen:** loaded from Google's public favicon service using the website the visitor typed, with a lettered tile as fallback.
+- **Brand name, positioning, descriptor, email, LinkedIn and booking link:** `src/brand.ts`. Set `demoUrl` to send every booking button to a booking page (for example Calendly) instead of `/contact/`. A service page's button opens `/contact/?service=<id>` with that service already selected.
+- **Services:** all wording is in `src/content/services.ts`:
+  - `services`: one record per service, with name, deck group, the one-line row text, summary, highlights and facts.
+  - `serviceGroups`: the three deck groups.
+  - `serviceDetails`: each service page's content.
+
+  The navbar, footer, contact form, Worker, structured data and llms.txt all read this file.
+- **FAQ:** `src/content/faqs.ts`. Questions marked `home: true` show on the home page. The full list shows on `/services/#faq`.
+- **Blog:** add an article to `src/content/blog.ts`. It appears on the blog, in the sitemap and in llms.txt.
+- **Careers:** `src/content/careers.ts`. Applications go by email to `brand.email`.

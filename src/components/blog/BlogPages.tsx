@@ -1,44 +1,51 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronRight } from 'lucide-react';
-import { demoHref, demoLinkProps } from '../../brand';
+import { ChevronRight } from 'lucide-react';
+import { cta, demoHref, demoLinkProps } from '../../brand';
 import { BLOG_PATH, formatDate, postBySlug, postPath, posts, readingMinutes, type Post } from '../../content/blog';
+import { images, type ImageRecord } from '../../content/images';
 import { serviceById } from '../../content/services';
 import { pathToService } from '../services/links';
-import { PageHeader, Reveal, Section } from '../services/parts';
-import { serviceStyle } from '../services/serviceStyle';
+import { Button, TextLink } from '../ui/Button';
+import Container from '../ui/Container';
+import PaperArt from '../ui/PaperArt';
+import Reveal from '../ui/Reveal';
+import Section from '../ui/Section';
+import SectionHeading from '../ui/SectionHeading';
 
-/** /blog/: every article, newest first. */
+/** The paper-craft art on each category's card header. */
+const categoryImage: Record<Post['category'], ImageRecord> = {
+  'Account intelligence': images.barChartSm,
+  'Market entry': images.findBuyersSm,
+  'Brand and content': images.brandProfileSm,
+};
+
+/** /blog/: every article, newest first, as three-up white cards. */
 export function BlogPage() {
-  const [latest, ...rest] = posts;
   return (
-    <>
-      <PageHeader
-        crumbs={[{ href: '/', label: 'Home' }, { label: 'Blog' }]}
-        kicker="Blog"
-        icon={BookOpen}
-        title="Insights on finding buyers and earning their attention."
-        lead="Practical thinking from our work on account intelligence, market entry and B2B brand building."
-      />
-      <Section>
-        <Reveal>
-          <PostCard post={latest} featured />
-        </Reveal>
-        <ul className="mt-6 grid gap-6 md:grid-cols-2">
-          {rest.map((p, i) => (
-            <li key={p.slug}>
-              <Reveal delay={i * 0.06} className="h-full">
-                <PostCard post={p} />
-              </Reveal>
-            </li>
+    <section aria-labelledby="blog-title" className="bg-paper-halo pb-16 pt-12 md:pb-20 lg:pb-28 lg:pt-20">
+      <Container>
+        <SectionHeading
+          id="blog-title"
+          as="h1"
+          reveal={false}
+          title="Notes on buyers,"
+          emphasis="timing and voice."
+          support="Practical thinking from our work on buying signals, new markets and LinkedIn posts in your voice."
+        />
+        <ul className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          {posts.map((p, i) => (
+            <Reveal as="li" key={p.slug} index={i % 3}>
+              <PostCard post={p} heading="h2" />
+            </Reveal>
           ))}
         </ul>
-      </Section>
-    </>
+      </Container>
+    </section>
   );
 }
 
 function PostMeta({ post, className = '' }: { post: Post; className?: string }) {
   return (
-    <p className={`flex flex-wrap items-center gap-x-2 text-sm text-slate-500 ${className}`}>
+    <p className={`flex flex-wrap items-center gap-x-2 text-small text-ink-muted ${className}`}>
       <time dateTime={post.date}>{formatDate(post.date)}</time>
       <span aria-hidden="true">·</span>
       <span>{readingMinutes(post)} min read</span>
@@ -46,149 +53,156 @@ function PostMeta({ post, className = '' }: { post: Post; className?: string }) 
   );
 }
 
-function PostCard({ post, featured }: { post: Post; featured?: boolean }) {
-  const st = serviceStyle[post.service];
+/** A linked white card: a sand header with the category and its paper-craft art, then the title and meta. */
+function PostCard({ post, heading: Heading }: { post: Post; heading: 'h2' | 'h3' }) {
   return (
     <a
       href={postPath(post.slug)}
-      className={`group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200 transition-shadow duration-300 hover:shadow-[0_30px_60px_-40px_rgba(15,23,42,0.45)] hover:ring-slate-300 ${
-        featured ? 'lg:flex-row' : ''
-      }`}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(18,22,51,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
     >
-      <div
-        aria-hidden="true"
-        className={`relative overflow-hidden bg-slate-950 ${featured ? 'h-48 lg:h-auto lg:w-[42%]' : 'h-40'}`}
-      >
-        <div className="absolute inset-0 opacity-70" style={{ background: `radial-gradient(120% 120% at 0% 0%, ${st.hex}aa, transparent 60%), radial-gradient(100% 100% at 100% 100%, ${st.hex2}88, transparent 60%)` }} />
-        <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:32px_32px]" />
-        <span className="absolute bottom-5 left-6 text-xs font-semibold uppercase tracking-[0.18em] text-white/80">
+      <div className="m-2 flex items-center justify-between rounded-xl bg-paper-sand py-3 pl-4 pr-3">
+        <span className="inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-[13px] font-medium text-ink-soft">
           {post.category}
         </span>
+        <PaperArt image={categoryImage[post.category]} size={72} surface="blend" />
       </div>
-      <div className={`flex flex-1 flex-col ${featured ? 'p-8 sm:p-10' : 'p-7'}`}>
-        <PostMeta post={post} />
-        <h2
-          className={`mt-3 font-bold tracking-tight text-slate-900 group-hover:text-indigo-700 ${
-            featured ? 'text-2xl sm:text-3xl' : 'text-xl'
-          }`}
-        >
+      <div className="flex flex-1 flex-col px-6 pb-6 pt-4 lg:px-7 lg:pb-7">
+        <Heading className="font-display text-[1.375rem] font-bold leading-[1.25] tracking-[-0.01em] text-ink [text-wrap:balance] group-hover:text-berry-700">
           {post.title}
-        </h2>
-        <p className="mt-3 flex-1 leading-relaxed text-slate-600">{post.excerpt}</p>
-        <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-          Read article
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-        </span>
+        </Heading>
+        <PostMeta post={post} className="mt-auto pt-5" />
       </div>
     </a>
   );
 }
 
-/** /blog/<slug>/: one article, then the related service and other articles. */
+/** /blog/<slug>/: one article in a 68ch column, the related service, a closing CTA card and the other articles. */
 export function PostPage({ slug }: { slug: string }) {
   const post = postBySlug(slug);
   if (!post) return null;
   const service = serviceById(post.service)!;
   const others = posts.filter((p) => p.slug !== post.slug);
   return (
-    <article>
-      <header className="px-2 pt-2 sm:px-4 sm:pt-4">
-        <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-[color:var(--hero-bg)] ring-1 ring-indigo-200/70">
-          <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
-            <nav aria-label="Breadcrumb">
-              <ol className="flex flex-wrap items-center gap-1 text-sm text-slate-600">
-                <li>
-                  <a href="/" className="hover:text-slate-900 hover:underline">
-                    Home
-                  </a>
-                </li>
-                <li className="flex items-center gap-1">
-                  <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-slate-400" />
-                  <a href={BLOG_PATH} className="hover:text-slate-900 hover:underline">
-                    Blog
-                  </a>
-                </li>
-              </ol>
-            </nav>
-            <p className="mt-6 text-sm font-semibold uppercase tracking-[0.16em] text-indigo-600">{post.category}</p>
-            <h1 className="mt-3 text-[2.2rem] font-bold leading-[1.08] tracking-[-0.03em] text-slate-900 sm:text-5xl">
-              {post.title}
-            </h1>
-            <p className="mt-5 text-lg leading-relaxed text-slate-700 sm:text-xl">{post.excerpt}</p>
-            <p className="mt-6 text-sm text-slate-600">
-              <span className="font-medium text-slate-800">{post.author}</span>
-              <span aria-hidden="true"> · </span>
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              <span aria-hidden="true"> · </span>
-              {readingMinutes(post)} min read
-            </p>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
-        {post.sections.map((s, i) => (
-          <section key={i} className={i ? 'mt-10' : ''}>
-            {s.heading && <h2 className="text-2xl font-bold tracking-tight text-slate-900">{s.heading}</h2>}
-            {s.paragraphs.map((p) => (
-              <p key={p} className={`text-[1.0625rem] leading-[1.8] text-slate-700 ${s.heading || p !== s.paragraphs[0] ? 'mt-4' : ''}`}>
-                {p}
-              </p>
-            ))}
-            {s.list && (
-              <ul className="mt-5 space-y-3 border-l-2 border-indigo-200 pl-5">
-                {s.list.map((li) => (
-                  <li key={li} className="text-[1.0625rem] leading-relaxed text-slate-700">
-                    {li}
+    <>
+      <article aria-labelledby="post-title" className="bg-paper">
+        <header className="bg-paper-halo pb-10 pt-12 lg:pb-14 lg:pt-20">
+          <Container>
+            <div className="mx-auto max-w-[68ch]">
+              <nav aria-label="Breadcrumb">
+                <ol className="flex flex-wrap items-center gap-1 text-small text-ink-muted">
+                  <li>
+                    <a href="/" className="rounded-sm hover:text-ink hover:underline">
+                      Home
+                    </a>
                   </li>
+                  <li className="flex items-center gap-1">
+                    <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    <a href={BLOG_PATH} className="rounded-sm hover:text-ink hover:underline">
+                      Blog
+                    </a>
+                  </li>
+                </ol>
+              </nav>
+              <span className="mt-6 inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-[13px] font-medium text-ink-soft">
+                {post.category}
+              </span>
+              <h1
+                id="post-title"
+                className="mt-4 font-display text-[clamp(2.125rem,1.6rem+2vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink [text-wrap:balance]"
+              >
+                {post.title}
+              </h1>
+              <p className="hero-in hero-in-lead mt-5 text-lead text-ink-soft">{post.excerpt}</p>
+              <p className="hero-in hero-in-lead mt-5 text-small text-ink-muted">
+                <span className="font-semibold text-ink">{post.author}</span>
+                <span aria-hidden="true"> · </span>
+                <time dateTime={post.date}>{formatDate(post.date)}</time>
+                <span aria-hidden="true"> · </span>
+                {readingMinutes(post)} min read
+              </p>
+            </div>
+          </Container>
+        </header>
+
+        <Container>
+          <div className="mx-auto max-w-[68ch] pb-16 md:pb-20 lg:pb-28">
+            {post.sections.map((s, i) => (
+              <section key={i} className={i ? 'mt-12' : ''}>
+                {s.heading && (
+                  <h2 className="mb-4 font-display text-[1.625rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink sm:text-[1.875rem]">
+                    {s.heading}
+                  </h2>
+                )}
+                {s.paragraphs.map((p, j) => (
+                  <p key={p} className={`text-[1.0625rem] leading-[1.75] text-ink-soft sm:text-[1.125rem] ${j ? 'mt-5' : ''}`}>
+                    {p}
+                  </p>
                 ))}
-              </ul>
-            )}
-          </section>
-        ))}
+                {s.list && (
+                  <ul className="mt-5 space-y-3">
+                    {s.list.map((li) => (
+                      <li key={li} className="flex gap-3.5 text-[1.0625rem] leading-[1.7] text-ink-soft sm:text-[1.125rem]">
+                        <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-berry-700" />
+                        <span>{li}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
 
-        <aside className="mt-14 rounded-3xl bg-slate-950 p-7 text-white sm:p-9">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Related service</p>
-          <h2 className="mt-3 text-2xl font-bold">{service.name}</h2>
-          <p className="mt-2 leading-relaxed text-slate-300">{service.outcome}</p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a
-              href={pathToService(service.id)}
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-slate-900 transition-colors hover:bg-slate-100"
-            >
-              Explore {service.name}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </a>
-            <a
-              href={demoHref}
-              {...demoLinkProps}
-              className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10"
-            >
-              Book a demo
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
-          </div>
-        </aside>
-      </div>
+            <aside aria-labelledby="related-title" className="mt-14 rounded-2xl border border-line bg-white p-6 lg:p-7">
+              <p className="text-label text-berry-700">Related service</p>
+              <h2 id="related-title" className="mt-1.5 font-display text-h3 text-ink">
+                {service.name}
+              </h2>
+              <p className="mt-2 text-body text-ink-soft">{service.line}</p>
+              <TextLink href={pathToService(service.id)} className="mt-4">
+                See what&apos;s included
+              </TextLink>
+            </aside>
 
-      <section className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">More from the blog</h2>
-            <a href={BLOG_PATH} className="group inline-flex items-center gap-1.5 font-semibold text-slate-800">
-              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-              All articles
-            </a>
+            <aside
+              aria-labelledby="post-cta-title"
+              className="bg-ink-glow mt-4 overflow-hidden rounded-3xl p-7 text-white sm:p-9"
+            >
+              <h2 id="post-cta-title" className="font-display text-h2 text-white">
+                Let&apos;s talk.
+              </h2>
+              <p className="mt-3 max-w-[48ch] text-lead text-mist">
+                Tell us what you sell and who you want to reach. We&apos;ll help you decide where to start.
+              </p>
+              <div className="mt-7">
+                <Button href={demoHref} {...demoLinkProps} tone="dark">
+                  {cta.long}
+                </Button>
+              </div>
+            </aside>
           </div>
-          <ul className="mt-8 grid gap-6 md:grid-cols-2">
-            {others.map((p) => (
-              <li key={p.slug}>
-                <PostCard post={p} />
-              </li>
+        </Container>
+      </article>
+
+      {others.length > 0 && (
+        <Section surface="sand" labelledBy="more-title">
+          <SectionHeading
+            id="more-title"
+            title="More from"
+            emphasis="the blog."
+            action={
+              <TextLink href={BLOG_PATH} className="whitespace-nowrap">
+                All articles
+              </TextLink>
+            }
+          />
+          <ul className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+            {others.map((p, i) => (
+              <Reveal as="li" key={p.slug} index={i % 3}>
+                <PostCard post={p} heading="h3" />
+              </Reveal>
             ))}
           </ul>
-        </div>
-      </section>
-    </article>
+        </Section>
+      )}
+    </>
   );
 }

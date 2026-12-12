@@ -7,13 +7,18 @@ import { CAREERS_PATH } from './content/careers';
 import { SERVICES_PATH, type ServiceId } from './content/services';
 import { serviceIdFromPath } from './components/services/links';
 
+/** The use cases index at /use-cases/. Each use case's own page is /use-cases/<id>/ (components/usecases/links.ts). */
+export const USE_CASES_PATH = '/use-cases/';
+
 /**
- * What the address shows. The home page; a use case's page (the home page with that use case open over it); the
+ * What the address shows. The home page; the use cases index at /use-cases/; a use case's page (the use cases index
+ * with that use case open over it); the
  * services overview at /services/; one service at /services/<id>/; the engine at /how-it-works/; the contact
  * page at /contact/; careers at /careers/; the blog at /blog/ and each article at /blog/<slug>/.
  */
 export type View =
   | { kind: 'home' }
+  | { kind: 'use-cases' }
   | { kind: 'use-case'; id: string }
   | { kind: 'services' }
   | { kind: 'service'; id: ServiceId }
@@ -30,6 +35,7 @@ const withSlash = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 export function viewFor(path: string): View {
   const useCase = USE_CASE_PATH.exec(path)?.[1];
   if (useCase) return { kind: 'use-case', id: useCase };
+  if (withSlash(path) === USE_CASES_PATH) return { kind: 'use-cases' };
   if (withSlash(path) === SERVICES_PATH) return { kind: 'services' };
   if (withSlash(path) === ENGINE_PATH) return { kind: 'engine' };
   if (withSlash(path) === CONTACT_PATH) return { kind: 'contact' };

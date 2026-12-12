@@ -1,13 +1,15 @@
 import type { ComponentType } from 'react';
-import { serviceById, type ServiceId, type ServiceLine } from '../../content/services';
-import { OtherServices, ServiceCTA } from './ServiceParts';
+import { serviceById, serviceDetails, type ServiceId } from '../../content/services';
+import FinalCTA from '../FinalCTA';
+import { FactsStrip, ServiceHero, WorksWellWith } from './ServiceParts';
 import AccountMapPage from './pages/AccountMapPage';
 import MarketEntryPage from './pages/MarketEntryPage';
 import ExecutiveContentPage from './pages/ExecutiveContentPage';
 import BrandSocialPage from './pages/BrandSocialPage';
 import CustomEngagementPage from './pages/CustomEngagementPage';
 
-const pages: Record<ServiceId, ComponentType<{ service: ServiceLine }>> = {
+/** Each service's deck content, between the facts strip and "Works well with". */
+const bodies: Record<ServiceId, ComponentType> = {
   'account-map': AccountMapPage,
   'market-entry-program': MarketEntryPage,
   'executive-company-content': ExecutiveContentPage,
@@ -15,28 +17,21 @@ const pages: Record<ServiceId, ComponentType<{ service: ServiceLine }>> = {
   'custom-engagement': CustomEngagementPage,
 };
 
-// Closing words for services where the default would read oddly.
-const closing: Partial<Record<ServiceId, { title: string; text: string }>> = {
-  'custom-engagement': {
-    title: 'Tell us what you need.',
-    text: 'Book a free 30-minute discovery call. If it is within our expertise, you will have a written scope and a fixed quote within 3 working days.',
-  },
-  'market-entry-program': {
-    title: 'Planning your next market?',
-    text: 'Tell us where you want to go. We will show you what the program covers for that region or segment, and when you could have it.',
-  },
-};
-
-/** A service's own page at /services/<id>/: its bespoke sections, the other services and a closing call to action. */
+/**
+ * A service's own page at /services/<id>/ (spec section 9, service page template): hero (paper halo), the ink facts
+ * strip, the service's deck content, "Works well with" (sand) and the FinalCTA (paper).
+ */
 export default function ServicePage({ id }: { id: string }) {
   const service = serviceById(id);
   if (!service) return null;
-  const Page = pages[service.id];
+  const Body = bodies[service.id];
   return (
     <>
-      <Page service={service} />
-      <OtherServices current={service.id} />
-      <ServiceCTA service={service} {...closing[service.id]} />
+      <ServiceHero service={service} />
+      <FactsStrip service={service} />
+      <Body />
+      <WorksWellWith ids={serviceDetails[service.id].related} />
+      <FinalCTA />
     </>
   );
 }

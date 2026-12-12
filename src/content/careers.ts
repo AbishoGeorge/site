@@ -1,64 +1,32 @@
 import { brand } from '../brand';
+import { images, type ImageRecord } from './images';
 
-/** The careers page at /careers/: who works at Databery, how we work, and the one open role. */
+/** The careers page at /careers/: who works at Databery, the one open role and how hiring works. */
 export const CAREERS_PATH = '/careers/';
 
-/** The statement that introduces the team. Words wrapped in *asterisks* get the brand gradient. */
-export const teamStatement =
-  'We are a small team of *passionate* people who are *very* *good* at what they do. Researchers, writers, analysts, strategists and designers who care about getting it right, and who treat every client’s goal as their *own.*';
-
-/** The crafts on the team, for the moving strip under the page header. */
-export const disciplines = [
-  'Research',
-  'Data',
-  'Writing',
-  'Brand strategy',
-  'Design',
-  'Content',
-  'Client partnership',
-  'Market analysis',
+/** The deck's About sentences (slide 2), used as the body of "A small team that checks its work." */
+export const teamAbout = [
+  `${brand.tm} is a Bengaluru-based market intelligence and content firm working with B2B companies in India.`,
+  'Our researchers verify every signal, source and contact, and our writers turn your expertise into posts in your voice.',
 ];
 
-/** The kinds of people on the team. `tag` is the short craft name shown on each card. */
-export const people = [
+/** The kinds of people on the team, each with its paper-craft tile. Titles are also printed in llms.txt. */
+export const people: { title: string; text: string; image: ImageRecord }[] = [
   {
-    tag: 'Research',
     title: 'Researchers who check the source',
-    text: 'They are not satisfied with a headline. They follow every signal back to where it started, date it, and leave it out if it cannot be shown.',
+    text: 'They follow every signal back to where it started, date it, and leave it out if it cannot be shown.',
+    image: images.findBuyersSm,
   },
   {
-    tag: 'Writing',
     title: 'Writers who find the voice',
-    text: 'They listen first. They turn an executive’s experience into posts that sound like that person, and that a buyer would stop to read.',
+    text: 'They listen first, then turn an executive’s experience into posts that sound like that person.',
+    image: images.brandProfileSm,
   },
   {
-    tag: 'Analysis',
     title: 'Analysts who see the pattern',
-    text: 'They look across hundreds of accounts and spot what came before a win. Then they turn it into something a sales team can use on Monday.',
+    text: 'They score each account for fit and timing, so a sales team knows where to start.',
+    image: images.barChartSm,
   },
-  {
-    tag: 'Strategy',
-    title: 'Strategists who think like the buyer',
-    text: 'They ask what the client’s customer is worried about this quarter, and build the work around that answer.',
-  },
-  {
-    tag: 'Design',
-    title: 'Designers who make it clear',
-    text: 'They make research easy to act on and brands look like they mean it, with nothing on the page that does not need to be there.',
-  },
-  {
-    tag: 'Ownership',
-    title: 'People who own the outcome',
-    text: 'Whatever the title, they treat the client’s goal as their own and finish what they start.',
-  },
-];
-
-/** How we work, in a few principles. */
-export const principles = [
-  { title: 'Evidence over opinion', text: 'If we say it, we can show where it came from.' },
-  { title: 'Craft in the details', text: 'A dated source, a sharper sentence, a cleaner chart. Small things add up to trust.' },
-  { title: 'Clients come first', text: 'We measure our work by what it changes for the people who hired us.' },
-  { title: 'Always learning', text: 'Markets move every week. So do we, and we share what we learn with each other.' },
 ];
 
 /** What happens after someone applies. Kept simple and honest: no promised timelines or tasks. */
@@ -86,19 +54,19 @@ export const openRole = {
   id: 'creative-passionate-minds',
   title: 'Creative & Passionate Minds',
   kind: 'Open application',
-  location: 'Remote, worldwide',
+  /** Owner to confirm whether the role is hybrid or remote within India. */
+  location: 'Bengaluru, India',
   type: 'Full-time or freelance',
   summary:
-    'We are always looking for creative, passionate people who are very good at what they do and want to add real value to our company and to our clients. If that sounds like you, we would like to hear from you, whatever your title.',
+    'We are looking for creative, passionate people who want to add real value to our company and to our clients. If that sounds like you, we would like to hear from you, whatever your title.',
   about: [
-    'We help B2B teams find the right buyers and earn their attention. We research the accounts and markets worth a client’s time, and build the LinkedIn and social presence that makes buyers recognise their name.',
-    'This is not a role with a fixed job description. It is an invitation. Tell us what you are best at and how it would make our work, or our clients’ results, better.',
+    `${brand.tm} is a Bengaluru-based market intelligence and content firm working with B2B companies in India. We help sales and marketing teams find the right buyers and write about what matters to them.`,
+    'This is not a role with a fixed job description. It is an invitation. Tell us what you are best at and how it would make our work better.',
   ],
   mightDo: [
-    'Research companies, markets and buying signals, and turn them into clear, sourced insight',
-    'Write content that sounds like a real person and speaks to what buyers actually care about',
-    'Design brand assets, pages and reports that look professional and are easy to act on',
-    'Shape strategy for clients entering new markets or reaching new buyers',
+    'Research companies, markets and buying signals, and link each one to a dated source',
+    'Write LinkedIn posts that sound like a real person and speak to what buyers care about',
+    'Compare competitors on pricing and positioning for clients entering a new market',
     'Bring an idea we have not thought of yet, and make it happen',
   ],
   lookFor: [
@@ -106,13 +74,11 @@ export const openRole = {
     'You care about the details, and about getting it right',
     'You are curious about how businesses buy, sell and grow',
     'You take ownership and finish what you start',
-    'You write clearly and work well with people',
   ],
   offer: [
-    'Work that reaches real clients and changes their results',
+    'Work that clients put in front of their own buyers',
     'Ownership from day one, with room to shape what you do',
-    'Flexible, remote work with a small team that trusts each other',
-    'Colleagues who are very good at what they do, and happy to share it',
+    'Flexible working with a small Bengaluru team that trusts each other',
   ],
   apply: [
     'Your CV or LinkedIn profile',
@@ -122,3 +88,6 @@ export const openRole = {
   /** When the role was posted, for the JobPosting structured data. */
   posted: '2026-12-12',
 };
+
+/** The Apply link: an email to the team with the role in the subject line. */
+export const applyHref = `mailto:${brand.email}?subject=${encodeURIComponent(`Application: ${openRole.title}`)}`;

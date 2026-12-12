@@ -1,18 +1,8 @@
-import { useMemo, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Services from './components/Services';
-import CapabilityBand from './components/CapabilityBand';
-import Statement from './components/Statement';
-import Industries from './components/Industries';
-import LiveAccounts from './components/LiveAccounts';
-import WhatYouGet from './components/WhatYouGet';
-import UseCases from './components/usecases/UseCases';
-import About from './components/About';
-import FAQ from './components/FAQ';
-import FinalCTA from './components/FinalCTA';
 import Footer from './components/Footer';
+import HomePage from './components/home/HomePage';
+import UseCasesIndex from './components/usecases/UseCasesIndex';
 import UseCasePage from './components/usecases/UseCasePage';
 import ServicesPage from './components/services/ServicesPage';
 import ServicePage from './components/services/ServicePage';
@@ -23,13 +13,26 @@ import { BlogPage, PostPage } from './components/blog/BlogPages';
 import { useOldBookingLinks } from './components/contact/legacyLinks';
 import { RouteProvider, storyIdFromPath, viewFor, type View } from './route';
 
+declare global {
+  interface Window {
+    /** Set once React has hydrated; the inline head script in index.html checks it for the reveal fail-safe. */
+    __hydrated?: boolean;
+  }
+}
+
 /**
  * The whole site. `path` is given when the page is rendered to HTML at build time; in the browser it comes from
  * the address bar, so both render the same page and React can take over the prerendered HTML.
+ *
+ * Layout: the fixed 72 px Navbar, then <main> (which already offsets the navbar with pt-[72px], so page heroes
+ * add their own spacing below it), then the Footer. The use case overlay sits on top of everything.
  */
 export default function App({ path }: { path?: string }) {
   const [current, setCurrent] = useState(() => path ?? window.location.pathname);
   useOldBookingLinks();
+  useEffect(() => {
+    window.__hydrated = true;
+  }, []);
   const route = useMemo(
     () => ({
       path: current,
@@ -44,14 +47,12 @@ export default function App({ path }: { path?: string }) {
   );
   return (
     <RouteProvider value={route}>
-      <MotionConfig reducedMotion="user">
-        <Navbar />
-        <main className="pt-20">
-          <Page view={route.view} />
-        </main>
-        <Footer />
-        <UseCasePage />
-      </MotionConfig>
+      <Navbar />
+      <main id="top" className="pt-[72px]">
+        <Page view={route.view} />
+      </main>
+      <Footer />
+      <UseCasePage />
     </RouteProvider>
   );
 }
@@ -72,22 +73,13 @@ function Page({ view }: { view: View }) {
       return <BlogPage />;
     case 'post':
       return <PostPage key={view.slug} slug={view.slug} />;
+    case 'use-cases':
+      return <UseCasesIndex />;
+    case 'use-case':
+      // A use case's own page: the index behind it, with the use case open over it (UseCasePage). The overlay
+      // carries the page's h1, so the index heading drops to h2.
+      return <UseCasesIndex behindOverlay />;
     default:
-      // The home page; a use case's own page shows it too, with the use case open over it.
-      return (
-        <>
-          <Hero />
-          <CapabilityBand />
-          <Services />
-          <Statement />
-          <Industries />
-          <LiveAccounts />
-          <WhatYouGet />
-          <UseCases />
-          <About />
-          <FAQ />
-          <FinalCTA />
-        </>
-      );
+      return <HomePage />;
   }
 }
