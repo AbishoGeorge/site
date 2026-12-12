@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, FileCheck2, Timer, UsersRound } from 'lucide-react';
 import { brand, demoHref, demoLinkProps } from '../brand';
 import BerryOrb from './BerryOrb';
+import { Aurora, SectionLabel, Spotlight } from './ui/fx';
 
 // What we stand for. Add your own story here when you're ready: when and why you started, the team, where you work.
 const principles = [
@@ -28,16 +29,10 @@ export default function About() {
   return (
     <section id="about" className="scroll-mt-24 px-2 py-10 sm:px-4 sm:py-14">
       <div className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-[#0c0a24] px-6 py-16 text-white sm:px-10 sm:py-24 lg:px-16">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(99,102,241,0.38),transparent)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-56 -right-24 -z-10 h-[560px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(249,115,22,0.16),transparent)]"
-        />
+        <Aurora />
 
         <div className="mx-auto max-w-7xl">
+          <SectionLabel light index="06" label="About us" className="mb-10" />
           <div className="grid items-center gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -46,7 +41,7 @@ export default function About() {
               transition={{ duration: 0.6, ease }}
               className="max-w-3xl"
             >
-              <h2 className="text-4xl font-bold tracking-tight sm:text-6xl">Who we are</h2>
+              <h2 className="font-display text-5xl font-bold tracking-[-0.045em] sm:text-7xl">Who we are</h2>
               <p className="mt-6 text-2xl leading-snug text-slate-200 sm:text-[2rem]">
                 {brand.tm} exists so sales teams can spend their time{' '}
                 <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-orange-300 bg-clip-text font-semibold text-transparent">
@@ -72,13 +67,15 @@ export default function About() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.5, delay: 0.1 + i * 0.08, ease }}
-                className="bg-[#0c0a24]/90 p-6 sm:p-8"
+                className="bg-[#0c0a24]/90"
               >
+                <Spotlight dark className="h-full p-6 sm:p-8">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-950/50">
                   <Icon className="h-6 w-6" />
                 </span>
                 <h3 className="mt-5 text-lg font-semibold">{title}</h3>
                 <p className="mt-1.5 leading-relaxed text-slate-400">{text}</p>
+                </Spotlight>
               </motion.li>
             ))}
           </ul>

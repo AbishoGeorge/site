@@ -5,6 +5,7 @@ import { serviceGroups, services, type ServiceId, type ServiceLine } from '../co
 import { pathToService } from './services/links';
 import { serviceStyle } from './services/serviceStyle';
 import { ease } from './services/presets';
+import { SectionLabel, Spotlight } from './ui/fx';
 import { MiniAccountMap, MiniBrand, MiniCustom, MiniExecutive, MiniMarketEntry } from './services/visuals/MiniVisuals';
 
 const minis: Record<ServiceId, { visual: ComponentType; bg: string }> = {
@@ -21,25 +22,29 @@ const minis: Record<ServiceId, { visual: ComponentType; bg: string }> = {
  */
 export default function Services({ bare }: { bare?: boolean }) {
   return (
-    <section id="services" className="scroll-mt-24 pt-20 sm:pt-28">
+    <section id="services" className="scroll-mt-24 pb-20 pt-16 sm:pb-28 sm:pt-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {!bare && (
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6, ease }}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">Our services</div>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-            Find the right buyers. Earn their attention.
-          </h2>
-          <p className="mt-4 text-lg text-slate-600">
-            Four focused services with clear scopes, and a custom option when you need something different. Use one, or
-            combine them under one plan. We work with B2B teams worldwide.
-          </p>
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6, ease }}
+          >
+            <SectionLabel index="01" label="Our services" />
+            <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:gap-16">
+              <h2 className="font-display text-4xl font-bold leading-[1.04] tracking-[-0.04em] text-slate-900 sm:text-6xl">
+                Find the right buyers.{' '}
+                <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 bg-clip-text text-transparent">
+                  Earn their attention.
+                </span>
+              </h2>
+              <p className="text-lg leading-relaxed text-slate-600">
+                Four focused services with clear scopes, and a custom option when you need something different. Use one,
+                or combine them under one plan. We work with B2B teams worldwide.
+              </p>
+            </div>
+          </motion.div>
         )}
 
         <div className={`space-y-12 sm:space-y-16 ${bare ? '' : 'mt-14'}`}>
@@ -86,9 +91,10 @@ function ServiceCard({ service, delay, wide }: { service: ServiceLine; delay: nu
       transition={{ duration: 0.6, delay, ease }}
       className="h-full"
     >
+      <Spotlight className="h-full rounded-[28px] transition-transform duration-500 hover:-translate-y-1.5">
       <a
         href={pathToService(service.id)}
-        className={`group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_30px_80px_-55px_rgba(49,46,129,0.6)] ring-1 ring-slate-200 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_40px_90px_-45px_rgba(49,46,129,0.55)] hover:ring-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 ${
+        className={`group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_30px_80px_-55px_rgba(49,46,129,0.6)] ring-1 ring-slate-200 transition-all duration-500 hover:shadow-[0_40px_90px_-45px_rgba(49,46,129,0.55)] hover:ring-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500 ${
           wide ? 'md:flex-row-reverse' : ''
         }`}
       >
@@ -131,6 +137,7 @@ function ServiceCard({ service, delay, wide }: { service: ServiceLine; delay: nu
           </span>
         </div>
       </a>
+      </Spotlight>
     </motion.div>
   );
 }

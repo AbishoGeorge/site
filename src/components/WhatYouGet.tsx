@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { BadgeCheck, Banknote, Building2, Link2, Mail, Phone, Sparkles, UserRoundCheck } from 'lucide-react';
+import { SectionLabel } from './ui/fx';
 
 const fade = (delay: number) => ({
   initial: { opacity: 0, y: 18 },
@@ -71,8 +72,9 @@ export default function WhatYouGet() {
   return (
     <section id="what-you-get" className="scroll-mt-24 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div {...fade(0)} className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+        <SectionLabel index="04" label="What you get" />
+        <motion.div {...fade(0)} className="mx-auto mt-12 max-w-3xl text-center">
+          <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-slate-900 sm:text-6xl">
             Every account arrives ready to work.
           </h2>
           <p className="mt-4 text-lg text-slate-600">

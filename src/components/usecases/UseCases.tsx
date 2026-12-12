@@ -4,6 +4,7 @@ import { pathToService } from '../services/links';
 import { IndustryArt } from './IndustryArt';
 import { industryIcon } from './industryStyle';
 import { openUseCase, pathToUseCase } from './links';
+import { SectionLabel } from '../ui/fx';
 
 /** Use case cards running on a loop. Hovering or focusing a card pauses the strip. */
 export default function UseCases() {
@@ -14,10 +15,13 @@ export default function UseCases() {
   const loop = [...half, ...half];
 
   return (
-    <section id="use-cases" className="scroll-mt-24 border-y border-slate-200 bg-slate-50 py-16 sm:py-20">
+    <section id="use-cases" className="scroll-mt-24 border-y border-slate-200 bg-slate-50 py-20 sm:py-24">
+      <div className="mx-auto mb-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionLabel index="05" label="Use cases" />
+      </div>
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-10 gap-y-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">See how it works for teams like yours</h2>
+          <h2 className="font-display text-3xl font-bold tracking-[-0.035em] text-slate-900 sm:text-5xl">See how it works for teams like yours</h2>
           <p className="mt-3 text-slate-600">
             Each story follows one company through one specific problem, and how an {USE_CASE_SERVICE} solves it.
           </p>

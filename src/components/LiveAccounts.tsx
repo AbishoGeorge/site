@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, BadgeCheck, CalendarDays, Mail, MapPin, Send, Zap, type LucideIcon } from 'lucide-react';
 import { pathToService } from './services/links';
+import { Aurora } from './ui/fx';
 
 // Illustrative accounts: invented companies and people, shown to give a feel for the list.
 interface Account {
@@ -113,15 +114,12 @@ export default function LiveAccounts() {
     <section id="live-accounts" className="scroll-mt-24 px-2 pt-2 sm:px-4 sm:pt-4">
       <div
         ref={ref}
-        className="relative mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-slate-950 py-20 sm:py-24"
+        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-slate-950 py-20 sm:py-24"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(148,163,184,0.18)_1px,transparent_1px)] [background-size:24px_24px]"
-        />
+        <Aurora />
 
         <div className="relative mx-auto max-w-3xl px-6 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
+          <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-white sm:text-6xl">
             This is what your active targets look like
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-400">

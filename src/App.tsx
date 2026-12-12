@@ -3,6 +3,8 @@ import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Services from './components/Services';
+import CapabilityBand from './components/CapabilityBand';
+import Statement from './components/Statement';
 import Industries from './components/Industries';
 import LiveAccounts from './components/LiveAccounts';
 import WhatYouGet from './components/WhatYouGet';
@@ -75,7 +77,9 @@ function Page({ view }: { view: View }) {
       return (
         <>
           <Hero />
+          <CapabilityBand />
           <Services />
+          <Statement />
           <Industries />
           <LiveAccounts />
           <WhatYouGet />
