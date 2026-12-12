@@ -188,17 +188,24 @@
 
   /* ---------- venom: a few ropes of particles, drawn as one liquid body ---------- */
   const SEG = 16;
+  // sticky threads: two thick cords, the rest thinning to silk; spread is where each leaves the goo
   const DEF = [
-    { w0: 14, w1: 4.4, spread: 0, snapAt: 1.06, stiff: 120, delay: 0 },
-    { w0: 9, w1: 3.8, spread: -0.65, snapAt: 0.98, stiff: 150, delay: 0.04 },
-    { w0: 9, w1: 3.8, spread: 0.65, snapAt: 0.93, stiff: 145, delay: 0.06 },
-    { w0: 5.5, w1: 3.4, spread: -1, snapAt: 0.84, stiff: 175, delay: 0.09 },
-    { w0: 5.5, w1: 3.4, spread: 1, snapAt: 0.8, stiff: 170, delay: 0.11 },
-    { w0: 5, w1: 3.4, spread: 0.25, snapAt: 0.88, stiff: 180, delay: 0.13 },
+    { w0: 5, w1: 1.2, spread: -0.2, snapAt: 1.06, stiff: 120, delay: 0 },
+    { w0: 4.5, w1: 1.1, spread: 0.3, snapAt: 1.02, stiff: 125, delay: 0.02 },
+    { w0: 3.2, w1: 0.9, spread: -0.6, snapAt: 0.96, stiff: 150, delay: 0.05 },
+    { w0: 3.2, w1: 0.9, spread: 0.7, snapAt: 0.93, stiff: 150, delay: 0.07 },
+    { w0: 3, w1: 0.8, spread: 0.05, snapAt: 0.98, stiff: 140, delay: 0.04 },
+    { w0: 2.2, w1: 0.6, spread: -1, snapAt: 0.84, stiff: 175, delay: 0.1 },
+    { w0: 2.2, w1: 0.6, spread: 1, snapAt: 0.8, stiff: 170, delay: 0.12 },
+    { w0: 2, w1: 0.6, spread: -0.4, snapAt: 0.88, stiff: 180, delay: 0.14 },
+    { w0: 2, w1: 0.6, spread: 0.5, snapAt: 0.86, stiff: 180, delay: 0.16 },
+    { w0: 1.8, w1: 0.55, spread: 0.85, snapAt: 0.78, stiff: 190, delay: 0.18 },
   ];
   const strands = DEF.map((d) => ({
     ...d,
-    curl: rand(-0.45, 0.45),
+    curl: rand(-0.5, 0.5),
+    slack: rand(1.03, 1.2),                  // each sags a little differently
+    bulge: d.spread * rand(550, 900),        // threads bow apart in the middle, like a stretched web
     offX: rand(-2.5, 2.5), offY: rand(-2.5, 2.5),
     x: new Float32Array(SEG + 1), y: new Float32Array(SEG + 1),
     ox: new Float32Array(SEG + 1), oy: new Float32Array(SEG + 1),
@@ -208,6 +215,7 @@
   }));
   const WSUM = strands.reduce((s, st) => s + st.w0, 0);
   const drops = [];
+  const order = strands.map((_, i) => i).sort((i, j) => strands[i].spread - strands[j].spread);
 
   function place(st, x, y) {
     st.x.fill(x); st.y.fill(y); st.ox.fill(x); st.oy.fill(y);
@@ -219,7 +227,7 @@
   function snapStrand(st, quiet, h) {
     if (st.mode === 'off' || st.mode === 'recoil') return;
     st.mode = 'recoil';
-    if (quiet) return;
+    if (quiet || st.w0 < 4) return;
     const k = Math.round(SEG * rand(0.5, 0.62));
     const inv = 1 / Math.max(h, 1e-3);
     for (let j = k + 1; j <= SEG; j += 2) {
@@ -227,7 +235,7 @@
       drops.push({
         x: st.x[j], y: st.y[j],
         vx: (st.x[j] - st.ox[j]) * inv * 0.5, vy: (st.y[j] - st.oy[j]) * inv * 0.5 - 40,
-        r: clamp((st.w1 + (st.w0 - st.w1) * (1 - s)) * 0.42, 2.2, 4.2), life: rand(0.9, 1.3),
+        r: rand(2.2, 3.2), life: rand(0.8, 1.2),
       });
     }
     for (let j = k + 1; j <= SEG; j++) {
@@ -249,10 +257,14 @@
       st.x[SEG] = nx; st.y[SEG] = ny;
     }
     const last = freeTip ? SEG : SEG - 1;
+    const ax = st.x[SEG] - st.x[0], ay = st.y[SEG] - st.y[0], al = Math.hypot(ax, ay) || 1;
+    const bs = clamp(al / 120, 0.5, 1.6);
+    const bx = (-ay / al) * st.bulge * bs * h * h * (freeTip ? 0 : 1), by = (ax / al) * st.bulge * bs * h * h * (freeTip ? 0 : 1);
     for (let j = 1; j <= last; j++) {
       const vx = (st.x[j] - st.ox[j]) * damp * ratio, vy = (st.y[j] - st.oy[j]) * damp * ratio;
       st.ox[j] = st.x[j]; st.oy[j] = st.y[j];
-      st.x[j] += vx; st.y[j] += vy + grav;
+      const b = Math.sin(Math.PI * j / SEG);
+      st.x[j] += vx + bx * b; st.y[j] += vy + grav + by * b;
     }
     const rest = Math.max(st.nat, 0.5) / SEG;
     for (let it = 0; it < 6; it++) {
@@ -298,15 +310,26 @@
     const len = ropeLength(st);
     if (len < 1.5) return 0;
     const m = sample(st);
-    const thin = clamp(Math.sqrt(Math.max(st.nat, 1) / len), 0.45, 1.05);   // stretched goo gets thinner
-    const tip = st.mode === 'recoil' ? 3.2 : st.w1;
+    const thin = clamp(Math.sqrt(Math.max(st.nat, 1) / len), 0.5, 1.05);   // a stretched thread gets thinner
+    const tip = st.mode === 'recoil' ? 0.5 : st.w1;
     for (let k = 0; k < m; k++) {
       const s = k / (m - 1);
-      sw[k] = Math.max(3.2, (tip + (st.w0 - tip) * Math.pow(1 - s, 1.5)) * thin);
+      sw[k] = Math.max(0.55, (tip + (st.w0 - tip) * Math.pow(1 - s, 2.2)) * thin);
     }
     return m;
   }
-  function fillShape(c, m) {
+  // goo where the threads leave the button: wide and soft, so they fuse into one mass before they split
+  const gw = new Float32Array(MAXS);
+  function gooBase(st, m) {
+    // only the first ~24px (less on short strands) is goo
+    let end = 1, acc = 0;
+    const cap = Math.min(24, ropeLength(st) * 0.3);
+    while (end < m - 1 && acc < cap) { acc += Math.hypot(sx[end] - sx[end - 1], sy[end] - sy[end - 1]); end++; }
+    for (let k = 0; k <= end; k++) gw[k] = (st.w0 * 1.4 + 3) * Math.pow(1 - k / end, 1.3) + st.w0 * 0.6;
+    fillShape(g, end + 1, gw);
+  }
+  function fillShape(c, m, wArr = sw) {
+    const sw = wArr;
     c.beginPath();
     for (let pass = 0; pass < 2; pass++) {
       for (let q = 0; q < m; q++) {
@@ -322,21 +345,66 @@
     c.closePath();
     c.fill();
   }
-  // a wet highlight on the side facing the light (above)
-  function shineShape(m, from, to, alpha) {
-    sh.strokeStyle = `rgba(255,255,255,${alpha})`;
-    sh.beginPath();
-    let started = false;
-    for (let k = Math.max(1, Math.floor(m * from)); k < Math.floor(m * to); k++) {
-      const tx = sx[k + 1] - sx[k - 1], ty = sy[k + 1] - sy[k - 1];
-      const tl = Math.hypot(tx, ty) || 1;
-      let nx = -ty / tl, ny = tx / tl;
-      if (ny > 0) { nx = -nx; ny = -ny; }
-      const o = sw[k] * 0.22;
-      const x = sx[k] + nx * o, y = sy[k] + ny * o;
-      if (!started) { sh.moveTo(x, y); started = true; } else sh.lineTo(x, y);
+  /* ---------- web: thin threads strung between neighbouring strands ---------- */
+  const bridges = [];
+  const stubs = [];
+  const live = (st) => st.mode === 'hold' || (st.mode === 'reach' && st.reach > 0.6);
+  function updateWeb(dt) {
+    // new threads form where two strands brush past each other
+    if (state === 'attached') {
+      for (let tries = 0; tries < 3 && bridges.length < 16; tries++) {
+        const o = Math.floor(Math.random() * (order.length - 1));
+        const i = order[o], k = order[o + 1 + (Math.random() < 0.25 && o + 2 < order.length ? 1 : 0)];
+        const A = strands[i], B = strands[k];
+        if (!live(A) || !live(B)) continue;
+        const ja = 3 + Math.floor(Math.random() * (SEG - 5));
+        const jb = clamp(ja + Math.floor(rand(-1, 2)), 2, SEG - 2);
+        const d = Math.hypot(A.x[ja] - B.x[jb], A.y[ja] - B.y[jb]);
+        if (d > 16 || bridges.some((b) => b.a === i && b.b === k && Math.abs(b.ja - ja) < 2)) continue;
+        bridges.push({ a: i, b: k, ja, jb, max: Math.max(d * rand(1.8, 2.6), 24), w: rand(0.5, 0.9) });
+      }
     }
-    sh.stroke();
+    for (let n = bridges.length - 1; n >= 0; n--) {
+      const br = bridges[n], A = strands[br.a], B = strands[br.b];
+      const d = Math.hypot(A.x[br.ja] - B.x[br.jb], A.y[br.ja] - B.y[br.jb]);
+      if (d > br.max || !live(A) || !live(B)) {
+        // it snaps: each end keeps a short drooping stub that shrinks back
+        const ux = (B.x[br.jb] - A.x[br.ja]) / (d || 1), uy = (B.y[br.jb] - A.y[br.ja]) / (d || 1);
+        const len = Math.min(d * 0.4, 18);
+        stubs.push({ s: br.a, j: br.ja, ux, uy, len, life: 0.3, w: br.w });
+        stubs.push({ s: br.b, j: br.jb, ux: -ux, uy: -uy, len, life: 0.3, w: br.w });
+        bridges.splice(n, 1);
+      }
+    }
+    for (let n = stubs.length - 1; n >= 0; n--) {
+      stubs[n].life -= dt;
+      if (stubs[n].life <= 0 || strands[stubs[n].s].mode === 'off') stubs.splice(n, 1);
+    }
+  }
+  function drawWeb() {
+    sh.strokeStyle = INK;
+    for (const br of bridges) {
+      const A = strands[br.a], B = strands[br.b];
+      const x1 = A.x[br.ja], y1 = A.y[br.ja], x2 = B.x[br.jb], y2 = B.y[br.jb];
+      const d = Math.hypot(x2 - x1, y2 - y1);
+      const sag = Math.max(0, 1 - d / br.max) * Math.min(d * 0.35, 9);   // slack threads hang, taut ones go straight
+      sh.lineWidth = br.w * clamp(1.4 - d / br.max, 0.5, 1);
+      sh.beginPath();
+      sh.moveTo(x1, y1);
+      sh.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + sag, x2, y2);
+      sh.stroke();
+    }
+    for (const sb of stubs) {
+      const st = strands[sb.s];
+      const k = sb.life / 0.3;
+      const x = st.x[sb.j], y = st.y[sb.j];
+      const L = sb.len * k;
+      sh.lineWidth = sb.w;
+      sh.beginPath();
+      sh.moveTo(x, y);
+      sh.quadraticCurveTo(x + sb.ux * L * 0.6, y + sb.uy * L * 0.6, x + sb.ux * L * 0.8, y + sb.uy * L * 0.8 + (1 - k) * 8 + 3);
+      sh.stroke();
+    }
   }
 
   /* ---------- state ---------- */
@@ -351,7 +419,7 @@
   const tilt = { rx: 0, vrx: 0, ry: 0, vry: 0 };
 
   function rootOf(st) {
-    const spread = 1 + 8 * amt;
+    const spread = 2 + 14 * amt;
     return { x: a.x - a.nx * 4 - a.ny * st.spread * spread, y: a.y - a.ny * 4 + a.nx * st.spread * spread };
   }
 
@@ -420,11 +488,11 @@
         const arc = reduceMotion ? 0 : Math.sin(Math.PI * clamp(rr, 0, 1)) * st.curl * Math.min(d * 0.3, 45);
         st.t1x = r.x + dx * rr - (dy / d) * arc;
         st.t1y = r.y + dy * rr + (dx / d) * arc;
-        st.nat = Math.hypot(st.t1x - r.x, st.t1y - r.y) * 1.08 + 1;
+        st.nat = Math.hypot(st.t1x - r.x, st.t1y - r.y) * st.slack + 1;
         if (st.t > st.delay + 0.2 && Math.abs(st.reach - 1) < 0.03 && Math.abs(st.reachV) < 1) st.mode = 'hold';
       } else if (st.mode === 'hold') {
         st.t1x = gx; st.t1y = gy;
-        st.nat += (d * 1.12 - st.nat) * Math.min(1, dt * 1.8);   // goo creeps to a new length; a quick pull stretches it
+        st.nat += (d * st.slack - st.nat) * Math.min(1, dt * 1.8);   // goo creeps to a new length; a quick pull stretches it
       } else if (st.mode === 'recoil') {
         st.nat = Math.max(0, st.nat * Math.exp(-dt * 5) - dt * 45);
         if (st.nat < 1.5) { st.mode = 'off'; continue; }
@@ -442,6 +510,7 @@
       for (const st of strands) if (st.mode !== 'off') stepRope(st, h, ratio, f);
     }
     if (n) hPrev = h;
+    updateWeb(dt);
 
     // button: tugged toward the cursor while held, a bounce when it lets go, 3D tilt and a gentle float
     pressAmt += ((ptr.down ? 1 : 0) - pressAmt) * Math.min(1, dt * 20);
@@ -507,7 +576,7 @@
         for (const st of strands) if (st.mode !== 'off') { mx += st.x[3] * st.w0; my += st.y[3] * st.w0; mw += st.w0; }
         if (mw) {
           mx /= mw; my /= mw;
-          const R = 6 + 8 * amt;
+          const R = 4 + 7 * amt;
           g.beginPath();
           g.arc(lerp(a.x, mx, 0.35), lerp(a.y, my, 0.35), R, 0, TAU);
           g.fill();
@@ -517,14 +586,15 @@
         }
       }
 
-      sh.lineWidth = 1.2;
+      sh.fillStyle = INK;
       for (const st of strands) {
         if (st.mode === 'off') continue;
         const m = shapeStrand(st);
         if (!m) continue;
-        fillShape(g, m);
-        if (st === strands[0]) shineShape(m, 0.1, 0.5, 0.22 * amt);
+        gooBase(st, m);
+        fillShape(sh, m);
       }
+      drawWeb();
 
       // goo gripping the cursor
       let hx = 0, hy = 0, hn = 0;
@@ -532,7 +602,7 @@
       if (hn) {
         hx /= hn; hy /= hn;
         g.beginPath();
-        g.arc(hx, hy, 3 + 3 * (hn / strands.length), 0, TAU);
+        g.arc(hx, hy, 3.5 + 2 * (hn / strands.length), 0, TAU);
         g.fill();
       }
     }
