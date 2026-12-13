@@ -49,9 +49,9 @@ export const openRole = {
   id: 'creative-passionate-minds',
   title: 'Creative & Passionate Minds',
   kind: 'Open application',
-  /** Owner to confirm whether the role is hybrid or remote within India. */
   location: 'Bengaluru, India',
-  type: 'Full-time or freelance',
+  /** Full-time only, hybrid: part of the week with the team in Bengaluru. */
+  type: 'Full-time, hybrid',
   summary:
     'Research buyers for sales teams, write posts in an executive’s voice, or bring a skill we do not have yet. The role takes the shape of what you do best.',
   about: [
@@ -73,7 +73,7 @@ export const openRole = {
   offer: [
     'Work that clients put in front of their own buyers',
     'Ownership from day one, with room to shape what you do',
-    'Flexible working with a small Bengaluru team that trusts each other',
+    'Hybrid working with a small Bengaluru team that trusts each other',
   ],
   apply: [
     'Your CV or LinkedIn profile',

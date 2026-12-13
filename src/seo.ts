@@ -332,7 +332,7 @@ function contactPage(): Page {
 }
 
 function careersPage(): Page {
-  const description = `Join ${brand.name} in Bengaluru: researchers who check the source and writers who find the voice. Apply by email.`;
+  const description = `Join ${brand.name} in Bengaluru, full-time and hybrid: researchers who check the source and writers who find the voice. Apply by email.`;
   return {
     path: CAREERS_PATH,
     title: pageTitle('Careers in Bengaluru: do work that matters'),
@@ -353,9 +353,9 @@ function careersPage(): Page {
           .map((t) => `<p>${t}</p>`)
           .join(''),
         datePosted: openRole.posted,
-        employmentType: ['FULL_TIME', 'CONTRACTOR'],
+        employmentType: 'FULL_TIME',
         hiringOrganization: { '@id': `${site}/#organization` },
-        // The role is based in Bengaluru (content/careers.ts openRole.location).
+        // A hybrid role based in Bengaluru (content/careers.ts openRole.location and type).
         jobLocation: { '@type': 'Place', address },
         directApply: false,
         url: `${abs(CAREERS_PATH)}#open-role`,
@@ -778,7 +778,7 @@ ${posts.map((p) => `- [${p.title}](${abs(postPath(p.slug))}): ${p.excerpt}`).joi
 
 ## Careers
 
-One open role: ${openRole.title} (${openRole.kind}, ${openRole.location}). ${openRole.summary} Our people: ${people.map((x) => x.title.toLowerCase()).join('; ')}. Apply at ${abs(CAREERS_PATH)}.
+One open role: ${openRole.title} (${openRole.kind}; ${openRole.type.toLowerCase()}; ${openRole.location}). ${openRole.summary} Our people: ${people.map((x) => x.title.toLowerCase()).join('; ')}. Apply at ${abs(CAREERS_PATH)}.
 
 ## Markets
 

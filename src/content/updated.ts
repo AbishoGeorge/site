@@ -11,7 +11,7 @@ export const pageUpdated = {
   service: '2026-12-12',
   engine: '2026-12-12',
   contact: '2026-12-12',
-  careers: '2026-12-12',
+  careers: '2026-12-13',
   blog: '2026-12-13',
   useCases: '2026-12-12',
   useCase: '2026-12-12',
