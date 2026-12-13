@@ -2,12 +2,8 @@ import { cta, demoHref, demoLinkProps } from '../../brand';
 import { SERVICES_PATH } from '../../content/services';
 import SignalGlobe from '../globe/SignalGlobe';
 import { Button } from '../ui/Button';
-import Chip from '../ui/Chip';
 import Container from '../ui/Container';
 import Swash from '../ui/Swash';
-
-// Two chips, so they sit on one row at every width. "Posts in your voice" is the brand content section's job.
-const proof = ['Every signal dated', 'Verified contacts'];
 
 /**
  * Home hero (spec section 8, home section 1). Ink glow band, copy on the left and the signal globe on the right.
@@ -38,13 +34,6 @@ export default function Hero() {
               See our services
             </Button>
           </div>
-          <ul aria-label="What you get" className="hero-in hero-in-chips mt-8 flex flex-wrap gap-2">
-            {proof.map((c) => (
-              <li key={c}>
-                <Chip tone="dark">{c}</Chip>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className="relative lg:col-span-6">
