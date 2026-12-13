@@ -267,6 +267,188 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
+ * Venom button (components/ui/VenomButton.tsx, driven by ui/venom.ts): a glossy ink-navy capsule lit from above.
+ * The script sets --tx/--ty/--s/--rx/--ry/--gx (float, tug, 3D tilt, glint shift) and --fs/--fo on the floor shadow.
+ * The three full-screen canvases stay hidden until there is venom to draw.
+ * ------------------------------------------------------------------------------------------------------------- */
+
+.venom {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+}
+
+.venom-stage {
+  position: relative;
+  z-index: 3;
+  display: inline-block;
+  perspective: 700px;
+}
+
+.venom-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.venom-front {
+  z-index: 9999;
+}
+
+.venom-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9998;
+  display: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.venom-cursor svg {
+  display: block;
+}
+
+.venom-cursor-mac {
+  filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, 0.4));
+}
+
+html.venom-caught,
+html.venom-caught * {
+  cursor: none !important;
+}
+
+/* Soft shadow on the "floor" under the floating button (a gradient, no filter). */
+.venom-floor {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(11, 16, 48, 0.32), rgba(11, 16, 48, 0.12) 55%, rgba(11, 16, 48, 0));
+  transform: scale(var(--fs, 1));
+  opacity: var(--fo, 1);
+  pointer-events: none;
+}
+
+.venom-btn {
+  --tx: 0px;
+  --ty: 0px;
+  --s: 1;
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 0px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 40px;
+  border-radius: 999px;
+  overflow: hidden;
+  color: #fbf8f3;
+  font-family: 'Manrope Variable', 'Manrope Fallback', system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate3d(var(--tx), var(--ty), 0) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
+  will-change: transform;
+  /* Ink navy, lit from above: bright top rim, deep core, a little floor light bouncing up into the bottom. */
+  background: linear-gradient(180deg, #4a5190 0%, #232a66 20%, #121741 52%, #0b1030 70%, #171d4c 88%, #333a74 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -12px 16px -8px rgba(196, 181, 253, 0.14),
+    inset 14px 0 18px -12px rgba(255, 255, 255, 0.14),
+    inset -14px 0 18px -12px rgba(255, 255, 255, 0.07),
+    0 1px 1px rgba(11, 16, 48, 0.45),
+    0 10px 14px -6px rgba(11, 16, 48, 0.45),
+    0 30px 38px -20px rgba(11, 16, 48, 0.5);
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.12),
+    0 3px 8px rgba(0, 0, 0, 0.6);
+  outline: none;
+}
+
+.venom-btn:focus-visible {
+  box-shadow:
+    0 0 0 3px #fbf8f3,
+    0 0 0 6px #7c3aed,
+    0 22px 30px -14px rgba(11, 16, 48, 0.55);
+}
+
+/* The skin: shapes drift beneath the surface and the gloss ripples over them (drawn by the script). */
+.venom-skin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Curved glint on the left end. */
+.venom-btn::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  width: 22px;
+  height: 44px;
+  border-radius: 50%;
+  border-left: 3px solid rgba(255, 255, 255, 0.32);
+  transform: translateX(calc(var(--gx) * 0.6));
+  pointer-events: none;
+}
+
+/* Hot specular spot. */
+.venom-spec {
+  position: absolute;
+  top: 5px;
+  left: 24%;
+  width: 72px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+  transform: translateX(calc(var(--gx) * 2.4));
+  pointer-events: none;
+}
+
+.venom-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 639px) {
+  .venom-btn {
+    height: 56px;
+    padding: 0 30px;
+    font-size: 17px;
+  }
+  .venom-btn::after {
+    left: 10px;
+    top: 9px;
+    width: 19px;
+    height: 38px;
+  }
+  .venom-spec {
+    width: 58px;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
  * Reduced motion: nothing moves, everything is shown in its final state.
  * ------------------------------------------------------------------------------------------------------------- */
 

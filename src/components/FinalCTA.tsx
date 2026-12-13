@@ -1,14 +1,17 @@
 import { brand, cta, demoHref, demoLinkProps } from '../brand';
 import { images } from '../content/images';
 import Logo from './Logo';
-import { Button, TextLink } from './ui/Button';
+import { ArrowRight } from 'lucide-react';
+import { TextLink } from './ui/Button';
 import Container from './ui/Container';
 import Reveal from './ui/Reveal';
+import VenomButton from './ui/VenomButton';
 
 /**
  * The closing call to action on every page (deck slide 10, spec home section 7): a paper section holding a
  * rounded photo panel (the coffee table, cups at the corners) with "Let's talk." centred in its empty middle.
- * Keeps id="contact" so existing #contact links still land here.
+ * Keeps id="contact" so existing #contact links still land here. The button is the living venom button, the one place
+ * on each page that uses it: with a mouse, strands reach for the cursor and reel it in.
  */
 export default function FinalCTA() {
   const bg = images.coffeeTable;
@@ -39,10 +42,12 @@ export default function FinalCTA() {
             <p className="mx-auto mt-4 max-w-[40ch] text-lead text-ink-soft">
               Tell us what you sell and who you want to reach. We&apos;ll help you decide where to start.
             </p>
-            <div className="mt-8 flex flex-col items-center gap-5">
-              <Button href={demoHref} {...demoLinkProps}>
-                {cta.long}
-              </Button>
+            <div className="mt-9 flex flex-col items-center gap-7">
+              <VenomButton href={demoHref} {...demoLinkProps}>
+                <span className="sm:hidden">{cta.short}</span>
+                <span className="hidden sm:inline">{cta.long}</span>
+                <ArrowRight aria-hidden="true" className="h-5 w-5 text-marigold-300" strokeWidth={2.5} />
+              </VenomButton>
               <TextLink href={`mailto:${brand.email}`} arrow={false}>
                 {brand.email}
               </TextLink>
