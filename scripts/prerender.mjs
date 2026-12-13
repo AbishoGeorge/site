@@ -1,6 +1,6 @@
 // Writes every public page to dist as finished HTML, so search engines, AI tools and anything else that does not
 // run JavaScript gets the full text. In the browser React takes over the same HTML (src/entry-client.tsx).
-// Also writes 404.html, robots.txt, sitemap.xml and llms.txt. Runs after `vite build` and `vite build --ssr`.
+// Also writes 404.html, robots.txt, sitemap.xml, llms.txt and blog/rss.xml. Runs after `vite build` and `vite build --ssr`.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const ssrDir = join(root, 'dist-ssr');
 
-const { render, pages, notFoundPage, headTags, robotsTxt, sitemapXml, llmsTxt } = await import(
+const { render, pages, notFoundPage, headTags, robotsTxt, sitemapXml, llmsTxt, rssXml } = await import(
   pathToFileURL(join(ssrDir, 'entry-server.js')).href
 );
 const template = await readFile(join(dist, 'index.html'), 'utf8');
@@ -49,6 +49,7 @@ console.log('checked dist/index.html: prerendered homepage');
 await writeFile(join(dist, 'robots.txt'), robotsTxt());
 await writeFile(join(dist, 'sitemap.xml'), sitemapXml());
 await writeFile(join(dist, 'llms.txt'), llmsTxt());
-console.log('wrote robots.txt, sitemap.xml, llms.txt');
+await writeFile(join(dist, 'blog', 'rss.xml'), rssXml());
+console.log('wrote robots.txt, sitemap.xml, llms.txt, blog/rss.xml');
 
 await rm(ssrDir, { recursive: true, force: true });

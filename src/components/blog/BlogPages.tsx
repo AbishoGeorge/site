@@ -1,6 +1,16 @@
 import { ChevronRight } from 'lucide-react';
 import { cta, demoHref, demoLinkProps } from '../../brand';
-import { BLOG_PATH, formatDate, postBySlug, postPath, posts, readingMinutes, type Post } from '../../content/blog';
+import {
+  BLOG_PATH,
+  formatDate,
+  postBySlug,
+  postPath,
+  posts,
+  readingMinutes,
+  relatedPosts,
+  sectionId,
+  type Post,
+} from '../../content/blog';
 import { images, type ImageRecord } from '../../content/images';
 import { postCover } from '../../content/postCovers';
 import { serviceById } from '../../content/services';
@@ -10,6 +20,7 @@ import Container from '../ui/Container';
 import PaperArt from '../ui/PaperArt';
 import Photo from '../ui/Photo';
 import Reveal from '../ui/Reveal';
+import RichText from '../ui/RichText';
 import Section from '../ui/Section';
 import SectionHeading from '../ui/SectionHeading';
 
@@ -111,8 +122,10 @@ export function PostPage({ slug }: { slug: string }) {
   const post = postBySlug(slug);
   if (!post) return null;
   const service = serviceById(post.service)!;
-  const others = posts.filter((p) => p.slug !== post.slug);
+  const others = relatedPosts(post);
   const cover = postCover[post.slug];
+  // Articles written with takeaways also get a contents list (the newer, longer guides).
+  const contents = post.tldr ? post.sections.filter((s) => s.heading) : [];
   return (
     <>
       <article aria-labelledby="post-title" className="bg-paper">
@@ -145,6 +158,12 @@ export function PostPage({ slug }: { slug: string }) {
                 <span className="font-semibold text-ink">{post.author}</span>
                 <span aria-hidden="true"> · </span>
                 <time dateTime={post.date}>{formatDate(post.date)}</time>
+                {post.updated && post.updated !== post.date && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+                  </>
+                )}
                 <span aria-hidden="true"> · </span>
                 {readingMinutes(post)} min read
                 <span aria-hidden="true"> · </span>
@@ -165,16 +184,47 @@ export function PostPage({ slug }: { slug: string }) {
 
         <Container>
           <div className="mx-auto max-w-[68ch] pb-16 md:pb-20 lg:pb-28">
+            {post.tldr && (
+              <aside aria-labelledby="tldr-title" className="mb-10 rounded-2xl border border-line bg-white p-6 lg:p-7">
+                <h2 id="tldr-title" className="text-label text-berry-700">
+                  TL;DR
+                </h2>
+                <ul className="mt-3 space-y-2.5">
+                  {post.tldr.map((t) => (
+                    <li key={t} className="flex gap-3 text-body text-ink">
+                      <span aria-hidden="true" className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-400" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
+            {contents.length > 2 && (
+              <nav aria-labelledby="contents-title" className="mb-12 border-l-2 border-line pl-5">
+                <h2 id="contents-title" className="text-label text-ink-muted">
+                  In this article
+                </h2>
+                <ol className="mt-3 space-y-2">
+                  {contents.map((s) => (
+                    <li key={s.heading}>
+                      <a href={`#${sectionId(s.heading!)}`} className="text-body text-ink-soft hover:text-berry-700 hover:underline">
+                        {s.heading}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
             {post.sections.map((s, i) => (
               <section key={i} className={i ? 'mt-12' : ''}>
                 {s.heading && (
-                  <h2 className="mb-4 font-display text-[1.625rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink sm:text-[1.875rem]">
+                  <h2 id={sectionId(s.heading)} className="scroll-mt-24 mb-4 font-display text-[1.625rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-ink sm:text-[1.875rem]">
                     {s.heading}
                   </h2>
                 )}
                 {s.paragraphs.map((p, j) => (
                   <p key={p} className={`text-[1.0625rem] leading-[1.75] text-ink-soft sm:text-[1.125rem] ${j ? 'mt-5' : ''}`}>
-                    {p}
+                    <RichText text={p} />
                   </p>
                 ))}
                 {s.list && (
@@ -182,7 +232,9 @@ export function PostPage({ slug }: { slug: string }) {
                     {s.list.map((li) => (
                       <li key={li} className="flex gap-3.5 text-[1.0625rem] leading-[1.7] text-ink-soft sm:text-[1.125rem]">
                         <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-berry-700" />
-                        <span>{li}</span>
+                        <span>
+                          <RichText text={li} />
+                        </span>
                       </li>
                     ))}
                   </ul>

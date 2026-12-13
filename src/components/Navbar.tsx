@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { BookOpen, ChevronDown, LayoutGrid, Menu, X, type LucideIcon } from 'lucide-react';
+import { BookA, BookOpen, ChevronDown, MessageCircleQuestion, LayoutGrid, Menu, X, type LucideIcon } from 'lucide-react';
 import { cta, demoHref, demoLinkProps } from '../brand';
 import { ENGINE_PATH } from '../content/engine';
 import { BLOG_PATH } from '../content/blog';
 import { CAREERS_PATH } from '../content/careers';
+import { GLOSSARY_PATH } from '../content/glossary';
 import { groupImage } from '../content/images';
 import { SERVICES_PATH, serviceGroups, servicePath, servicesInGroup } from '../content/services';
-import { USE_CASES_PATH, useRoute, type View } from '../route';
+import { FAQ_PATH, USE_CASES_PATH, useRoute, type View } from '../route';
 import Logo from './Logo';
 import { Button, TextLink } from './ui/Button';
 import Container from './ui/Container';
@@ -35,6 +36,8 @@ const pageLink = (view: View): LinkId | undefined => {
     case 'post':
     case 'use-cases':
     case 'use-case':
+    case 'faq':
+    case 'glossary':
       return 'resources';
     case 'careers':
       return 'careers';
@@ -46,6 +49,8 @@ const pageLink = (view: View): LinkId | undefined => {
 const resources: { href: string; label: string; text: string; icon: LucideIcon }[] = [
   { href: BLOG_PATH, label: 'Blog', text: 'Notes on buyers, timing and voice.', icon: BookOpen },
   { href: USE_CASES_PATH, label: 'Use cases', text: 'Example buying signals by industry.', icon: LayoutGrid },
+  { href: FAQ_PATH, label: 'FAQ', text: 'What we do and how a project starts.', icon: MessageCircleQuestion },
+  { href: GLOSSARY_PATH, label: 'Glossary', text: 'B2B sales terms in plain words.', icon: BookA },
 ];
 
 const linkBase =

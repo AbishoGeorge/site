@@ -38,7 +38,7 @@ export default function NotFoundPage() {
             <li key={d.href}>
               <a
                 href={d.href}
-                className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-4 font-semibold text-ink transition-colors hover:border-berry-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+                className="group flex h-full items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-4 font-semibold text-ink transition-colors hover:border-berry-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-berry-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
               >
                 {d.label}
                 <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-berry-700 transition-transform group-hover:translate-x-0.5" />

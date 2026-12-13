@@ -1,7 +1,8 @@
 import { brand, cta } from './brand';
 import { faqs, homeFaqs, servicesFaqs, type Faq } from './content/faqs';
 import { CONTACT_PATH } from './content/contact';
-import { BLOG_PATH, postPath, posts, type Post } from './content/blog';
+import { BLOG_PATH, plainText, postPath, posts, type Post } from './content/blog';
+import { GLOSSARY_PATH, glossary } from './content/glossary';
 import { CAREERS_PATH, openRole, people } from './content/careers';
 import { ENGINE_NAME, ENGINE_PATH, engineSteps, verification } from './content/engine';
 import {
@@ -15,7 +16,7 @@ import {
 } from './content/services';
 import { USE_CASE_SERVICE, stories, type Story } from './content/stories';
 import { pathToUseCase } from './components/usecases/links';
-import { USE_CASES_PATH } from './route';
+import { FAQ_PATH, USE_CASES_PATH } from './route';
 import { pageUpdated } from './content/updated';
 import { postCover } from './content/postCovers';
 import { industryImage } from './components/usecases/industryImage';
@@ -415,6 +416,54 @@ function postPage(p: Post): Page {
   };
 }
 
+function faqPage(): Page {
+  const description = `Answers about ${brand.name}: which service to start with, what each one includes, how a project starts, and what happens if a signal is wrong.`;
+  return {
+    path: FAQ_PATH,
+    title: pageTitle('FAQ: our services and how a project starts'),
+    description: clip(description),
+    lastmod: pageUpdated.faq,
+    jsonLd: [
+      organization,
+      { '@type': 'WebPage', name: 'Frequently asked questions', description },
+      // Every question, from the same list the page shows (content/faqs.ts).
+      faqLd(faqs),
+      breadcrumbs([{ name: 'FAQ', path: FAQ_PATH }]),
+    ],
+  };
+}
+
+function glossaryPage(): Page {
+  const description =
+    'Plain definitions of B2B sales terms: buying signal, trigger event, ideal customer profile, intent data, fit and timing, verified contact and more.';
+  return {
+    path: GLOSSARY_PATH,
+    title: pageTitle('Glossary: B2B sales and buying signal terms'),
+    description: clip(description),
+    lastmod: pageUpdated.glossary,
+    jsonLd: [
+      organization,
+      { '@type': 'WebPage', name: 'Glossary of B2B sales terms', description },
+      {
+        '@type': 'DefinedTermSet',
+        '@id': `${abs(GLOSSARY_PATH)}#terms`,
+        name: `${brand.name} glossary of B2B sales terms`,
+        url: abs(GLOSSARY_PATH),
+        hasDefinedTerm: glossary.map((t) => ({
+          '@type': 'DefinedTerm',
+          '@id': `${abs(GLOSSARY_PATH)}#${t.id}`,
+          name: t.term,
+          ...(t.aka ? { alternateName: t.aka } : {}),
+          description: plainText(t.definition),
+          url: `${abs(GLOSSARY_PATH)}#${t.id}`,
+          inDefinedTermSet: { '@id': `${abs(GLOSSARY_PATH)}#terms` },
+        })),
+      },
+      breadcrumbs([{ name: 'Glossary', path: GLOSSARY_PATH }]),
+    ],
+  };
+}
+
 function caseIndexPage(): Page {
   const description = `Illustrative examples of how an ${USE_CASE_SERVICE} finds accounts with recent buying signals, industry by industry. The companies in them are fictional.`;
   return {
@@ -538,6 +587,8 @@ export const pages: Page[] = [
   careersPage(),
   blogPage(),
   ...posts.map(postPage),
+  faqPage(),
+  glossaryPage(),
   caseIndexPage(),
   ...stories.map(useCasePage),
 ].map(linked);
@@ -560,6 +611,7 @@ export function headTags(page: Page) {
     `<title>${esc(page.title)}</title>`,
     `<meta name="description" content="${esc(page.description)}" />`,
     page.noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${url}" />`,
+    `<link rel="alternate" type="application/rss+xml" title="${brand.name} blog" href="${abs(RSS_PATH)}" />`,
     `<meta property="og:type" content="${page.type ?? 'website'}" />`,
     `<meta property="og:site_name" content="${brand.name}" />`,
     `<meta property="og:title" content="${esc(page.title)}" />`,
@@ -606,6 +658,46 @@ export function robotsTxt() {
     `Sitemap: ${site}/sitemap.xml`,
     '',
   ].join('\n');
+}
+
+/** The blog's RSS feed, written to /blog/rss.xml. */
+export const RSS_PATH = `${BLOG_PATH}rss.xml`;
+
+const rfc822 = (iso: string) => new Date(`${iso}T00:00:00Z`).toUTCString();
+
+/** RSS 2.0: every article, newest first, with its summary and takeaways. */
+export function rssXml() {
+  const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+  const items = sorted
+    .map((p) => {
+      const url = abs(postPath(p.slug));
+      const summary = [p.excerpt, ...(p.tldr ?? []).map((t) => `• ${t}`)].join('\n');
+      return [
+        '    <item>',
+        `      <title>${esc(plain(p.title))}</title>`,
+        `      <link>${url}</link>`,
+        `      <guid isPermaLink="true">${url}</guid>`,
+        `      <pubDate>${rfc822(p.date)}</pubDate>`,
+        `      <category>${esc(p.category)}</category>`,
+        `      <description>${esc(plain(plainText(summary)))}</description>`,
+        '    </item>',
+      ].join('\n');
+    })
+    .join('\n');
+  const newest = sorted.map((p) => p.updated ?? p.date).sort().pop()!;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${brand.name} blog</title>
+    <link>${abs(BLOG_PATH)}</link>
+    <atom:link href="${abs(RSS_PATH)}" rel="self" type="application/rss+xml" />
+    <description>Notes on buying signals, new markets and LinkedIn posts in your voice, from ${brand.name}.</description>
+    <language>en-IN</language>
+    <lastBuildDate>${rfc822(newest)}</lastBuildDate>
+${items}
+  </channel>
+</rss>
+`;
 }
 
 /** Sitemap priority: the home page first, then the services and other main pages, then articles and use cases. */
@@ -665,6 +757,12 @@ ${verification.title} ${verification.text}
 
 ${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join('\n\n')}
 
+## Glossary
+
+Plain definitions of the terms we use ([full glossary](${abs(GLOSSARY_PATH)})):
+
+${glossary.map((t) => `- **${t.term}** ([link](${abs(GLOSSARY_PATH)}#${t.id})): ${plainText(t.definition)}`).join('\n')}
+
 ## Use cases: illustrative examples
 
 These show how an ${USE_CASE_SERVICE} could work in different industries. The companies in them are fictional.
@@ -689,7 +787,8 @@ We work with B2B companies in India, from our base in Bengaluru.
 - [Services](${abs(SERVICES_PATH)})
 ${services.map((sv) => `- [${sv.name}](${abs(servicePath(sv.id))})`).join('\n')}
 - [How it works](${abs(ENGINE_PATH)})
-- [FAQ](${abs(SERVICES_PATH)}#faq)
+- [FAQ](${abs(FAQ_PATH)})
+- [Glossary](${abs(GLOSSARY_PATH)})
 - [Use cases](${abs(USE_CASES_PATH)})
 - [Blog](${abs(BLOG_PATH)})
 - [Careers](${abs(CAREERS_PATH)})

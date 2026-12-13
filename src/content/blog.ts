@@ -1,4 +1,12 @@
 import type { ServiceId } from './services';
+import whatAreBuyingSignals from './posts/what-are-buying-signals';
+import b2bTriggerEvents from './posts/b2b-trigger-events';
+import signalBasedSellingVsIntentData from './posts/signal-based-selling-vs-intent-data';
+import buildAnIcpFromPastWins from './posts/build-an-icp-from-past-wins';
+import nis2DoraSalesTriggers from './posts/nis2-dora-sales-triggers-cybersecurity';
+import firstMessageFromABuyingSignal from './posts/first-message-from-a-buying-signal';
+import choosingAnAccountIntelligenceProvider from './posts/choosing-an-account-intelligence-provider';
+import howManyAccountsSmallOutboundTeam from './posts/how-many-accounts-small-outbound-team';
 
 /**
  * The blog at /blog/, with each article at /blog/<slug>/. Articles are written as plain sections so they can be
@@ -39,7 +47,20 @@ export interface Post {
   sections: PostSection[];
 }
 
+/** Articles kept in their own files under content/posts/, newest first. */
+const filedPosts: Post[] = [
+  whatAreBuyingSignals,
+  b2bTriggerEvents,
+  signalBasedSellingVsIntentData,
+  buildAnIcpFromPastWins,
+  nis2DoraSalesTriggers,
+  firstMessageFromABuyingSignal,
+  choosingAnAccountIntelligenceProvider,
+  howManyAccountsSmallOutboundTeam,
+];
+
 export const posts: Post[] = [
+  ...filedPosts,
   {
     slug: 'what-makes-a-buying-signal-worth-acting-on',
     title: 'What makes a buying signal worth acting on',
@@ -200,10 +221,32 @@ export const posts: Post[] = [
 
 export const postBySlug = (slug: string) => posts.find((p) => p.slug === slug);
 
+/** Matches an inline link written as [anchor text](/path/). */
+export const INLINE_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+
+/** Text with inline links reduced to their anchor text, for structured data, feeds and word counts. */
+export const plainText = (text: string) => text.replace(INLINE_LINK, '$1');
+
+/** Up to three articles to read next: the post's own `related` list, then the newest others. */
+export const relatedPosts = (post: Post, count = 3) => {
+  const picked = (post.related ?? []).map(postBySlug).filter((p): p is Post => !!p && p.slug !== post.slug);
+  const rest = posts.filter((p) => p.slug !== post.slug && !picked.includes(p));
+  return [...picked, ...rest].slice(0, count);
+};
+
+/** The id a section heading gets, for the table of contents. */
+export const sectionId = (heading: string) =>
+  heading
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 /** About 220 words a minute. */
 export const readingMinutes = (p: Post) => {
   const words = p.sections
     .flatMap((s) => [s.heading ?? '', ...s.paragraphs, ...(s.list ?? [])])
+    .map(plainText)
     .join(' ')
     .split(/\s+/).length;
   return Math.max(1, Math.round(words / 220));

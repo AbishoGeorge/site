@@ -25,6 +25,12 @@
 /careers/
   Cache-Control: no-cache
   Cloudflare-CDN-Cache-Control: no-store
+/faq/
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
+/glossary/
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
 /blog/
   Cache-Control: no-cache
   Cloudflare-CDN-Cache-Control: no-store

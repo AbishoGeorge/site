@@ -15,4 +15,6 @@ export const pageUpdated = {
   blog: '2026-12-13',
   useCases: '2026-12-12',
   useCase: '2026-12-12',
+  faq: '2026-12-13',
+  glossary: '2026-12-13',
 } as const;

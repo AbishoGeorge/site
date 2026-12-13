@@ -5,7 +5,8 @@ import { ENGINE_PATH } from '../content/engine';
 import { BLOG_PATH } from '../content/blog';
 import { CAREERS_PATH } from '../content/careers';
 import { servicePath, servicesInGroup } from '../content/services';
-import { USE_CASES_PATH } from '../route';
+import { GLOSSARY_PATH } from '../content/glossary';
+import { FAQ_PATH, USE_CASES_PATH } from '../route';
 import Logo from './Logo';
 import { Button } from './ui/Button';
 import Container from './ui/Container';
@@ -39,6 +40,8 @@ export default function Footer() {
           { href: CAREERS_PATH, label: 'Careers' },
           { href: BLOG_PATH, label: 'Blog' },
           { href: USE_CASES_PATH, label: 'Use cases' },
+          { href: FAQ_PATH, label: 'FAQ' },
+          { href: GLOSSARY_PATH, label: 'Glossary' },
           { href: CONTACT_PATH, label: 'Contact' },
         ],
       },

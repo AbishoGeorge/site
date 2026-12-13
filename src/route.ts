@@ -4,8 +4,12 @@ import { CONTACT_PATH } from './content/contact';
 import { ENGINE_PATH } from './content/engine';
 import { BLOG_PATH, postBySlug } from './content/blog';
 import { CAREERS_PATH } from './content/careers';
+import { GLOSSARY_PATH } from './content/glossary';
 import { SERVICES_PATH, type ServiceId } from './content/services';
 import { serviceIdFromPath } from './components/services/links';
+
+/** Every question in content/faqs.ts, on one page. */
+export const FAQ_PATH = '/faq/';
 
 /** The use cases index at /use-cases/. Each use case's own page is /use-cases/<id>/ (components/usecases/links.ts). */
 export const USE_CASES_PATH = '/use-cases/';
@@ -14,7 +18,7 @@ export const USE_CASES_PATH = '/use-cases/';
  * What the address shows. The home page; the use cases index at /use-cases/; a use case's page (the use cases index
  * with that use case open over it); the
  * services overview at /services/; one service at /services/<id>/; the engine at /how-it-works/; the contact
- * page at /contact/; careers at /careers/; the blog at /blog/ and each article at /blog/<slug>/. Any other address is
+ * page at /contact/; careers at /careers/; the blog at /blog/ and each article at /blog/<slug>/; the FAQ at /faq/ and the glossary at /glossary/. Any other address is
  * 'not-found': the build writes that page to dist/404.html, and Cloudflare serves it for unknown paths.
  */
 export type View =
@@ -28,6 +32,8 @@ export type View =
   | { kind: 'careers' }
   | { kind: 'blog' }
   | { kind: 'post'; slug: string }
+  | { kind: 'faq' }
+  | { kind: 'glossary' }
   | { kind: 'not-found' };
 
 const POST_PATH = /^\/blog\/([^/]+)\/?$/;
@@ -43,6 +49,8 @@ export function viewFor(path: string): View {
   if (withSlash(path) === CONTACT_PATH) return { kind: 'contact' };
   if (withSlash(path) === CAREERS_PATH) return { kind: 'careers' };
   if (withSlash(path) === BLOG_PATH) return { kind: 'blog' };
+  if (withSlash(path) === FAQ_PATH) return { kind: 'faq' };
+  if (withSlash(path) === GLOSSARY_PATH) return { kind: 'glossary' };
   const slug = POST_PATH.exec(path)?.[1];
   if (slug && postBySlug(slug)) return { kind: 'post', slug };
   const service = serviceIdFromPath(path);

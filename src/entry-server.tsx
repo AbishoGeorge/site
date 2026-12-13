@@ -15,4 +15,4 @@ export function render(path: string) {
   );
 }
 
-export { pages, notFoundPage, headTags, robotsTxt, sitemapXml, llmsTxt } from './seo';
+export { pages, notFoundPage, headTags, robotsTxt, sitemapXml, llmsTxt, rssXml } from './seo';
