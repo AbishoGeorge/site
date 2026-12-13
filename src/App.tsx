@@ -9,6 +9,7 @@ import ServicePage from './components/services/ServicePage';
 import EnginePage from './components/services/EnginePage';
 import ContactPage from './components/contact/ContactPage';
 import CareersPage from './components/careers/CareersPage';
+import NotFoundPage from './components/NotFoundPage';
 import { BlogPage, PostPage } from './components/blog/BlogPages';
 import { useOldBookingLinks } from './components/contact/legacyLinks';
 import { RouteProvider, storyIdFromPath, viewFor, type View } from './route';
@@ -75,6 +76,8 @@ function Page({ view }: { view: View }) {
       return <PostPage key={view.slug} slug={view.slug} />;
     case 'use-cases':
       return <UseCasesIndex />;
+    case 'not-found':
+      return <NotFoundPage />;
     case 'use-case':
       // A use case's own page: the index behind it, with the use case open over it (UseCasePage). The overlay
       // carries the page's h1, so the index heading drops to h2.

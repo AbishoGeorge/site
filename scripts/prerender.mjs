@@ -1,6 +1,6 @@
 // Writes every public page to dist as finished HTML, so search engines, AI tools and anything else that does not
 // run JavaScript gets the full text. In the browser React takes over the same HTML (src/entry-client.tsx).
-// Also writes robots.txt, sitemap.xml and llms.txt. Runs after `vite build` and `vite build --ssr`.
+// Also writes 404.html, robots.txt, sitemap.xml and llms.txt. Runs after `vite build` and `vite build --ssr`.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const ssrDir = join(root, 'dist-ssr');
 
-const { render, pages, headTags, robotsTxt, sitemapXml, llmsTxt } = await import(
+const { render, pages, notFoundPage, headTags, robotsTxt, sitemapXml, llmsTxt } = await import(
   pathToFileURL(join(ssrDir, 'entry-server.js')).href
 );
 const template = await readFile(join(dist, 'index.html'), 'utf8');
@@ -24,6 +24,13 @@ for (const page of pages) {
   await writeFile(file, html);
   console.log(`prerendered ${page.path}`);
 }
+
+// The page for unknown addresses. Cloudflare serves dist/404.html with a 404 status (wrangler.jsonc).
+await writeFile(
+  join(dist, '404.html'),
+  template.replace('<!--app-head-->', headTags(notFoundPage)).replace('<!--app-html-->', render(notFoundPage.path))
+);
+console.log('prerendered 404.html');
 
 // The homepage must be the finished page, not the empty app shell Vite writes first: stop the build otherwise, so a
 // shell can never be deployed.
@@ -40,7 +47,7 @@ if (failed.length) throw new Error(`dist/index.html is not the prerendered homep
 console.log('checked dist/index.html: prerendered homepage');
 
 await writeFile(join(dist, 'robots.txt'), robotsTxt());
-await writeFile(join(dist, 'sitemap.xml'), sitemapXml(new Date().toISOString().slice(0, 10)));
+await writeFile(join(dist, 'sitemap.xml'), sitemapXml());
 await writeFile(join(dist, 'llms.txt'), llmsTxt());
 console.log('wrote robots.txt, sitemap.xml, llms.txt');
 

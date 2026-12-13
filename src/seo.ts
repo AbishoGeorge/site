@@ -16,6 +16,7 @@ import {
 import { USE_CASE_SERVICE, stories, type Story } from './content/stories';
 import { pathToUseCase } from './components/usecases/links';
 import { USE_CASES_PATH } from './route';
+import { pageUpdated } from './content/updated';
 // The self-hosted fonts' latin files, preloaded on every page. Vite resolves these to the same hashed /assets/ files
 // that the bundled @font-face rules (imported in src/entry-client.tsx) point to.
 import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
@@ -94,6 +95,10 @@ export interface Page {
   description: string;
   /** Open Graph type: "website" for most pages, "article" for blog posts and use cases. */
   type?: 'website' | 'article';
+  /** When the page's content last changed (YYYY-MM-DD), for the sitemap. */
+  lastmod: string;
+  /** Kept out of the sitemap and marked noindex (the 404 page). */
+  noindex?: boolean;
   jsonLd: object[];
 }
 
@@ -185,6 +190,7 @@ function homePage(): Page {
     path: '/',
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
+    lastmod: pageUpdated.home,
     jsonLd: [
       organization,
       {
@@ -208,6 +214,7 @@ function servicesPage(): Page {
     path: SERVICES_PATH,
     title: pageTitle('Services: find buyers and build your brand'),
     description: SERVICES_DESCRIPTION,
+    lastmod: pageUpdated.services,
     jsonLd: [
       organization,
       {
@@ -239,6 +246,7 @@ function servicePage(s: ServiceLine): Page {
     path,
     title,
     description: clip(meta.description),
+    lastmod: pageUpdated.service,
     jsonLd: [
       organization,
       serviceLd(s),
@@ -266,6 +274,7 @@ function enginePage(): Page {
     path: ENGINE_PATH,
     title: pageTitle(ENGINE_NAME),
     description: clip(description),
+    lastmod: pageUpdated.engine,
     jsonLd: [
       organization,
       {
@@ -291,6 +300,7 @@ function contactPage(): Page {
     path: CONTACT_PATH,
     title: pageTitle(cta.long),
     description: clip(description),
+    lastmod: pageUpdated.contact,
     jsonLd: [
       organization,
       {
@@ -311,6 +321,7 @@ function careersPage(): Page {
     path: CAREERS_PATH,
     title: pageTitle('Careers in Bengaluru: do work that matters'),
     description: clip(description),
+    lastmod: pageUpdated.careers,
     jsonLd: [
       organization,
       {
@@ -344,6 +355,7 @@ function blogPage(): Page {
     path: BLOG_PATH,
     title: pageTitle('Blog: notes on buyers, timing and voice'),
     description: clip(description),
+    lastmod: [pageUpdated.blog, ...posts.map((p) => p.updated ?? p.date)].sort().pop()!,
     jsonLd: [
       organization,
       {
@@ -364,9 +376,10 @@ function postPage(p: Post): Page {
   const path = postPath(p.slug);
   return {
     path,
-    title: pageTitle(p.title),
+    title: pageTitle(p.seoTitle ?? p.title),
     description: clip(p.excerpt),
     type: 'article',
+    lastmod: p.updated ?? p.date,
     jsonLd: [
       organization,
       {
@@ -374,7 +387,7 @@ function postPage(p: Post): Page {
         headline: p.title,
         description: p.excerpt,
         datePublished: p.date,
-        dateModified: p.date,
+        dateModified: p.updated ?? p.date,
         articleSection: p.category,
         inLanguage: 'en-IN',
         author: { '@id': `${site}/#organization` },
@@ -396,6 +409,7 @@ function caseIndexPage(): Page {
     path: USE_CASES_PATH,
     title: pageTitle('Example buying signals by industry'),
     description: clip(description),
+    lastmod: pageUpdated.useCases,
     jsonLd: [
       organization,
       {
@@ -429,6 +443,7 @@ function useCasePage(story: Story): Page {
     title: pageTitle(`Example: ${story.tag} buying signals`),
     description: clip(description),
     type: 'article',
+    lastmod: pageUpdated.useCase,
     jsonLd: [
       organization,
       {
@@ -454,6 +469,16 @@ function useCasePage(story: Story): Page {
     ],
   };
 }
+
+/** Written to dist/404.html, not to a path of its own. */
+export const notFoundPage: Page = {
+  path: '/404/',
+  title: pageTitle('Page not found'),
+  description: 'This page does not exist. Find our services, how we verify accounts, example buying signals, the blog and our contact details from here.',
+  lastmod: pageUpdated.home,
+  noindex: true,
+  jsonLd: [organization],
+};
 
 export const pages: Page[] = [
   homePage(),
@@ -483,12 +508,12 @@ export function headTags(page: Page) {
     `<link rel="preload" href="${interLatin}" as="font" type="font/woff2" crossorigin />`,
     `<title>${esc(page.title)}</title>`,
     `<meta name="description" content="${esc(page.description)}" />`,
-    `<link rel="canonical" href="${url}" />`,
+    page.noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${url}" />`,
     `<meta property="og:type" content="${page.type ?? 'website'}" />`,
     `<meta property="og:site_name" content="${brand.tm}" />`,
     `<meta property="og:title" content="${esc(page.title)}" />`,
     `<meta property="og:description" content="${esc(page.description)}" />`,
-    `<meta property="og:url" content="${url}" />`,
+    ...(page.noindex ? [] : [`<meta property="og:url" content="${url}" />`]),
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
@@ -516,6 +541,9 @@ export function robotsTxt() {
     'Google-Extended',
     'Googlebot',
     'Bingbot',
+    'Applebot',
+    'Applebot-Extended',
+    'CCBot',
   ];
   return [
     '# Search engines and AI tools are welcome to read this site.',
@@ -532,11 +560,13 @@ export function robotsTxt() {
 /** Sitemap priority: the home page first, then the services and other main pages, then articles and use cases. */
 const priority = (p: Page) => (p.path === '/' ? '1.0' : p.type === 'article' ? '0.6' : '0.8');
 
-export function sitemapXml(lastmod: string) {
+/** Every page with the date its content last changed (Page.lastmod), not the build date. */
+export function sitemapXml() {
   const urls = pages
+    .filter((p) => !p.noindex)
     .map(
       (p) =>
-        `  <url>\n    <loc>${abs(p.path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority(p)}</priority>\n  </url>`
+        `  <url>\n    <loc>${abs(p.path)}</loc>\n    <lastmod>${p.lastmod}</lastmod>\n    <priority>${priority(p)}</priority>\n  </url>`
     )
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

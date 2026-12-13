@@ -6,14 +6,15 @@
   "main": "worker/index.ts",
   "assets": {
     // `npm run build` writes every public page to dist as finished HTML (/, /services/, /services/<id>/,
-    // /how-it-works/, /contact/, /use-cases/<id>/), plus robots.txt, sitemap.xml and llms.txt. Panels inside the page open from
+    // /how-it-works/, /contact/, /use-cases/<id>/), plus 404.html, robots.txt, sitemap.xml and llms.txt. Panels inside the page open from
     // the URL hash, so no index.html fallback is needed.
     "directory": "./dist",
     "binding": "ASSETS",
-    // "/" is dist/index.html, "/use-cases/x/" is dist/use-cases/x/index.html. Unknown paths get a plain 404: there is
-    // no single-page-app fallback, so no address can be answered by a stale or empty app shell.
+    // "/" is dist/index.html, "/use-cases/x/" is dist/use-cases/x/index.html. Unknown paths get dist/404.html (the
+    // prerendered "page not found" page) with a 404 status: there is no single-page-app fallback, so no address can
+    // be answered by a stale or empty app shell.
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none",
+    "not_found_handling": "404-page",
     // Only API requests reach the Worker; pages and files are served straight from the assets.
     "run_worker_first": ["/api/*"]
   },

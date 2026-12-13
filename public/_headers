@@ -31,6 +31,8 @@
 /blog/*
   Cache-Control: no-cache
   Cloudflare-CDN-Cache-Control: no-store
+/404.html
+  Cache-Control: no-cache
 /robots.txt
   Cache-Control: no-cache
 /sitemap.xml

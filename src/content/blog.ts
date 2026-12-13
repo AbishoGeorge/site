@@ -7,6 +7,10 @@ import type { ServiceId } from './services';
 export const BLOG_PATH = '/blog/';
 export const postPath = (slug: string) => `${BLOG_PATH}${slug}/`;
 
+/**
+ * Paragraphs and list items are plain text. A link is written inline as [anchor text](/path/) and rendered as an
+ * <a> (components/blog/BlogPages.tsx); structured data and llms.txt get the anchor text only.
+ */
 export interface PostSection {
   heading?: string;
   paragraphs: string[];
@@ -22,6 +26,14 @@ export interface Post {
   /** ISO date. */
   date: string;
   author: string;
+  /** ISO date of the last substantive edit, if after `date`. Shown as "Updated" and used as dateModified. */
+  updated?: string;
+  /** A shorter title for the <title> tag when `title` is too long for 60 characters. */
+  seoTitle?: string;
+  /** Two to four one-line takeaways, shown as a TL;DR box above the article. */
+  tldr?: string[];
+  /** Slugs of the articles to show under "More from the blog", in order. Defaults to the newest others. */
+  related?: string[];
   /** The service the article relates to, linked at its foot. */
   service: ServiceId;
   sections: PostSection[];

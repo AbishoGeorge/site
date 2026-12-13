@@ -14,7 +14,8 @@ export const USE_CASES_PATH = '/use-cases/';
  * What the address shows. The home page; the use cases index at /use-cases/; a use case's page (the use cases index
  * with that use case open over it); the
  * services overview at /services/; one service at /services/<id>/; the engine at /how-it-works/; the contact
- * page at /contact/; careers at /careers/; the blog at /blog/ and each article at /blog/<slug>/.
+ * page at /contact/; careers at /careers/; the blog at /blog/ and each article at /blog/<slug>/. Any other address is
+ * 'not-found': the build writes that page to dist/404.html, and Cloudflare serves it for unknown paths.
  */
 export type View =
   | { kind: 'home' }
@@ -26,7 +27,8 @@ export type View =
   | { kind: 'contact' }
   | { kind: 'careers' }
   | { kind: 'blog' }
-  | { kind: 'post'; slug: string };
+  | { kind: 'post'; slug: string }
+  | { kind: 'not-found' };
 
 const POST_PATH = /^\/blog\/([^/]+)\/?$/;
 
@@ -45,7 +47,8 @@ export function viewFor(path: string): View {
   if (slug && postBySlug(slug)) return { kind: 'post', slug };
   const service = serviceIdFromPath(path);
   if (service) return { kind: 'service', id: service };
-  return { kind: 'home' };
+  if (path === '/' || path === '' || path === '/index.html') return { kind: 'home' };
+  return { kind: 'not-found' };
 }
 
 export interface Route {

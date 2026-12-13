@@ -19,11 +19,13 @@ import PaperArt from './ui/PaperArt';
  * click (Escape and clicking elsewhere close them); phones get a solid full-screen sheet.
  */
 
-type LinkId = 'services' | 'engine' | 'resources' | 'careers';
+type LinkId = 'home' | 'services' | 'engine' | 'resources' | 'careers';
 
 /** The navbar item for the current page, which gets the marigold underline. */
 const pageLink = (view: View): LinkId | undefined => {
   switch (view.kind) {
+    case 'home':
+      return 'home';
     case 'services':
     case 'service':
       return 'services';
@@ -119,6 +121,12 @@ export default function Navbar() {
 
         <ul className="hidden items-center lg:flex" aria-label="Main">
           <li>
+            <a href={onHome ? '#top' : '/'} className={linkClass('home')} aria-current={onHome ? 'page' : undefined}>
+              Home
+              <Underline on={onHome} />
+            </a>
+          </li>
+          <li>
             <Dropdown label="Services" className={linkClass('services')} active={current === 'services'} panelClass="w-[min(880px,calc(100vw-2rem))]">
               {(closeMenu) => <ServicesPanel onNavigate={closeMenu} />}
             </Dropdown>
@@ -189,7 +197,10 @@ export default function Navbar() {
         >
           <Container className="pb-10 pt-4">
             <nav aria-label="Mobile">
-              <a href={SERVICES_PATH} onClick={close} className="block py-3 font-display text-2xl font-bold text-white">
+              <a href={onHome ? '#top' : '/'} onClick={close} className="block py-3 font-display text-2xl font-bold text-white">
+                Home
+              </a>
+              <a href={SERVICES_PATH} onClick={close} className="block border-t border-line-ink py-3 font-display text-2xl font-bold text-white">
                 Services
               </a>
               <div className="space-y-5 border-l border-line-ink pb-4 pl-4">
