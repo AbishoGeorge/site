@@ -370,12 +370,14 @@ export class GlobeEngine {
     c.style.width = `${W}px`;
     c.style.height = `${H}px`;
 
-    // The globe fills its box; when it zooms in, the pin moves up so the card can hang below it.
+    // The globe fills its box; when it zooms in, the pin moves up so the card can hang below it. A phone-width box
+    // is short, so the globe takes more of its width and the pin rises higher to leave room for the card.
+    const narrow = W < 520;
     this.baseX = W / 2;
-    this.baseY = H / 2;
-    this.R0 = Math.min(W, H) * 0.36;
+    this.baseY = narrow ? H * 0.47 : H / 2;
+    this.R0 = narrow ? Math.min(W * 0.42, H * 0.34) : Math.min(W, H) * 0.36;
     this.focusX = W / 2;
-    this.focusY = Math.min(H * 0.3, 190);
+    this.focusY = narrow ? Math.min(H * 0.24, 110) : Math.min(H * 0.3, 190);
     // Resizing the backing store clears it, so repaint now rather than leave a blank frame.
     this.draw();
   }

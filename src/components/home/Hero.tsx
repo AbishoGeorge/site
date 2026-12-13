@@ -17,11 +17,11 @@ const proof = ['Every signal dated', 'Verified contacts'];
 export default function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-ink-glow text-white">
-      <Container className="grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-8 lg:pb-24 lg:pt-20">
+      <Container className="grid items-center gap-6 pb-8 pt-10 sm:gap-10 sm:pb-16 sm:pt-16 lg:grid-cols-12 lg:gap-8 lg:pb-24 lg:pt-20">
         <div className="lg:col-span-6 xl:col-span-6">
-          <h1 id="hero-title" className="font-display text-display text-white xl:text-[3.75rem]">
+          <h1 id="hero-title" className="font-display text-display text-white max-[359px]:text-[2rem] max-[399px]:text-[2.25rem] xl:text-[3.75rem]">
             Know who to reach.{' '}
-            <span className="relative inline-block text-berry-300 sm:whitespace-nowrap">
+            <span className="relative inline-block whitespace-nowrap text-berry-300">
               Know what to say.
               <Swash tone="dark" auto />
             </span>
@@ -54,7 +54,7 @@ export default function Hero() {
             className="pointer-events-none absolute -inset-x-10 -inset-y-10 bg-[radial-gradient(closest-side,rgba(124,58,237,.32),rgba(124,58,237,.08)_55%,transparent)] sm:-inset-x-20"
           />
           {/* The globe stage: the card hangs below the pin, so the stage keeps room under it. */}
-          <div className="hero-in hero-in-card relative mx-auto h-[540px] w-full max-w-[600px] sm:h-[560px] lg:h-[580px]">
+          <div className="hero-in hero-in-card relative mx-auto h-[460px] w-full max-w-[600px] sm:h-[540px] lg:h-[580px]">
             <SignalGlobe />
           </div>
         </div>

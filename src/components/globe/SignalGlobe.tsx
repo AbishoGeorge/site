@@ -139,11 +139,11 @@ function SignalCard({ signal, leaving }: { signal: ExampleSignal; leaving: boole
   return (
     <div
       data-leaving={leaving || undefined}
-      className="globe-card absolute left-0 top-0 w-[min(300px,calc(100vw-48px))] -translate-x-1/2 pt-9"
+      className="globe-card absolute left-0 top-0 w-[min(300px,calc(100vw-40px))] -translate-x-1/2 pt-8 sm:pt-9"
     >
       {/* Leader line from the pin to the card. */}
-      <span className="globe-leader absolute left-1/2 top-3 h-6 w-px origin-top bg-gradient-to-b from-marigold-400 to-marigold-300/40" />
-      <div className="globe-card-body origin-top rounded-2xl bg-white p-4 text-ink shadow-[0_30px_60px_-24px_rgba(0,0,0,.7)] ring-1 ring-black/5">
+      <span className="globe-leader absolute left-1/2 top-3 h-5 w-px sm:h-6 origin-top bg-gradient-to-b from-marigold-400 to-marigold-300/40" />
+      <div className="globe-card-body origin-top rounded-2xl bg-white p-3.5 text-ink sm:p-4 shadow-[0_30px_60px_-24px_rgba(0,0,0,.7)] ring-1 ring-black/5">
         <div className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-marigold-100 text-marigold-700">
             <Icon className="h-4 w-4" />
@@ -152,7 +152,7 @@ function SignalCard({ signal, leaving }: { signal: ExampleSignal; leaving: boole
           <span className="ml-auto text-[11px] text-ink-muted">Example · {signal.age}</span>
         </div>
 
-        <p className="mt-3 font-display text-[15px] font-bold leading-snug">
+        <p className="mt-2.5 font-display text-[15px] font-bold leading-snug sm:mt-3">
           {words.map((w, i) => (
             <span key={i} className="globe-word inline-block" style={{ '--d': `${300 + i * 35}ms` } as CSSProperties}>
               {w}
@@ -170,7 +170,7 @@ function SignalCard({ signal, leaving }: { signal: ExampleSignal; leaving: boole
         <div className="mt-1 text-[11px] text-ink-muted">Source: {signal.source}</div>
 
         {/* Who to reach out to, shown masked as a preview. */}
-        <div className="globe-contact mt-3 rounded-xl bg-berry-50 p-3">
+        <div className="globe-contact mt-2.5 rounded-xl bg-berry-50 p-3 sm:mt-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-berry-700 text-[11px] font-bold text-white">
               {initials(signal.contact.name)}
