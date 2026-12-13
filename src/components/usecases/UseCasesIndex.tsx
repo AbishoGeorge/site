@@ -39,6 +39,8 @@ const parts = [
  * has in common, then the FinalCTA. A plain click on a card opens the use case as a panel over this page; the link
  * itself is the use case's own page, for crawlers and new tabs.
  *
+ * - behindOverlay (images): its pictures stay as sand frames while the use case covers it, and load once the
+ *   panel is closed and this index is the page.
  * - behindOverlay: on a use case's own page (/use-cases/<id>/) this index renders behind the open use case, which
  *   carries the page's h1, so the index heading drops to h2.
  */
@@ -65,6 +67,7 @@ export default function UseCasesIndex({ behindOverlay = false }: { behindOverlay
               image={images.scene12Industries}
               aspect="2/1"
               eager={!behindOverlay}
+              deferred={behindOverlay}
               sizes="(min-width: 1280px) 480px, (min-width: 1024px) 40vw, 100vw"
               className="hero-in hero-in-lead lg:col-span-5"
             />
@@ -94,6 +97,7 @@ export default function UseCasesIndex({ behindOverlay = false }: { behindOverlay
                         alt=""
                         rounded="rounded-xl"
                         sizes="(min-width: 1280px) 384px, (min-width: 768px) 46vw, 100vw"
+                        deferred={behindOverlay}
                         className="m-2"
                       />
                     )}

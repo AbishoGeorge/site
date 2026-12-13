@@ -17,8 +17,26 @@ if (!template.includes('<!--app-head-->') || !template.includes('<!--app-html-->
   throw new Error('dist/index.html is missing the <!--app-head--> or <!--app-html--> placeholder');
 }
 
+/**
+ * The page's LCP image (the one <img fetchpriority="high"> Photo renders for a first-screen image) as a preload link,
+ * with the same srcset and sizes, so the browser starts it alongside the CSS instead of after parsing the body.
+ */
+function imagePreload(body) {
+  const img = body.match(/<img\b[^>]*fetchpriority="high"[^>]*>/)?.[0];
+  if (!img) return '';
+  const attr = (name) => img.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+  const src = attr('src');
+  if (!src) return '';
+  const srcset = attr('srcSet') ?? attr('srcset');
+  const sizes = attr('sizes');
+  return `\n    <link rel="preload" as="image" href="${src}"${srcset ? ` imagesrcset="${srcset}"` : ''}${
+    sizes ? ` imagesizes="${sizes}"` : ''
+  } fetchpriority="high" />`;
+}
+
 for (const page of pages) {
-  const html = template.replace('<!--app-head-->', headTags(page)).replace('<!--app-html-->', render(page.path));
+  const body = render(page.path);
+  const html = template.replace('<!--app-head-->', headTags(page) + imagePreload(body)).replace('<!--app-html-->', body);
   const file = page.path === '/' ? join(dist, 'index.html') : join(dist, page.path, 'index.html');
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, html);

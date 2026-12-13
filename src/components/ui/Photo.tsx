@@ -21,6 +21,8 @@ const aspectClass = {
  * - eager: only for an image in the first screen (also sets fetchpriority="high" unless priority is false). Default lazy.
  * - priority: set false for an eager image that is not the page's LCP image (no fetchpriority="high").
  * - alt: defaults to the record's alt; pass "" if decorative.
+ * - deferred: render only the sand frame, without the image (for content hidden under an open panel, so it costs no
+ *   download until it can be seen).
  * - sizes: the sizes attribute, used when the record has a half-size `srcSm` (then a srcset is emitted). Defaults to a
  *   conservative guess for a column image; pass the real layout width where you know it.
  */
@@ -35,6 +37,7 @@ export default function Photo({
   className = '',
   imgClassName = '',
   sizes = '(min-width: 1024px) 40vw, 100vw',
+  deferred = false,
 }: {
   image: ImageRecord;
   aspect?: keyof typeof aspectClass;
@@ -46,21 +49,24 @@ export default function Photo({
   className?: string;
   imgClassName?: string;
   sizes?: string;
+  deferred?: boolean;
 }) {
   return (
     <div className={`relative overflow-hidden bg-paper-sand ring-1 ring-black/5 ${rounded} ${aspectClass[aspect]} ${className}`}>
-      <img
-        src={image.src}
-        {...srcSetProps(image, sizes)}
-        width={image.width}
-        height={image.height}
-        alt={alt ?? image.alt}
-        loading={eager ? undefined : 'lazy'}
-        decoding="async"
-        {...(eager && priority ? { fetchpriority: 'high' } : {})}
-        style={position ? { objectPosition: position } : undefined}
-        className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
-      />
+      {!deferred && (
+        <img
+          src={image.src}
+          {...srcSetProps(image, sizes)}
+          width={image.width}
+          height={image.height}
+          alt={alt ?? image.alt}
+          loading={eager ? undefined : 'lazy'}
+          decoding="async"
+          {...(eager && priority ? { fetchpriority: 'high' } : {})}
+          style={position ? { objectPosition: position } : undefined}
+          className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
+        />
+      )}
     </div>
   );
 }

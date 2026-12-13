@@ -12,7 +12,8 @@ import {
   UserRoundPlus,
   type LucideIcon,
 } from 'lucide-react';
-import { GlobeEngine, type GlobePhase } from './GlobeEngine';
+// The engine (with d3-geo, topojson and the world map) is loaded on demand, so it stays out of every page's bundle.
+import type { GlobeEngine, GlobePhase } from './GlobeEngine';
 import { exampleSignals, signalKindLabel, type ExampleSignal, type SignalKind } from './signals';
 
 // The same icon stands for the same kind of signal everywhere on the site.
@@ -56,19 +57,54 @@ export default function SignalGlobe() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = new GlobeEngine({
-      canvas,
-      signals: exampleSignals,
-      onPhase: (p, i) => setView({ phase: p, index: i }),
-      anchor: anchorRef.current,
-      tags: tagRefs.current,
-      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    let engine: GlobeEngine | null = null;
+    let disposed = false;
+    import('./GlobeEngine').then(({ GlobeEngine }) => {
+      if (disposed) return;
+      engine = new GlobeEngine({
+        canvas,
+        signals: exampleSignals,
+        onPhase: (p, i) => setView({ phase: p, index: i }),
+        anchor: anchorRef.current,
+        tags: tagRefs.current,
+        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      });
+      sync();
     });
-    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? engine.start() : engine.stop()));
+    // The first frame is drawn as soon as the map data loads, so the globe is there on arrival. The motion waits
+    // until the visitor first interacts, or 2.5 s after the page has loaded, whichever comes first: the page's own
+    // loading and first input are never queued behind animation frames.
+    let visible = false;
+    let armed = false;
+    const sync = () => (armed && visible ? engine?.start() : engine?.stop());
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
     io.observe(canvas);
+    const wake = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
+    let timer = 0;
+    const arm = () => {
+      if (armed) return;
+      armed = true;
+      window.clearTimeout(timer);
+      wake.forEach((t) => window.removeEventListener(t, arm));
+      window.removeEventListener('load', afterLoad);
+      sync();
+    };
+    const afterLoad = () => {
+      timer = window.setTimeout(arm, 2500);
+    };
+    wake.forEach((t) => window.addEventListener(t, arm, { passive: true }));
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad, { once: true });
     return () => {
       io.disconnect();
-      engine.destroy();
+      window.clearTimeout(timer);
+      wake.forEach((t) => window.removeEventListener(t, arm));
+      window.removeEventListener('load', afterLoad);
+      disposed = true;
+      engine?.destroy();
     };
   }, []);
 

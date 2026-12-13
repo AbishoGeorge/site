@@ -358,7 +358,10 @@ export class GlobeEngine {
     const parent = this.opts.canvas.parentElement ?? this.opts.canvas;
     const W = parent.clientWidth;
     const H = parent.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Narrow screens cap the backing store at 1.5x: the dots are a few pixels across, so extra density adds raster
+    // work on phones without visible gain. The quality governor (start()) can lower it further on slow devices.
+    const cap = W < 520 ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, cap, this.maxDpr);
     if (!W || !H) return;
     if (W === this.W && H === this.H && dpr === this.dpr) return;
     this.W = W;
@@ -382,14 +385,38 @@ export class GlobeEngine {
     this.draw();
   }
 
+  /** Upper bound on the canvas pixel ratio, lowered step by step by the quality governor on slow devices. */
+  private maxDpr = 2;
+
   start() {
     if (this.running || this.disposed) return;
     this.running = true;
     this.last = performance.now();
+    // Quality governor: if the median frame takes longer than 40 ms (under 25 fps) for two seconds running, the
+    // device cannot keep up and each frame blocks input, so render the canvas at a lower pixel ratio. Raster work
+    // scales with pixels: slow phones stay responsive while fast screens keep full detail.
+    const frames: number[] = [];
+    let windowStart = this.last;
+    let slowWindows = 0;
     const loop = (now: number) => {
       if (!this.running) return;
-      const dt = Math.min(0.05, (now - this.last) / 1000);
+      const gap = now - this.last;
+      const dt = Math.min(0.05, gap / 1000);
       this.last = now;
+      frames.push(gap);
+      if (now - windowStart > 1000) {
+        frames.sort((a, b) => a - b);
+        const median = frames[frames.length >> 1];
+        // Two slow seconds in a row, so one hiccup changes nothing. A 30 Hz screen (33 ms a frame) never trips it.
+        slowWindows = median > 40 ? slowWindows + 1 : 0;
+        if (slowWindows >= 2 && this.dpr > 0.75 && !document.hidden) {
+          this.maxDpr = Math.max(0.75, this.dpr - 0.5);
+          slowWindows = 0;
+          this.resize();
+        }
+        frames.length = 0;
+        windowStart = now;
+      }
       this.update(dt);
       this.draw();
       this.raf = requestAnimationFrame(loop);
