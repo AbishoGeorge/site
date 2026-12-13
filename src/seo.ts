@@ -145,11 +145,14 @@ const organization = {
   name: brand.name,
   // TODO(owner): add legalName (the registered company name) and foundingDate once confirmed. Not guessed here.
   url: `${site}/`,
+  // TODO(owner): a square logo file (at least 512 x 512 px, PNG or SVG) at /logo.png would serve search results and
+  // knowledge panels better than the 180 px app icon used here.
   logo: `${site}/apple-touch-icon.png`,
   image: `${site}/og-image.png`,
   slogan: brand.positioning,
   description: ABOUT,
   email: brand.email,
+  // TODO(owner): add each official profile as it exists (Crunchbase, G2, Clutch, X, YouTube). LinkedIn only for now.
   sameAs: [brand.linkedin],
   address,
   areaServed,

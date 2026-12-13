@@ -33,6 +33,10 @@ export interface Post {
   category: 'Account intelligence' | 'Market entry' | 'Build your brand';
   /** ISO date. */
   date: string;
+  /**
+   * Shown on the article. TODO(owner): named authors with a short bio and LinkedIn link would strengthen articles;
+   * until then every article is by "The Databery™ team" and its structured data names the organisation.
+   */
   author: string;
   /** ISO date of the last substantive edit, if after `date`. Shown as "Updated" and used as dateModified. */
   updated?: string;

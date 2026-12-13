@@ -27,6 +27,8 @@ export default function FaqPage() {
             Last updated <time dateTime={pageUpdated.faq}>{formatDate(pageUpdated.faq)}</time>
           </p>
           <div className="max-w-[80ch]">
+            {/* The FAQ rows are h3s (as on the home page), so a hidden h2 keeps the heading order. */}
+            <h2 className="sr-only">All questions</h2>
             <FAQ items={faqs} />
             <p className="mt-8 text-body text-ink-soft">
               New to a term? See the{' '}
