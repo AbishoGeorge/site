@@ -1,6 +1,6 @@
 import { cta, demoHref, demoLinkProps } from '../../brand';
 import { SERVICES_PATH } from '../../content/services';
-import AccountCard from '../AccountCard';
+import SignalGlobe from '../globe/SignalGlobe';
 import { Button } from '../ui/Button';
 import Chip from '../ui/Chip';
 import Container from '../ui/Container';
@@ -10,9 +10,9 @@ import Swash from '../ui/Swash';
 const proof = ['Every signal dated', 'Verified contacts'];
 
 /**
- * Home hero (spec section 8, home section 1). Ink glow band, copy on the left and the deck's worked example on
- * the right. Everything is in the prerendered HTML and visible without JS: the h1 is static (its swash draws on
- * load) and the rest uses the CSS-only .hero-in entrance. No framer, no filters, nothing loops.
+ * Home hero (spec section 8, home section 1). Ink glow band, copy on the left and the signal globe on the right.
+ * The copy is in the prerendered HTML and visible without JS: the h1 is static (its swash draws on load) and the
+ * rest uses the CSS-only .hero-in entrance. The globe is a canvas that only animates while it is on screen.
  */
 export default function Hero() {
   return (
@@ -47,14 +47,15 @@ export default function Hero() {
           </ul>
         </div>
 
-        <div className="relative lg:col-span-6 lg:justify-self-end">
-          {/* A soft static berry glow behind the card: a radial gradient, no filter, no animation. */}
+        <div className="relative lg:col-span-6">
+          {/* A soft static berry glow behind the globe: a radial gradient, no filter, no animation. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-10 -inset-y-16 bg-[radial-gradient(closest-side,rgba(124,58,237,.42),rgba(124,58,237,.12)_55%,transparent)] sm:-inset-x-20"
+            className="pointer-events-none absolute -inset-x-10 -inset-y-10 bg-[radial-gradient(closest-side,rgba(124,58,237,.32),rgba(124,58,237,.08)_55%,transparent)] sm:-inset-x-20"
           />
-          <div className="hero-in hero-in-card relative">
-            <AccountCard animate />
+          {/* The globe stage: the card hangs below the pin, so the stage keeps room under it. */}
+          <div className="hero-in hero-in-card relative mx-auto h-[540px] w-full max-w-[600px] sm:h-[560px] lg:h-[580px]">
+            <SignalGlobe />
           </div>
         </div>
       </Container>

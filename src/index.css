@@ -210,6 +210,63 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
+ * Hero globe (components/globe/SignalGlobe.tsx). The canvas is drawn by GlobeEngine; these animate the HTML around
+ * it: the status label, and the signal card that opens under the pin and closes (data-leaving) before each flight.
+ * ------------------------------------------------------------------------------------------------------------- */
+
+@keyframes globe-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes globe-leader {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes globe-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+}
+
+@keyframes globe-card-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
+.globe-fade {
+  animation: globe-fade 0.3s var(--ease) both;
+}
+
+.globe-leader {
+  animation: globe-leader 0.3s ease-out both;
+}
+
+.globe-card-body {
+  animation: globe-card-in 0.45s var(--ease) 0.1s both;
+}
+
+.globe-word {
+  animation: globe-fade 0.3s var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.globe-contact {
+  animation: globe-fade 0.4s var(--ease) 0.9s both;
+}
+
+.globe-card[data-leaving] {
+  animation: globe-card-out 0.25s ease-in both;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
  * Reduced motion: nothing moves, everything is shown in its final state.
  * ------------------------------------------------------------------------------------------------------------- */
 
