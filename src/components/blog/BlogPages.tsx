@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { cta, demoHref, demoLinkProps } from '../../brand';
 import { BLOG_PATH, formatDate, postBySlug, postPath, posts, readingMinutes, type Post } from '../../content/blog';
 import { images, type ImageRecord } from '../../content/images';
+import { postCover } from '../../content/postCovers';
 import { serviceById } from '../../content/services';
 import { pathToService } from '../services/links';
 import { Button, TextLink } from '../ui/Button';
@@ -19,12 +20,6 @@ const categoryImage: Record<Post['category'], ImageRecord> = {
   'Build your brand': images.brandProfileSm,
 };
 
-/** Each article's cover illustration (3:2): the top of its card and under the byline on the article. */
-const postCover: Record<string, ImageRecord> = {
-  'what-makes-a-buying-signal-worth-acting-on': images.scene13BuyingSignals,
-  'questions-to-answer-before-entering-a-new-market': images.scene14NewMarket,
-  'executive-linkedin-content-that-sounds-like-you': images.scene15ExecutiveVoice,
-};
 
 /** /blog/: every article, newest first, as three-up white cards. */
 export function BlogPage() {

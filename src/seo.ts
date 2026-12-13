@@ -17,6 +17,8 @@ import { USE_CASE_SERVICE, stories, type Story } from './content/stories';
 import { pathToUseCase } from './components/usecases/links';
 import { USE_CASES_PATH } from './route';
 import { pageUpdated } from './content/updated';
+import { postCover } from './content/postCovers';
+import { industryImage } from './components/usecases/industryImage';
 // The self-hosted fonts' latin files, preloaded on every page. Vite resolves these to the same hashed /assets/ files
 // that the bundled @font-face rules (imported in src/entry-client.tsx) point to.
 import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
@@ -36,10 +38,11 @@ const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 155;
 
 /** The deck's About sentence (slide 2), used as the organization's description. */
-const ABOUT = `${brand.tm} is a Bengaluru-based market intelligence and content firm working with B2B companies in India. Our researchers verify every signal, source and contact, and our writers turn your expertise into posts in your voice.`;
+const ABOUT = `${brand.name} is a Bengaluru-based market intelligence and content firm working with B2B companies in India. Our researchers verify every signal, source and contact, and our writers turn your expertise into posts in your voice.`;
 
-export const HOME_TITLE = `${brand.tm} | ${brand.positioning}`;
-const HOME_DESCRIPTION = `${brand.tm} is a Bengaluru-based market intelligence and content firm. Find B2B buyers with recent, dated signals and be the name they already know.`;
+/** The home title leads with the brand, then what we do in the words people search for. */
+export const HOME_TITLE = `${brand.name} | B2B Account Intelligence & Brand Content`;
+const HOME_DESCRIPTION = `${brand.name} is a Bengaluru-based market intelligence and content firm. Find B2B buyers with recent, dated signals and be the name they already know.`;
 
 const SERVICES_DESCRIPTION =
   'Find buyers with Account Map and Market Entry Program. Build your brand with LinkedIn and social posts in your voice. Or plan a custom project with us.';
@@ -104,6 +107,9 @@ export interface Page {
 
 const abs = (path: string) => `${site}${path}`;
 
+/** Drops the ™ sign: search snippets, structured data and llms.txt use the plain name. */
+const plain = (text: string) => text.replace(/\s?™/g, '');
+
 /** Cuts text to at most `max` characters at a word boundary, ending with an ellipsis. */
 function clip(text: string, max = DESCRIPTION_MAX) {
   if (text.length <= max) return text;
@@ -117,11 +123,13 @@ const DANGLING = new Set(
 );
 
 /**
- * "<main> | Databery™". When that would pass 60 characters the brand suffix is dropped, and only a `main` that is
+ * "<main> | Databery". Titles, descriptions and structured data use the plain name: the ™ sign stays in the visible
+ * logo and copy, where people read it, and out of search snippets and AI answers.
+ * When that would pass 60 characters the brand suffix is dropped, and only a `main` that is
  * still too long is shortened at a word boundary.
  */
 function pageTitle(main: string) {
-  const suffix = ` | ${brand.tm}`;
+  const suffix = ` | ${brand.name}`;
   if (main.length + suffix.length <= TITLE_MAX) return main + suffix;
   if (main.length <= TITLE_MAX) return main;
   const words = main.slice(0, TITLE_MAX + 1).split(' ');
@@ -134,7 +142,7 @@ const organization = {
   '@type': 'Organization',
   '@id': `${site}/#organization`,
   name: brand.name,
-  alternateName: brand.tm,
+  // TODO(owner): add legalName (the registered company name) and foundingDate once confirmed. Not guessed here.
   url: `${site}/`,
   logo: `${site}/apple-touch-icon.png`,
   image: `${site}/og-image.png`,
@@ -153,6 +161,19 @@ const organization = {
   },
 };
 
+const website = {
+  '@type': 'WebSite',
+  '@id': `${site}/#website`,
+  url: `${site}/`,
+  name: brand.name,
+  description: `${brand.tagline}. ${brand.positioning}`,
+  inLanguage: 'en-IN',
+  publisher: { '@id': `${site}/#organization` },
+};
+
+/** The use cases were first published on 2 November 2026 (the first commit of content/stories.ts). */
+const USE_CASES_PUBLISHED = '2026-11-02';
+
 const serviceLd = (s: ServiceLine) => ({
   '@type': 'Service',
   '@id': `${abs(servicePath(s.id))}#service`,
@@ -170,8 +191,8 @@ const faqLd = (items: Faq[]) => ({
   '@type': 'FAQPage',
   mainEntity: items.map((f) => ({
     '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
+    name: plain(f.q),
+    acceptedAnswer: { '@type': 'Answer', text: plain(f.a) },
   })),
 });
 
@@ -193,15 +214,6 @@ function homePage(): Page {
     lastmod: pageUpdated.home,
     jsonLd: [
       organization,
-      {
-        '@type': 'WebSite',
-        '@id': `${site}/#website`,
-        url: `${site}/`,
-        name: brand.tm,
-        description: `${brand.tagline}. ${brand.positioning}`,
-        inLanguage: 'en-IN',
-        publisher: { '@id': `${site}/#organization` },
-      },
       ...services.map(serviceLd),
       // Only the questions the home page shows; the full list is on the services overview.
       faqLd(homeFaqs),
@@ -219,7 +231,7 @@ function servicesPage(): Page {
       organization,
       {
         '@type': 'CollectionPage',
-        name: `${brand.tm} services`,
+        name: `${brand.name} services`,
         description: SERVICES_DESCRIPTION,
         url: abs(SERVICES_PATH),
         mainEntity: {
@@ -295,7 +307,7 @@ function enginePage(): Page {
 }
 
 function contactPage(): Page {
-  const description = `Tell us what you sell and who you want to reach, and we'll help you decide where to start. Book a free 30-minute call with ${brand.tm}.`;
+  const description = `Tell us what you sell and who you want to reach, and we'll help you decide where to start. Book a free 30-minute call with ${brand.name}.`;
   return {
     path: CONTACT_PATH,
     title: pageTitle(cta.long),
@@ -316,7 +328,7 @@ function contactPage(): Page {
 }
 
 function careersPage(): Page {
-  const description = `Join ${brand.tm} in Bengaluru: researchers who check the source and writers who find the voice. Apply by email.`;
+  const description = `Join ${brand.name} in Bengaluru: researchers who check the source and writers who find the voice. Apply by email.`;
   return {
     path: CAREERS_PATH,
     title: pageTitle('Careers in Bengaluru: do work that matters'),
@@ -350,7 +362,7 @@ function careersPage(): Page {
 }
 
 function blogPage(): Page {
-  const description = `Notes from ${brand.tm} on buying signals worth acting on, questions to answer before a new market, and LinkedIn posts that sound like you.`;
+  const description = `Notes from ${brand.name} on buying signals worth acting on, questions to answer before a new market, and LinkedIn posts that sound like you.`;
   return {
     path: BLOG_PATH,
     title: pageTitle('Blog: notes on buyers, timing and voice'),
@@ -360,7 +372,7 @@ function blogPage(): Page {
       organization,
       {
         '@type': 'Blog',
-        name: `${brand.tm} blog`,
+        name: `${brand.name} blog`,
         description,
         url: abs(BLOG_PATH),
         inLanguage: 'en-IN',
@@ -393,7 +405,7 @@ function postPage(p: Post): Page {
         author: { '@id': `${site}/#organization` },
         publisher: { '@id': `${site}/#organization` },
         mainEntityOfPage: abs(path),
-        image: `${site}/og-image.png`,
+        image: postCover[p.slug] ? abs(postCover[p.slug].src) : `${site}/og-image.png`,
       },
       breadcrumbs([
         { name: 'Blog', path: BLOG_PATH },
@@ -414,7 +426,7 @@ function caseIndexPage(): Page {
       organization,
       {
         '@type': 'CollectionPage',
-        name: `${brand.tm} use cases`,
+        name: `${brand.name} use cases`,
         description,
         url: abs(USE_CASES_PATH),
         mainEntity: {
@@ -461,6 +473,10 @@ function useCasePage(story: Story): Page {
         author: { '@id': `${site}/#organization` },
         publisher: { '@id': `${site}/#organization` },
         mainEntityOfPage: abs(path),
+        datePublished: USE_CASES_PUBLISHED,
+        dateModified: pageUpdated.useCase,
+        inLanguage: 'en-IN',
+        ...(industryImage[story.id] ? { image: abs(industryImage[story.id].src) } : {}),
       },
       breadcrumbs([
         { name: 'Use cases', path: USE_CASES_PATH },
@@ -480,6 +496,39 @@ export const notFoundPage: Page = {
   jsonLd: [organization],
 };
 
+/** The schema.org types that describe a page itself. */
+const PAGE_TYPES = new Set(['WebPage', 'CollectionPage', 'ContactPage', 'AboutPage', 'ItemPage']);
+
+/**
+ * Ties every page into one graph: the WebSite node on every page, and one page node (WebPage unless the page already
+ * has a more specific one) with an @id, isPartOf the website, its language, dateModified and its breadcrumb.
+ */
+function linked(page: Page): Page {
+  const url = abs(page.path);
+  const nodes = page.jsonLd as Record<string, unknown>[];
+  const crumb = nodes.find((n) => n['@type'] === 'BreadcrumbList');
+  if (crumb) crumb['@id'] = `${url}#breadcrumb`;
+  let pageNode = nodes.find((n) => PAGE_TYPES.has(n['@type'] as string));
+  if (!pageNode) {
+    pageNode = { '@type': 'WebPage', name: page.title, description: page.description };
+    nodes.push(pageNode);
+  }
+  Object.assign(pageNode, {
+    '@id': `${url}#webpage`,
+    url,
+    isPartOf: { '@id': `${site}/#website` },
+    inLanguage: 'en-IN',
+    dateModified: page.lastmod,
+    ...(crumb ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),
+  });
+  if (page.path === '/') pageNode.about = { '@id': `${site}/#organization` };
+  // Articles point at their page.
+  for (const n of nodes) {
+    if (n['@type'] === 'Article' || n['@type'] === 'BlogPosting') n.mainEntityOfPage = { '@id': `${url}#webpage` };
+  }
+  return { ...page, jsonLd: [nodes[0], website, ...nodes.slice(1)] };
+}
+
 export const pages: Page[] = [
   homePage(),
   servicesPage(),
@@ -491,7 +540,7 @@ export const pages: Page[] = [
   ...posts.map(postPage),
   caseIndexPage(),
   ...stories.map(useCasePage),
-];
+].map(linked);
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -499,33 +548,35 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export function headTags(page: Page) {
   const url = abs(page.path);
   const image = `${site}/og-image.png`;
-  const ld = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': page.jsonLd,
-  }).replace(/</g, '\\u003c');
-  return [
+  const ld = plain(
+    JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': page.jsonLd,
+    })
+  ).replace(/</g, '\\u003c');
+  return plain([
     `<link rel="preload" href="${manropeLatin}" as="font" type="font/woff2" crossorigin />`,
     `<link rel="preload" href="${interLatin}" as="font" type="font/woff2" crossorigin />`,
     `<title>${esc(page.title)}</title>`,
     `<meta name="description" content="${esc(page.description)}" />`,
     page.noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${url}" />`,
     `<meta property="og:type" content="${page.type ?? 'website'}" />`,
-    `<meta property="og:site_name" content="${brand.tm}" />`,
+    `<meta property="og:site_name" content="${brand.name}" />`,
     `<meta property="og:title" content="${esc(page.title)}" />`,
     `<meta property="og:description" content="${esc(page.description)}" />`,
     ...(page.noindex ? [] : [`<meta property="og:url" content="${url}" />`]),
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${brand.tm}: ${esc(brand.positioning)} ${esc(brand.tagline)}." />`,
+    `<meta property="og:image:alt" content="${brand.name}: ${esc(brand.positioning)} ${esc(brand.tagline)}." />`,
     `<meta property="og:locale" content="en_IN" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(page.title)}" />`,
     `<meta name="twitter:description" content="${esc(page.description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
-    `<meta name="twitter:image:alt" content="${brand.tm}: ${esc(brand.positioning)} ${esc(brand.tagline)}." />`,
+    `<meta name="twitter:image:alt" content="${brand.name}: ${esc(brand.positioning)} ${esc(brand.tagline)}." />`,
     `<script type="application/ld+json">${ld}</script>`,
-  ].join('\n    ');
+  ].join('\n    '));
 }
 
 export function robotsTxt() {
@@ -573,15 +624,19 @@ export function sitemapXml() {
 }
 
 export function llmsTxt() {
+  return plain(llmsBody());
+}
+
+function llmsBody() {
   const serviceBlock = (s: ServiceLine) =>
     [`### [${s.name}](${abs(servicePath(s.id))})`, '', s.summary, '', ...s.highlights.map((h) => `- ${h}`)].join('\n');
 
   const groupBlock = ({ group, description, ids }: (typeof serviceGroups)[number]) =>
     [`## ${group}`, '', description, '', ids.map((id) => serviceBlock(serviceById(id)!)).join('\n\n')].join('\n');
 
-  return `# ${brand.tm}
+  return `# ${brand.name}
 
-> ${brand.positioning} ${brand.tm}: ${brand.tagline.toLowerCase()}.
+> ${brand.positioning} ${brand.name}: ${brand.tagline.toLowerCase()}.
 
 ${ABOUT}
 
