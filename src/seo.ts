@@ -8,6 +8,7 @@ import { ACCOUNT_MAP_PROCESS, ENGINE_NAME, ENGINE_PATH, engineFaqQuestions, prin
 import {
   SERVICES_PATH,
   serviceById,
+  serviceDetails,
   serviceGroups,
   servicePath,
   services,
@@ -18,6 +19,7 @@ import { USE_CASE_SERVICE, stories, type Story } from './content/stories';
 import { pathToUseCase } from './components/usecases/links';
 import { FAQ_PATH, USE_CASES_PATH } from './route';
 import { pageUpdated } from './content/updated';
+import type { Source } from './content/sources';
 import { postCover } from './content/postCovers';
 import { industryImage } from './components/usecases/industryImage';
 // The self-hosted fonts' latin files, preloaded on every page. Vite resolves these to the same hashed /assets/ files
@@ -38,40 +40,46 @@ const site = brand.siteUrl;
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 155;
 
-/** The deck's About sentence (slide 2), used as the organization's description. */
-const ABOUT = `${brand.name} is a Bengaluru-based market intelligence and content firm working with B2B companies in India. Our researchers verify every signal, source and contact, and our writers turn your expertise into posts in your voice.`;
+/**
+ * The deck's About text (slide 2), used as the organization's description. It opens with the one canonical sentence
+ * (brand.description) that the home meta description, the footer and llms.txt also use.
+ */
+const ABOUT = `${brand.description} Our researchers verify every signal, source and contact, and our writers turn your expertise into posts in your voice.`;
 
 /** The home title leads with the brand, then what we do in the words people search for. */
-export const HOME_TITLE = `${brand.name} | B2B Account Intelligence & Brand Content`;
-const HOME_DESCRIPTION = `${brand.name} is a Bengaluru-based market intelligence and content firm. Find B2B buyers with recent, dated signals and be the name they already know.`;
+export const HOME_TITLE = `${brand.name} | B2B Account Intelligence & Content in India`;
+const HOME_DESCRIPTION = `${brand.description} Find buyers with dated signals and be the name they know.`;
 
 const SERVICES_DESCRIPTION =
   'Find buyers with Account Map and Market Entry Program. Build your brand with posts in your voice and a website that wins buyers. Or plan a custom project.';
 
-/** Hand-written title and meta description for each service page. */
+/**
+ * Hand-written title and meta description for each service page. Each title carries the one search a buyer in India
+ * would type for that service (the keyword map in docs/seo-aeo-geo-plan.md); the page's H1 stays the service name.
+ */
 const serviceMeta: Record<ServiceId, { title: string; description: string }> = {
   'account-map': {
-    title: 'Account Map: accounts with recent buying signals',
+    title: 'Account Map: B2B accounts with buying signals in India',
     description:
       '25 to 50 accounts with recent buying signals, each linked to a dated source and scored for fit and timing, with 3 to 5 verified contacts per account.',
   },
   'market-entry-program': {
-    title: 'Market Entry Program: your plan for a new market',
+    title: 'Market Entry Program: market entry research in India',
     description:
       'Who should you target in a new market? We assess demand and barriers to entry, compare 5 to 8 competitors and give you 50 target accounts.',
   },
   'executive-company-content': {
-    title: 'Executive & Company Content: posts in your voice',
+    title: 'LinkedIn ghostwriting for executives in India',
     description:
       'We interview you for 45 to 60 minutes, then turn your answers into 8 to 12 LinkedIn posts a month in your voice. Every post needs your approval.',
   },
   'brand-social-presence': {
-    title: 'Brand & Social Presence: 12 to 16 posts a month',
+    title: 'Brand & Social Presence: B2B social media posts in India',
     description:
       "We turn buyer questions and product demos into 12 to 16 posts a month for your company's social pages, with a brand guide and a monthly report.",
   },
   'website-search-optimisation': {
-    title: 'Website & Search Optimisation: SEO, AEO and speed',
+    title: 'Website & Search Optimisation: SEO and AEO in India',
     description:
       'A website that turns visits into enquiries: redesign around how buyers choose, SEO for Google, AEO for AI assistants and faster pages on every device.',
   },
@@ -156,6 +164,18 @@ const organization = {
   image: `${site}/og-image.png`,
   slogan: brand.positioning,
   description: ABOUT,
+  // What the company works on, in the words of its six services.
+  knowsAbout: [
+    'Account intelligence',
+    'B2B buying signals',
+    'Market entry research',
+    'Executive LinkedIn content',
+    'B2B social media content',
+    'Website redesign',
+    'Search engine optimisation (SEO)',
+    'Answer engine optimisation (AEO)',
+    'Website performance',
+  ],
   email: brand.email,
   // TODO(owner): add each official profile as it exists (Crunchbase, G2, Clutch, X, YouTube). LinkedIn only for now.
   sameAs: [brand.linkedin],
@@ -194,6 +214,8 @@ const serviceLd = (s: ServiceLine) => ({
   areaServed,
   audience,
   url: abs(servicePath(s.id)),
+  // Deliberately no offers or prices: every engagement is scoped and priced after a free call.
+  isRelatedTo: serviceDetails[s.id].related.map((id) => ({ '@id': `${abs(servicePath(id))}#service` })),
 });
 
 const faqLd = (items: Faq[]) => ({
@@ -233,7 +255,7 @@ function homePage(): Page {
 function servicesPage(): Page {
   return {
     path: SERVICES_PATH,
-    title: pageTitle('Services: find buyers and build your brand'),
+    title: pageTitle('B2B research and content services in India'),
     description: SERVICES_DESCRIPTION,
     lastmod: pageUpdated.services,
     jsonLd: [
@@ -376,6 +398,7 @@ function careersPage(): Page {
           .map((t) => `<p>${t}</p>`)
           .join(''),
         datePosted: openRole.posted,
+        validThrough: `${openRole.closes}T23:59:59+05:30`,
         employmentType: 'FULL_TIME',
         hiringOrganization: { '@id': `${site}/#organization` },
         // A hybrid role based in Bengaluru (content/careers.ts openRole.location and type).
@@ -399,6 +422,7 @@ function blogPage(): Page {
       organization,
       {
         '@type': 'Blog',
+        '@id': `${abs(BLOG_PATH)}#blog`,
         name: `${brand.name} blog`,
         description,
         url: abs(BLOG_PATH),
@@ -429,10 +453,17 @@ function postPage(p: Post): Page {
         dateModified: p.updated ?? p.date,
         articleSection: p.category,
         inLanguage: 'en-IN',
-        author: { '@id': `${site}/#organization` },
+        wordCount: postWords(p),
+        // The byline is "The Databery team", so the author is the organization. When named authors are added, this
+        // becomes a Person node (name, url of an author page, sameAs LinkedIn) and the byline shows their name.
+        author: { '@type': 'Organization', '@id': `${site}/#organization`, name: brand.name, url: `${site}/` },
         publisher: { '@id': `${site}/#organization` },
+        isPartOf: { '@id': `${abs(BLOG_PATH)}#blog` },
+        about: { '@id': `${abs(servicePath(p.service))}#service` },
         mainEntityOfPage: abs(path),
         image: postCover[p.slug] ? abs(postCover[p.slug].src) : `${site}/og-image.png`,
+        // The "Sources and further reading" list shown under the article.
+        ...(p.sources?.length ? { citation: p.sources.map(citation) } : {}),
       },
       breadcrumbs([
         { name: 'Blog', path: BLOG_PATH },
@@ -441,6 +472,18 @@ function postPage(p: Post): Page {
     ],
   };
 }
+
+/** A source the article lists, as a schema.org citation. */
+const citation = (src: Source) => ({ '@type': 'CreativeWork', name: src.name, url: src.url });
+
+/** The article's word count, from the same text the page shows. */
+const postWords = (p: Post) =>
+  p.sections
+    .flatMap((s) => [s.heading ?? '', ...s.paragraphs, ...(s.list ?? [])])
+    .map(plainText)
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
 
 function faqPage(): Page {
   const description = `Answers about ${brand.name}: which service to start with, what each one includes, how a project starts, and what happens if a signal is wrong.`;

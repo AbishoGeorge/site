@@ -142,6 +142,7 @@ function OpenRole() {
     { icon: MapPin, label: 'Location', value: openRole.location },
     { icon: Clock, label: 'Type', value: openRole.type },
     { icon: CalendarDays, label: 'Posted', value: formatDate(openRole.posted) },
+    { icon: CalendarDays, label: 'Open until', value: formatDate(openRole.closes) },
   ];
   return (
     <Section id="open-role" surface="paper" labelledBy="role-title">

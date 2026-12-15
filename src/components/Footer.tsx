@@ -27,6 +27,8 @@ const groupLinks = (group: Parameters<typeof servicesInGroup>[0]): LinkGroup => 
 /**
  * The site footer (spec section 9): ink-950, light logo, the deck positioning line and four link columns. The
  * deck's three service groups all appear: "Plan a custom project" sits under "Find buyers" in the first column.
+ * Column titles are labels, not headings: they would otherwise add the same five headings to every page's outline.
+ * Each link column is a <nav> named after its title, so screen readers can still jump between them.
  */
 export default function Footer() {
   const columns: LinkGroup[][] = [
@@ -55,7 +57,8 @@ export default function Footer() {
           <Logo variant="light" />
           <p className="mt-6 max-w-[18ch] font-display text-2xl font-bold leading-tight text-white">{brand.positioning}</p>
           <p className="mt-4 max-w-[36ch] text-small text-mist">
-            Market intelligence and brand content for B2B companies in India. Based in Bengaluru.
+            {/* The canonical description (brand.description), with the ™ sign people read. */}
+            {brand.description.replace(brand.name, brand.tm)}
           </p>
         </div>
 
@@ -63,8 +66,8 @@ export default function Footer() {
           {columns.map((groups) => (
             <div key={groups[0].title} className="space-y-8">
               {groups.map((c) => (
-                <div key={c.title}>
-                  <h2 className="font-sans text-small font-semibold text-white">{c.title}</h2>
+                <nav key={c.title} aria-label={c.title}>
+                  <p className="font-sans text-small font-semibold text-white">{c.title}</p>
                   <ul className={listClass}>
                     {c.links.map((l) => (
                       <li key={l.href}>
@@ -74,12 +77,12 @@ export default function Footer() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </nav>
               ))}
             </div>
           ))}
           <div>
-            <h2 className="font-sans text-small font-semibold text-white">Get in touch</h2>
+            <p className="font-sans text-small font-semibold text-white">Get in touch</p>
             <ul className={listClass}>
               <li>
                 <a href={`mailto:${brand.email}`} className={`gap-2 ${linkClass}`}>

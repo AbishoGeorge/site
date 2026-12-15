@@ -12,6 +12,12 @@ export const brand = {
   /** The deck positioning line (slide 1). */
   positioning: 'Know who to reach. Know what to say.',
   location: 'Bengaluru, India',
+  /**
+   * THE one-sentence description of the company, used word for word everywhere it is described: structured data,
+   * the home meta description, the footer, llms.txt. Search engines and AI assistants trust a description that is the
+   * same wherever they meet it, so change it here only, and copy it to directory profiles (docs/seo-aeo-geo-plan.md).
+   */
+  description: 'Databery is a Bengaluru-based market intelligence and content firm for B2B companies in India.',
   email: 'abisho@databery.com',
   linkedin: 'https://www.linkedin.com/company/databery/',
   /**

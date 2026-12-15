@@ -36,9 +36,11 @@ export default function FinalCTA() {
           />
           <Reveal className="mx-auto max-w-[34rem] text-center">
             <Logo variant="dark" className="text-[15px]" />
-            <h2 id="contact-title" className="mt-6 font-display text-display text-ink">
+            {/* Not a heading: the same closing panel sits on every page, and a repeated "Let's talk." heading would add
+                nothing to each page's outline. The section is still named by this text (aria-labelledby). */}
+            <p id="contact-title" className="mt-6 font-display text-display text-ink">
               Let&apos;s talk.
-            </h2>
+            </p>
             <p className="mx-auto mt-4 max-w-[40ch] text-lead text-ink-soft">
               Tell us what you sell and who you want to reach. We&apos;ll help you decide where to start.
             </p>

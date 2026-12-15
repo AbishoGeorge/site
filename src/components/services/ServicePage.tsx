@@ -44,12 +44,25 @@ export default function ServicePage({ id }: { id: string }) {
   );
 }
 
+/**
+ * The surface each service body ends on. The FAQ band follows it and must not repeat it (no two identical surfaces
+ * side by side), and "Pairs well with" after the FAQ is sand.
+ */
+const bodyEnds: Record<ServiceId, 'paper' | 'ink-glow'> = {
+  'account-map': 'paper',
+  'market-entry-program': 'paper',
+  'executive-company-content': 'paper',
+  'brand-social-presence': 'paper',
+  'website-search-optimisation': 'ink-glow',
+  'custom-engagement': 'ink-glow',
+};
+
 /** The questions about one service (content/faqs.ts, `service`), when it has any. Also its FAQPage data in seo.ts. */
 function ServiceFAQ({ id }: { id: ServiceId }) {
   const items = faqsForService(id);
   if (!items.length) return null;
   return (
-    <Section id="faq" surface="paper" size="compact" labelledBy="service-faq-title">
+    <Section id="faq" surface={bodyEnds[id] === 'paper' ? 'white' : 'paper'} size="compact" labelledBy="service-faq-title">
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
         <SectionHeading
           id="service-faq-title"

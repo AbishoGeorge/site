@@ -10,8 +10,8 @@ export type Faq = {
    * say it. Still printed in llms.txt.
    */
   notOnServices?: boolean;
-  /** Also shown on that service's own page, with FAQPage structured data there. */
-  service?: ServiceId;
+  /** Also shown on that service's own page (or pages), with FAQPage structured data there. */
+  service?: ServiceId | ServiceId[];
 };
 
 /**
@@ -28,21 +28,25 @@ export const faqs: Faq[] = [
   },
   {
     q: 'What happens if a signal is wrong or an email bounces?',
+    service: 'account-map',
     a: 'We replace incorrect signals and bounced emails free of charge. Every signal links to a dated source, so you can check it yourself.',
     home: true,
   },
   {
     q: 'Can I get new accounts every month?',
+    service: 'account-map',
     a: 'Yes. With the optional monthly refresh, you get 25 to 50 new accounts each month and a weekly update.',
     home: true,
   },
   {
     q: 'Who approves the posts?',
+    service: ['executive-company-content', 'brand-social-presence'],
     a: 'You do. Each post includes one round of revisions and needs your approval. The minimum term for Executive & Company Content is three months.',
     home: true,
   },
   {
     q: "What if I need something that isn't listed?",
+    service: 'custom-engagement',
     a: 'Ask for a Custom Engagement. For a launch in a new market, for example, we can combine market research, a target account list and LinkedIn posts.',
     home: true,
   },
@@ -53,23 +57,34 @@ export const faqs: Faq[] = [
   },
   {
     q: 'How does a project start?',
+    service: ['custom-engagement', 'market-entry-program'],
     a: 'With a free 30-minute call: tell us your goal, audience and deadline. Within 3 working days, if we can help, we send a written scope with a fixed price, delivery dates and milestones.',
   },
   {
     q: 'How is an Account Map different from a lead database?',
+    service: 'account-map',
     a: 'A lead database lists every company that matches a filter. An Account Map gives you 25 to 50 accounts with recent buying signals. We link each signal to a dated source, score each account for fit and timing, and give you 3 to 5 verified contacts per account with a suggested topic based on the signal.',
   },
   {
     q: 'Where do the signals come from?',
+    service: 'account-map',
     a: 'Recent buying signals are events such as new funding or job openings. Each one links to a dated source, such as a company announcement or a careers page, and our researchers verify every signal, source and contact.',
   },
   {
     q: 'What does the Market Entry Program include?',
+    service: 'market-entry-program',
     notOnServices: true,
     a: 'We assess demand and barriers to entry, compare 5 to 8 competitors on pricing and positioning, then recommend target segments, pricing strategies and sales channels. You also get 50 target accounts, each with a buying signal, key contacts and a reason to reach out.',
   },
   {
+    q: 'How much of an executive’s time does Executive & Company Content take?',
+    service: 'executive-company-content',
+    notOnServices: true,
+    a: 'It starts with a 45 to 60-minute interview. After that, the executive reviews the posts written from it: each post includes one round of revisions and needs their approval before it is published.',
+  },
+  {
     q: 'What is included in Brand & Social Presence?',
+    service: 'brand-social-presence',
     a: 'We refresh your profile and cover image and create a one-page brand guide. Then, every month, we plan, write and publish 12 to 16 posts and send a performance report. Logo and brand identity design, community management and customer replies are optional.',
   },
   {
@@ -103,6 +118,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Do you guarantee replies, meetings or sales?',
+    service: ['account-map', 'market-entry-program'],
     a: 'No. We replace incorrect signals and bounced emails free of charge, and every signal links to a dated source. Replies, meetings and sales depend on more than our research, so we do not promise them.',
   },
 ];
@@ -111,7 +127,8 @@ export const faqs: Faq[] = [
 export const homeFaqs = faqs.filter((f) => f.home);
 
 /** The questions shown on one service's own page. */
-export const faqsForService = (id: ServiceId) => faqs.filter((f) => f.service === id);
+export const faqsForService = (id: ServiceId) =>
+  faqs.filter((f) => (Array.isArray(f.service) ? f.service.includes(id) : f.service === id));
 
 /** The questions shown on the services overview (#faq). */
 export const servicesFaqs = faqs.filter((f) => !f.notOnServices);

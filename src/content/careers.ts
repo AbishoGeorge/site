@@ -82,6 +82,12 @@ export const openRole = {
   ],
   /** When the role was posted, for the JobPosting structured data. */
   posted: '2026-12-12',
+  /**
+   * When applications close: shown on the page and given as the JobPosting's validThrough, so the listing drops out
+   * of job search instead of going stale. Set to 90 days after posting (DECISION for the owner: change or extend it
+   * here when the role is filled or stays open).
+   */
+  closes: '2027-03-12',
 };
 
 /** The Apply link: an email to the team with the role in the subject line. */
