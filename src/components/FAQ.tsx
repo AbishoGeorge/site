@@ -3,21 +3,30 @@ import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { faqs } from '../content/faqs';
 
-export default function FAQ() {
+/** Questions and answers, open one at a time. The home page shows the main FAQ; a service page passes its own. */
+export default function FAQ({
+  id = 'faq',
+  title = 'Questions teams ask first.',
+  items = faqs,
+}: {
+  id?: string;
+  title?: string;
+  items?: { q: string; a: string }[];
+}) {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="scroll-mt-24 border-t border-slate-200 py-20 sm:py-28">
+    <section id={id} className="scroll-mt-24 border-t border-slate-200 py-20 sm:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:px-8">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">Questions teams ask first.</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">{title}</h2>
           <p className="mt-4 text-lg text-slate-500">
             Anything else? <a href="#contact" className="font-medium text-indigo-600 hover:underline">Get in touch</a>.
           </p>
         </div>
 
         <ul className="divide-y divide-slate-200 border-y border-slate-200">
-          {faqs.map((f, i) => {
+          {items.map((f, i) => {
             const isOpen = open === i;
             return (
               <li key={f.q}>

@@ -20,5 +20,9 @@ export const demoHref = brand.demoUrl || '#book-demo';
 /** Where "Plan my next event" points: the booking link if set, otherwise the booking page set up for events. */
 export const eventHref = brand.demoUrl || '#book-demo-event';
 
+/** Where "Get a website review" points: the booking link if set, otherwise the booking page set up for the website
+ * and search optimisation service. */
+export const websiteHref = brand.demoUrl || '#book-demo-website';
+
 /** External booking links open in a new tab. */
 export const demoLinkProps = /^https?:\/\//.test(brand.demoUrl) ? { target: '_blank', rel: 'noopener noreferrer' } : {};

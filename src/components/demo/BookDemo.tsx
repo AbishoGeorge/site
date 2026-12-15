@@ -9,11 +9,15 @@ import {
   Contact,
   FileCheck2,
   Filter,
+  Gauge,
   Loader2,
   Mail,
   Phone,
   Radar,
+  SearchCheck,
+  Sparkles,
   UserRoundCheck,
+  type LucideIcon,
 } from 'lucide-react';
 import { brand } from '../../brand';
 import FloatField, { FloatTextArea } from '../overlay/FloatField';
@@ -23,11 +27,17 @@ import Honeypot from '../overlay/Honeypot';
 import { HONEYPOT_FIELD, submitLead } from '../overlay/lead';
 import { toDomain } from '../accounts/domain';
 
-/** Location hash that opens the booking page; #book-demo-event opens it set up for event intelligence. */
-export const BOOK_DEMO_HASH = /^book-demo(?:-(event))?$/;
+/**
+ * Location hash that opens the booking page; #book-demo-event opens it set up for event intelligence and
+ * #book-demo-website for a website review.
+ */
+export const BOOK_DEMO_HASH = /^book-demo(?:-(event|website))?$/;
 
-// What the page says for each service. The event version is reached from "Plan my next event".
-const copy = {
+type Kind = 'demo' | 'event' | 'website';
+
+// What the page says for each service. The event version is reached from "Plan my next event", the website version
+// from "Get a website review".
+const copy: Record<Kind, { label: string; lines: [string, string]; intro: string; reasons: { icon: LucideIcon; title: string; text: string }[] }> = {
   demo: {
     label: 'Book a demo',
     lines: ['Meet your next customers.', 'Before anyone else does.'],
@@ -48,8 +58,21 @@ const copy = {
       { icon: Contact, title: 'Ready to book meetings', text: 'Verified email and phone for each person.' },
     ],
   },
+  website: {
+    label: 'Get a website review',
+    lines: ['Turn every visit', 'into an enquiry.'],
+    intro:
+      "Send us your website. We'll review it the way buyers, Google and AI assistants see it, and show you what to fix first.",
+    reasons: [
+      { icon: SearchCheck, title: 'What search engines see', text: 'Robots settings, page structure, metadata and sitemaps.' },
+      { icon: Sparkles, title: 'How AI assistants describe you', text: 'Whether they can find, understand and cite you.' },
+      { icon: Gauge, title: 'Speed on every device', text: 'Your speed scores and Core Web Vitals today.' },
+    ],
+  },
 };
 const teamSizes = ['Just me', '2-10', '11-50', '51-200', '200+'];
+/** What a website review can cover; must match WEBSITE_NEEDS in worker/index.ts. */
+const WEBSITE_NEEDS = ['Website redesign', 'SEO', 'AEO', 'Speed and performance'];
 
 // Personal email providers: with one of these we can't tell the company from the email, so we ask for the website.
 const PERSONAL_MAIL =
@@ -63,7 +86,7 @@ const rise = (delay: number) => ({
 
 export default function BookDemo() {
   const { open, close, openCount, param } = useHashOverlay(BOOK_DEMO_HASH);
-  const kind = param === 'event' ? 'event' : 'demo';
+  const kind: Kind = param === 'event' ? 'event' : param === 'website' ? 'website' : 'demo';
   const page = copy[kind];
   return (
     <OverlayShell open={open} onClose={close} backLabel="Home" label={page.label}>
@@ -75,7 +98,7 @@ export default function BookDemo() {
             className="hidden items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 sm:inline-flex"
           >
             <Clock3 className="h-3.5 w-3.5 text-indigo-600" />
-            A 20-minute walkthrough
+            {kind === 'website' ? 'A free review of your site' : 'A 20-minute walkthrough'}
           </motion.span>
           <motion.h1
             {...rise(0.06)}
@@ -109,7 +132,7 @@ export default function BookDemo() {
             className="mt-8 hidden max-w-sm [@media(min-height:880px)]:lg:block"
             aria-hidden="true"
           >
-            {kind === 'event' ? <AttendeeCard /> : <SignalCard />}
+            {kind === 'event' ? <AttendeeCard /> : kind === 'website' ? <ReviewCard /> : <SignalCard />}
           </motion.div>
         </div>
 
@@ -121,12 +144,14 @@ export default function BookDemo() {
   );
 }
 
-function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
+function DemoForm({ kind }: { kind: Kind }) {
   const event = kind === 'event';
+  const site = kind === 'website';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [team, setTeam] = useState('');
+  const [needs, setNeeds] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const [emailError, setEmailError] = useState('');
   const [websiteError, setWebsiteError] = useState('');
@@ -139,6 +164,8 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
   // The company comes from the work email. Only a personal address needs the website asked for separately.
   const emailDomain = toDomain(email.split('@')[1] ?? '');
   const personal = !!emailDomain && PERSONAL_MAIL.test(emailDomain);
+  // A website review always asks which site to look at.
+  const askWebsite = site || personal;
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -148,7 +175,7 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
       setEmailError('Enter your work email, like name@yourcompany.com');
       return;
     }
-    const domain = personal ? toDomain(website) : emailDomain;
+    const domain = askWebsite ? toDomain(website) : emailDomain;
     if (!domain) {
       setWebsiteError('Enter a website like yourcompany.com');
       return;
@@ -159,7 +186,7 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
       name: name.trim(),
       email: email.trim(),
       website: domain,
-      teamSize: team,
+      ...(site ? { needs: needs.join(', ') } : { teamSize: team }),
       [event ? 'event' : 'message']: message.trim(),
       [HONEYPOT_FIELD]: trap,
     });
@@ -175,11 +202,15 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
           <Check className="h-7 w-7" />
         </span>
         <h2 className="mt-6 text-3xl font-bold tracking-tight text-slate-900">
-          {event ? "We're on it" : "You're booked in"}
+          {event ? "We're on it" : site ? 'Review requested' : "You're booked in"}
         </h2>
         <p className="mt-3 text-slate-600">
           Thanks, {name.split(' ')[0]}. We'll email {email}{' '}
-          {event ? 'to talk through your event and the buyers you want to meet.' : 'to pick a time that suits you.'}
+          {event
+            ? 'to talk through your event and the buyers you want to meet.'
+            : site
+              ? 'with what we find on your site and a time to walk you through it.'
+              : 'to pick a time that suits you.'}
         </p>
       </div>
     );
@@ -192,12 +223,14 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
       className="relative rounded-3xl bg-white p-5 shadow-[0_30px_80px_-40px_rgba(49,46,129,0.5)] ring-1 ring-slate-200 sm:p-6 [@media(max-height:700px)]:p-5"
     >
       <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-        {event ? 'Plan your next event' : 'Book your demo'}
+        {event ? 'Plan your next event' : site ? 'Get your website review' : 'Book your demo'}
       </h2>
       <p className="mt-1 text-balance text-sm text-slate-500 tiny:hidden">
         {event
           ? "Tell us the event. We'll email you to talk through your list."
-          : "It takes 30 seconds. We'll email you to pick a time."}
+          : site
+            ? "It takes 30 seconds. We'll email you what we find."
+            : "It takes 30 seconds. We'll email you to pick a time."}
       </p>
 
       <Honeypot value={trap} onChange={setTrap} />
@@ -217,7 +250,7 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
           required
         />
         <AnimatePresence initial={false}>
-          {personal && (
+          {askWebsite && (
             <motion.div
               key="website"
               // Clipped only while it opens or closes, so the focus ring isn't cut off.
@@ -228,7 +261,7 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
             >
               <FloatField
                 id="demo-website"
-                label="Company website"
+                label={site ? 'Website to review' : 'Company website'}
                 value={website}
                 onChange={(v) => {
                   setWebsite(v);
@@ -244,6 +277,33 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
           )}
         </AnimatePresence>
         {/* Optional, so phones skip it to keep the form on one screen. */}
+        {site ? (
+          <fieldset className="hidden sm:block">
+            <legend className="text-sm font-medium text-slate-800">
+              What do you need? <span className="font-normal text-slate-400">(optional)</span>
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {WEBSITE_NEEDS.map((n) => {
+                const on = needs.includes(n);
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setNeeds(on ? needs.filter((x) => x !== n) : WEBSITE_NEEDS.filter((x) => x === n || needs.includes(x)))}
+                    className={`rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 transition-colors ${
+                      on
+                        ? 'bg-slate-900 text-white ring-slate-900'
+                        : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        ) : (
         <fieldset className="hidden sm:block">
           <legend className="text-sm font-medium text-slate-800">
             Sales team size <span className="font-normal text-slate-400">(optional)</span>
@@ -266,12 +326,13 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
             ))}
           </div>
         </fieldset>
+        )}
         <FloatTextArea
           id="demo-message"
-          label={event ? 'Which event? (optional)' : 'How can we help? (optional)'}
+          label={event ? 'Which event? (optional)' : site ? 'Anything we should know? (optional)' : 'How can we help? (optional)'}
           value={message}
           onChange={setMessage}
-          placeholder={event ? 'Event name and dates' : 'Your questions or goals'}
+          placeholder={event ? 'Event name and dates' : site ? 'Your goals, or what is not working today' : 'Your questions or goals'}
         />
       </div>
 
@@ -281,7 +342,7 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
         className="group mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-6 py-3 font-semibold text-white shadow-[0_12px_30px_-10px_rgba(49,46,129,0.55)] transition-transform hover:-translate-y-0.5 disabled:opacity-70"
       >
         {status === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {status === 'sending' ? 'Sending…' : event ? 'Plan my event' : 'Book my demo'}
+        {status === 'sending' ? 'Sending…' : event ? 'Plan my event' : site ? 'Review my website' : 'Book my demo'}
         {status !== 'sending' && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
       </button>
       {status === 'error' && (
@@ -290,7 +351,8 @@ function DemoForm({ kind }: { kind: 'demo' | 'event' }) {
         </p>
       )}
       <p className="mt-3 text-balance text-center text-xs text-slate-500">
-        No commitment. We only use your details to {event ? 'plan your event' : 'arrange the demo'}.
+        No commitment. We only use your details to{' '}
+        {event ? 'plan your event' : site ? 'review your website' : 'arrange the demo'}.
       </p>
     </form>
   );
@@ -346,6 +408,37 @@ function AttendeeCard() {
           +44 7••• ••• 210
         </span>
       </div>
+    </div>
+  );
+}
+
+/** Example of what a website review turns up, shown beside the form on tall screens. */
+function ReviewCard() {
+  const rows: { label: string; score?: string }[] = [
+    { label: 'Search engines told not to follow links' },
+    { label: 'No page for each service' },
+    { label: 'Mobile speed score', score: '41 / 100' },
+  ];
+  return (
+    <div className="animate-[float_6s_ease-in-out_infinite] rounded-2xl bg-white p-4 shadow-[0_24px_60px_-28px_rgba(49,46,129,0.45)] ring-1 ring-indigo-100">
+      <div className="flex items-center gap-2 text-xs">
+        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
+          <SearchCheck className="h-3.5 w-3.5" />
+        </span>
+        <span className="font-semibold text-slate-900">yourcompany.com</span>
+        <span className="ml-auto text-slate-500">Example review</span>
+      </div>
+      <ul className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-xs">
+        {rows.map((r) => (
+          <li key={r.label} className="flex items-center gap-2 text-slate-700">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+            {r.label}
+            <span className="ml-auto shrink-0 rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">
+              {r.score ?? 'Fix first'}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

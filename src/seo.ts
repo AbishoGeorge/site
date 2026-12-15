@@ -3,6 +3,8 @@ import { faqs } from './content/faqs';
 import { industries } from './content/industries';
 import { serviceName, stories, type Story } from './content/stories';
 import { pathToUseCase } from './components/usecases/links';
+import { WEBSITE_SERVICE_PATH } from './route';
+import { pillars, steps, websiteFaqs, websiteService } from './content/websiteService';
 
 /**
  * Everything a crawler or AI tool reads besides the page itself: each page's head tags and structured data, and the
@@ -14,8 +16,8 @@ export const HOME_TITLE = "Databery | Know who's ready to buy";
 const HOME_DESCRIPTION =
   'Databery finds the B2B accounts that are ready to buy and why. We track funding, hiring, leadership changes, tech changes and filings, and hand you each account with its evidence and the right person to contact. For teams in the UK and India.';
 
-/** What we sell, as the site, the structured data and llms.txt describe it. */
-export const offerings = [
+/** What we sell, as the site, the structured data and llms.txt describe it. `path` is the offering's own page. */
+export const offerings: { name: string; description: string; path?: string }[] = [
   {
     name: serviceName.accounts,
     description:
@@ -25,6 +27,12 @@ export const offerings = [
     name: serviceName.events,
     description:
       'Before a conference or trade show, the attendees who match your ideal customer, why each is likely to buy now, and their verified email and phone.',
+  },
+  {
+    name: websiteService.name,
+    description:
+      'Website redesign, SEO, AEO (answer engine optimisation) and site speed, so every buyer who arrives from outreach, LinkedIn, Google or an AI assistant finds a site that proves your expertise and makes it easy to get in touch.',
+    path: WEBSITE_SERVICE_PATH,
   },
   {
     name: 'ERP buying-intent research',
@@ -97,7 +105,7 @@ const services = offerings.map((o) => ({
     '@type': 'BusinessAudience',
     audienceType: 'B2B sales and marketing teams',
   },
-  url: `${site}/#services`,
+  url: o.path ? abs(o.path) : `${site}/#services`,
 }));
 
 function homePage(): Page {
@@ -172,7 +180,68 @@ function useCasePage(story: Story): Page {
   };
 }
 
-export const pages: Page[] = [homePage(), ...stories.map(useCasePage)];
+function websiteServicePage(): Page {
+  const path = WEBSITE_SERVICE_PATH;
+  const url = abs(path);
+  return {
+    path,
+    title: `${websiteService.pageTitle} | ${brand.name}`,
+    description: clip(websiteService.pageDescription),
+    jsonLd: [
+      organization,
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: websiteService.pageTitle,
+        description: websiteService.pageDescription,
+        isPartOf: { '@id': `${site}/#website` },
+        about: { '@id': `${url}#service` },
+      },
+      {
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: websiteService.name,
+        serviceType: 'Website design, SEO, answer engine optimisation and web performance',
+        description: websiteService.summary,
+        provider: { '@id': `${site}/#organization` },
+        areaServed: markets.map((name) => ({ '@type': 'Country', name })),
+        audience: { '@type': 'BusinessAudience', audienceType: 'B2B services and technology firms' },
+        url,
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: websiteService.name,
+          itemListElement: pillars.map((p) => ({
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: p.name,
+              description: `${p.promise} ${p.points.map((pt) => `${pt.title}: ${pt.text}`).join(' ')}`,
+            },
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${site}/#services` },
+          { '@type': 'ListItem', position: 3, name: websiteService.name, item: url },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: websiteFaqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+    ],
+  };
+}
+
+export const pages: Page[] = [homePage(), websiteServicePage(), ...stories.map(useCasePage)];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -188,7 +257,7 @@ export function headTags(page: Page) {
     `<title>${esc(page.title)}</title>`,
     `<meta name="description" content="${esc(page.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<meta property="og:type" content="${page.path === '/' ? 'website' : 'article'}" />`,
+    `<meta property="og:type" content="${page.path.startsWith('/use-cases/') ? 'article' : 'website'}" />`,
     `<meta property="og:site_name" content="${brand.name}" />`,
     `<meta property="og:title" content="${esc(page.title)}" />`,
     `<meta property="og:description" content="${esc(page.description)}" />`,
@@ -236,7 +305,7 @@ export function sitemapXml(lastmod: string) {
   const urls = pages
     .map(
       (p) =>
-        `  <url>\n    <loc>${abs(p.path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${p.path === '/' ? '1.0' : '0.7'}</priority>\n  </url>`
+        `  <url>\n    <loc>${abs(p.path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${p.path === '/' ? '1.0' : p.path === WEBSITE_SERVICE_PATH ? '0.9' : '0.7'}</priority>\n  </url>`
     )
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
@@ -249,7 +318,7 @@ export function llmsTxt() {
       .map((s) => `- [${s.useCase.title}](${abs(pathToUseCase(s.id))}): ${s.tag}. ${clip(s.useCase.problem, 180)}`);
   return `# ${brand.name}
 
-> ${brand.name} (${brand.tagline}) tells B2B sales and marketing teams which accounts are ready to buy and why. We track public buying signals, score accounts against your ideal customer, and hand over each account with its evidence, the right person to contact and how to reach them. We work with B2B teams in the UK and India.
+> ${brand.name} (${brand.tagline}) tells B2B sales and marketing teams which accounts are ready to buy and why. We track public buying signals, score accounts against your ideal customer, and hand over each account with its evidence, the right person to contact and how to reach them. We also make sure the website those buyers land on wins them over, through website redesign, SEO, AEO and speed work. We work with B2B teams in the UK and India.
 
 ## What we offer
 
@@ -269,6 +338,21 @@ ${markets.join(' and ')}. Industries we serve: ${industries.map((i) => i.name).j
 2. We research the full list for your company: accounts showing buying signals now, scored on fit and on how many independent signals point to a buying window.
 3. Each account reaches your team in your CRM, your inbox or as a shared list, with its evidence, suggested contacts and a first outreach draft.
 
+## ${websiteService.name}
+
+${websiteService.summary} Full details: ${abs(WEBSITE_SERVICE_PATH)}
+
+${pillars
+  .map(
+    (p) =>
+      `### ${p.name}\n\n${p.promise} ${p.intro}\n\n${p.points.map((pt) => `- **${pt.title}**: ${pt.text}`).join('\n')}`
+  )
+  .join('\n\n')}
+
+### How an engagement runs
+
+${steps.map((s, i) => `${i + 1}. **${s.title}**: ${s.text}`).join('\n')}
+
 ## Use cases: ${serviceName.accounts}
 
 ${byService('accounts').join('\n')}
@@ -281,8 +365,10 @@ ${byService('events').join('\n')}
 
 - [Home](${site}/)
 - [Services](${site}/#services)
+- [${websiteService.name}](${abs(WEBSITE_SERVICE_PATH)})
 - [FAQ](${site}/#faq)
 - [Book a demo](${site}/#book-demo)
+- [Get a website review](${site}/#book-demo-website)
 - [See your top accounts (free preview)](${site}/#top-accounts)
 - [LinkedIn](${brand.linkedin})
 

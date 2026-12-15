@@ -15,7 +15,7 @@ interface Env {
   CONTACT_FROM_EMAIL?: string;
 }
 
-type Kind = 'demo' | 'event' | 'top-accounts';
+type Kind = 'demo' | 'event' | 'website' | 'top-accounts';
 
 /** The fields each form sends, in the order they appear in the email. */
 interface Field {
@@ -30,6 +30,8 @@ const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2
 const DOMAIN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 const PHONE = /^[+()\d\s.-]{5,40}$/;
 const TEAM_SIZES = ['Just me', '2-10', '11-50', '51-200', '200+'];
+/** What the website review form lets visitors pick; must match WEBSITE_NEEDS in src/components/demo/BookDemo.tsx. */
+const WEBSITE_NEEDS = ['Website redesign', 'SEO', 'AEO', 'Speed and performance'];
 
 const email = (v: string) => (EMAIL.test(v) ? null : 'Enter a valid email address.');
 const domain = (v: string) => (DOMAIN.test(v) ? null : 'Enter a website like yourcompany.com.');
@@ -59,6 +61,19 @@ const FIELDS: Record<Kind, Field[]> = {
     },
     { key: 'event', label: 'Event', max: 300 },
   ],
+  website: [
+    { key: 'name', label: 'Name', required: true, max: 100 },
+    { key: 'email', label: 'Email', required: true, max: 254, check: email },
+    { key: 'website', label: 'Website', required: true, max: 253, check: domain },
+    {
+      key: 'needs',
+      label: 'Interested in',
+      max: 200,
+      check: (v) =>
+        v.split(',').every((n) => WEBSITE_NEEDS.includes(n.trim())) ? null : 'Pick what you need from the list.',
+    },
+    { key: 'message', label: 'Message', max: 2000 },
+  ],
   'top-accounts': [
     { key: 'name', label: 'Name', required: true, max: 100 },
     { key: 'email', label: 'Email', required: true, max: 254, check: email },
@@ -70,6 +85,7 @@ const FIELDS: Record<Kind, Field[]> = {
 const SUBJECTS: Record<Kind, string> = {
   demo: 'Demo request',
   event: 'Event intelligence request',
+  website: 'Website review request',
   'top-accounts': 'Top accounts request',
 };
 

@@ -7,6 +7,9 @@
 /use-cases/*
   Cache-Control: no-cache
   Cloudflare-CDN-Cache-Control: no-store
+/services/*
+  Cache-Control: no-cache
+  Cloudflare-CDN-Cache-Control: no-store
 /robots.txt
   Cache-Control: no-cache
 /sitemap.xml

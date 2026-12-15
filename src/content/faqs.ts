@@ -25,6 +25,10 @@ export const faqs = [
     a: 'Signals are monitored continuously. New accounts and changes to existing ones reach you on the schedule you choose.',
   },
   {
+    q: 'Can you help with our website and search visibility too?',
+    a: 'Yes. Website and search optimisation makes sure the buyers you reach find a site that proves your expertise and makes it easy to get in touch. We redesign the site around how buyers choose a partner, fix technical SEO and build pages that rank, structure your content so AI assistants can find and cite you (AEO), and make the site fast on every device, with before-and-after scores.',
+  },
+  {
     q: 'What do I get from the free preview?',
     a: "Enter your website and you'll see how your top 10 accounts will look. Leave your details and we research the full list for your company and send it to you, with the people to contact.",
   },

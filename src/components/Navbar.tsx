@@ -4,10 +4,13 @@ import { ArrowUpRight, Menu, Search, X } from 'lucide-react';
 import { brand, demoHref, demoLinkProps } from '../brand';
 import { TOP_ACCOUNTS_HASH } from './accounts/AccountsFlow';
 import Logo from './Logo';
+import { WEBSITE_SERVICE_PATH, useRoute } from '../route';
 
+// Links to sections of the home page start with #; on another page they lead back to the home page first.
 const links = [
   { href: '#top', label: 'Home' },
   { href: '#services', label: 'Services' },
+  { href: WEBSITE_SERVICE_PATH, label: 'Website & SEO' },
   { href: '#use-cases', label: 'Use cases' },
   { href: '#faq', label: 'FAQ' },
 ];
@@ -26,12 +29,15 @@ const sectionLink: Record<string, string> = {
 const linkFor = (sectionId: string) => sectionLink[sectionId] ?? '';
 
 export default function Navbar() {
+  const servicePage = !!useRoute().websiteService;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [current, setCurrent] = useState('#top');
+  const [current, setCurrent] = useState(servicePage ? WEBSITE_SERVICE_PATH : '#top');
+  const hrefFor = (href: string) => (servicePage && href.startsWith('#') ? `/${href}` : href);
 
-  // Highlight the link for the section in the middle of the screen.
+  // On the home page, highlight the link for the section in the middle of the screen.
   useEffect(() => {
+    if (servicePage) return;
     const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
     const io = new IntersectionObserver(
       (entries) => {
@@ -41,7 +47,7 @@ export default function Navbar() {
     );
     sections.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [servicePage]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -59,7 +65,7 @@ export default function Navbar() {
             : 'bg-white/60 ring-white/80 backdrop-blur-md'
         }`}
       >
-        <a href="#top" className="text-slate-900" aria-label={`${brand.name} home`}>
+        <a href={servicePage ? '/' : '#top'} className="text-slate-900" aria-label={`${brand.name} home`}>
           <Logo animated />
         </a>
 
@@ -67,8 +73,8 @@ export default function Navbar() {
           {links.map((l) => (
             <a
               key={l.href}
-              href={l.href}
-              aria-current={current === l.href ? 'location' : undefined}
+              href={hrefFor(l.href)}
+              aria-current={current === l.href ? (l.href.startsWith('#') ? 'location' : 'page') : undefined}
               className={`rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-indigo-50 hover:text-slate-900 ${
                 current === l.href ? 'bg-indigo-50 text-slate-900' : 'text-slate-600'
               }`}
@@ -121,7 +127,8 @@ export default function Navbar() {
             {links.map((l) => (
               <a
                 key={l.href}
-                href={l.href}
+                href={hrefFor(l.href)}
+                aria-current={current === l.href && !l.href.startsWith('#') ? 'page' : undefined}
                 onClick={() => setOpen(false)}
                 className="block rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-indigo-50"
               >

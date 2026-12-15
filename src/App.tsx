@@ -14,7 +14,8 @@ import Footer from './components/Footer';
 import AccountsFlow from './components/accounts/AccountsFlow';
 import BookDemo from './components/demo/BookDemo';
 import UseCasePage from './components/usecases/UseCasePage';
-import { RouteProvider, storyIdFromPath } from './route';
+import WebsiteServicePage from './components/website/WebsiteServicePage';
+import { RouteProvider, isWebsiteServicePath, storyIdFromPath } from './route';
 
 /**
  * The whole site. `path` is given when the page is rendered to HTML at build time; in the browser it comes from
@@ -26,6 +27,7 @@ export default function App({ path }: { path?: string }) {
     () => ({
       path: current,
       useCase: storyIdFromPath(current),
+      websiteService: isWebsiteServicePath(current),
       go: (to: string) => {
         window.history.replaceState(null, '', to);
         setCurrent(to);
@@ -38,15 +40,21 @@ export default function App({ path }: { path?: string }) {
       <MotionConfig reducedMotion="user">
         <Navbar />
         <main className="pt-20">
-          <Hero />
-          <Services />
-          <Industries />
-          <LiveAccounts />
-          <WhatYouGet />
-          <UseCases />
-          <About />
-          <FAQ />
-          <FinalCTA />
+          {route.websiteService ? (
+            <WebsiteServicePage />
+          ) : (
+            <>
+              <Hero />
+              <Services />
+              <Industries />
+              <LiveAccounts />
+              <WhatYouGet />
+              <UseCases />
+              <About />
+              <FAQ />
+              <FinalCTA />
+            </>
+          )}
         </main>
         <Footer />
         <AccountsFlow />
