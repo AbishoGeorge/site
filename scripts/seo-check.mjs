@@ -15,7 +15,7 @@ const dist = join(root, 'dist');
 const SITE = 'https://databery.com';
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 160;
-const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'];
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
 
 const errors = [];
 const fail = (page, message) => errors.push(`${page}: ${message}`);
@@ -142,11 +142,18 @@ for (const [path, html] of pages) {
 }
 for (const path of listed) if (!pages.has(path)) fail('sitemap.xml', `lists ${path}, which was not built`);
 
-// robots.txt
+// robots.txt: every user agent named once, every group allowing the site with the content signals, /api/ closed.
 const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
 if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) fail('robots.txt', 'no Sitemap line');
 for (const bot of AI_BOTS) if (!robots.includes(`User-agent: ${bot}`)) fail('robots.txt', `does not name ${bot}`);
 if (/^Disallow:\s*\/\s*$/m.test(robots)) fail('robots.txt', 'disallows the whole site');
+const agents = [...robots.matchAll(/^User-agent:\s*(\S+)/gim)].map((m) => m[1].toLowerCase());
+for (const a of new Set(agents)) if (agents.filter((x) => x === a).length > 1) fail('robots.txt', `names ${a} more than once`);
+const groups = robots.split(/\n\s*\n/).filter((g) => /^User-agent:/im.test(g));
+for (const g of groups) {
+  if (!/^Content-Signal:\s*search=yes,\s*ai-input=yes,\s*ai-train=yes\s*$/m.test(g)) fail('robots.txt', 'a group has no Content-Signal line allowing search, ai-input and ai-train');
+  if (!/^Disallow:\s*\/api\/\s*$/m.test(g)) fail('robots.txt', 'a group does not disallow /api/');
+}
 
 if (errors.length) {
   console.error(`seo:check found ${errors.length} problem(s):\n- ${errors.join('\n- ')}`);

@@ -657,29 +657,60 @@ export function headTags(page: Page) {
   ].join('\n    '));
 }
 
+/**
+ * Every crawler is welcome, for search, for AI answers and for AI training (owner decision, 15 Dec 2026). The bots
+ * that matter most are named so each one sees an explicit rule, and each user agent is listed exactly once: one group
+ * for the named bots, then the catch-all. Content-Signal (contentsignals.org) states the same permission for search,
+ * AI input and AI training. Only /api/ (the contact form handler) is off limits.
+ *
+ * NOTE: Cloudflare's "managed robots.txt" (AI Crawl Control) prepends its own rules, which block AI training bots,
+ * in front of this file. Turn it off in the Cloudflare dashboard, or the live file contradicts this one
+ * (docs/seo-aeo-geo-plan.md, owner actions).
+ */
+export const ROBOTS_AGENTS = [
+  // Search engines (Googlebot also crawls for AI Overviews and AI Mode; Bingbot also for Copilot)
+  'Googlebot',
+  'Bingbot',
+  'Applebot',
+  'DuckDuckBot',
+  'YandexBot',
+  // AI search indexes, and fetches made when a person asks an assistant
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'DuckAssistBot',
+  'Meta-WebIndexer',
+  'Meta-ExternalFetcher',
+  'Amzn-SearchBot',
+  'MistralAI-Index',
+  'MistralAI-User',
+  // AI training and model improvement
+  'GPTBot',
+  'ClaudeBot',
+  'Google-Extended',
+  'Applebot-Extended',
+  'CCBot',
+  'meta-externalagent',
+  'Amazonbot',
+  'GoogleOther',
+] as const;
+
+export const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes';
+
 export function robotsTxt() {
-  const named = [
-    'GPTBot',
-    'OAI-SearchBot',
-    'ChatGPT-User',
-    'ClaudeBot',
-    'Claude-User',
-    'Claude-SearchBot',
-    'PerplexityBot',
-    'Perplexity-User',
-    'Google-Extended',
-    'Googlebot',
-    'Bingbot',
-    'Applebot',
-    'Applebot-Extended',
-    'CCBot',
-  ];
+  const rules = [`Content-Signal: ${CONTENT_SIGNAL}`, 'Allow: /', 'Disallow: /api/'];
   return [
-    '# Search engines and AI tools are welcome to read this site.',
-    ...named.flatMap((agent) => [`User-agent: ${agent}`, 'Allow: /', 'Disallow: /api/', '']),
+    '# Search engines and AI tools are welcome to read, cite and learn from this site.',
+    '# Content signals: search, AI input and AI training are all allowed (https://contentsignals.org/).',
+    '',
+    ...ROBOTS_AGENTS.map((agent) => `User-agent: ${agent}`),
+    ...rules,
+    '',
     'User-agent: *',
-    'Allow: /',
-    'Disallow: /api/',
+    ...rules,
     '',
     `Sitemap: ${site}/sitemap.xml`,
     '',
