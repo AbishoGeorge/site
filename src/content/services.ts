@@ -17,6 +17,7 @@ export type ServiceId =
   | 'market-entry-program'
   | 'executive-company-content'
   | 'brand-social-presence'
+  | 'website-search-optimisation'
   | 'custom-engagement';
 
 /** The deck's three group names (slide 3). */
@@ -125,6 +126,27 @@ export const services: ServiceLine[] = [
     ],
   },
   {
+    id: 'website-search-optimisation',
+    name: 'Website & Search Optimisation',
+    group: 'Build your brand',
+    tagline: 'A website that turns visits into enquiries.',
+    line: 'Website redesign, SEO, AEO and site speed.',
+    outcome:
+      'Every buyer who arrives from outreach, LinkedIn, Google or an AI assistant finds a site that proves your expertise and makes it easy to get in touch.',
+    summary:
+      'We restructure your website around how buyers choose a partner, help buyers find you on Google (SEO) and through AI assistants (AEO), and make every page load fast on every device. You get before-and-after speed scores, so the improvement can be measured.',
+    highlights: [
+      'Website redesign around how buyers choose',
+      'Found on Google (SEO) and by AI assistants (AEO)',
+      'Faster pages, with before-and-after speed scores',
+    ],
+    facts: [
+      { value: '4 parts', label: 'website redesign, SEO, AEO and speed, together or on their own' },
+      { value: 'Google + AI', label: 'found by buyers who search and by buyers who ask an assistant' },
+      { value: 'Measured', label: 'before-and-after speed scores on every device' },
+    ],
+  },
+  {
     id: 'custom-engagement',
     name: 'Custom Engagement',
     group: 'Plan a custom project',
@@ -156,8 +178,8 @@ export const serviceGroups: { group: ServiceGroupName; description: string; ids:
   },
   {
     group: 'Build your brand',
-    description: 'Posts in your voice, on LinkedIn and your company pages.',
-    ids: ['executive-company-content', 'brand-social-presence'],
+    description: 'Posts in your voice, and a website that turns visits into enquiries.',
+    ids: ['executive-company-content', 'brand-social-presence', 'website-search-optimisation'],
   },
   {
     group: 'Plan a custom project',
@@ -260,6 +282,166 @@ export const serviceDetails = {
       items: ['Logo and brand identity design', 'Community management', 'Customer replies'],
     },
     related: ['executive-company-content', 'custom-engagement'] as ServiceId[],
+  },
+  'website-search-optimisation': {
+    /** Where buyers come from before they land on your site, and what each needs to find there. */
+    arrivals: {
+      heading: { title: 'Every buyer checks', emphasis: 'your website.' },
+      support: 'However they find you, the decision to get in touch is made on your site. Each route in needs something different from it.',
+      items: [
+        {
+          icon: 'outreach',
+          title: 'From an outreach email',
+          text: 'They click your link to see if you are credible. They need the page for the service you mentioned, with proof.',
+        },
+        {
+          icon: 'linkedin',
+          title: 'From LinkedIn',
+          text: 'They follow a post about your offer. They need a page that matches it, and an easy next step.',
+        },
+        {
+          icon: 'search',
+          title: 'From Google',
+          text: 'They search for the service you sell. You need a page that ranks for that search.',
+        },
+        {
+          icon: 'ai',
+          title: 'From an AI assistant',
+          text: 'They ask an assistant who to hire. You need content it can find, understand and recommend.',
+        },
+      ],
+    },
+    parts: {
+      heading: { title: 'Four parts,', emphasis: 'one goal.' },
+      support: 'More enquiries from the buyers you already reach. Take all four, or start with the part that matters most.',
+      items: [
+        {
+          id: 'website-redesign',
+          name: 'Website redesign',
+          heading: { title: 'A site built around how', emphasis: 'buyers choose.' },
+          text: 'Buyers rarely read a homepage from top to bottom. They look for the service they need, proof that you have done it before and an easy way to ask. We restructure the site around exactly that.',
+          points: [
+            {
+              title: 'A page for every service',
+              text: 'Each offering gets its own page with its own proof and call to action, instead of one long homepage.',
+            },
+            {
+              title: 'Pages for each kind of buyer',
+              text: 'Including partners, agencies and resellers if you sell through them, matching what you already promote on LinkedIn.',
+            },
+            {
+              title: 'Proof-led content',
+              text: 'Case studies with clear results, testimonials about the service you sell, and the same experience claims on every page.',
+            },
+            {
+              title: 'Clear paths to enquire',
+              text: 'Forms and calls to action matched to each type of buyer, so nobody has to hunt for the next step.',
+            },
+          ],
+        },
+        {
+          id: 'seo',
+          name: 'SEO (Search Engine Optimisation)',
+          heading: { title: 'Found by buyers', emphasis: 'searching on Google.' },
+          text: 'SEO puts your service pages in front of buyers who are already looking for what you do. We fix what stops search engines reading your site, then build pages around the searches your buyers make.',
+          points: [
+            {
+              title: 'Technical fixes',
+              text: 'Robots settings, page structure, internal linking, metadata and sitemaps, so every page can be found and indexed.',
+            },
+            {
+              title: 'Keyword-led pages',
+              text: 'Pages written for the searches your buyers make, so each service can rank on its own.',
+            },
+            {
+              title: 'A content plan',
+              text: 'Regular articles on the topics your buyers search for, building authority month by month.',
+            },
+          ],
+        },
+        {
+          id: 'aeo',
+          name: 'AEO (Answer Engine Optimisation)',
+          heading: { title: 'Recommended when buyers', emphasis: 'ask AI.' },
+          text: 'More buyers now ask AI assistants for recommendations, such as "suggest a partner for our next project". AEO makes you easy for these tools to find, understand and recommend.',
+          points: [
+            {
+              title: 'Structured content',
+              text: 'FAQs, schema markup and clear service definitions that AI tools can read and cite.',
+            },
+            {
+              title: 'Evidence-backed claims',
+              text: 'Specific case results, which AI answers prefer over general marketing language.',
+            },
+            {
+              title: 'One consistent company profile',
+              text: 'The same description on your website, LinkedIn, Clutch and directories, so AI tools describe you accurately.',
+            },
+          ],
+        },
+        {
+          id: 'website-speed',
+          name: 'Website speed and performance',
+          heading: { title: 'Fast on', emphasis: 'every device.' },
+          text: 'A slow page loses the buyer before they read a word, and search engines rank it lower. We make the site load fast on phones and desktops, and show you the difference.',
+          points: [
+            { title: 'Lighter pages', text: 'Image compression, caching and lighter page builds.' },
+            { title: 'Mobile first', text: 'Mobile performance tuning and Core Web Vitals improvements.' },
+            {
+              title: 'Before-and-after scores',
+              text: 'Speed scores before we start and after we finish, so the improvement can be measured.',
+            },
+          ],
+          measured: ['Mobile speed score', 'Desktop speed score', 'Largest Contentful Paint', 'Interaction to Next Paint', 'Cumulative Layout Shift'],
+        },
+      ],
+    },
+    steps: {
+      heading: { title: 'How it', emphasis: 'works.' },
+      support: 'It starts with a review of your site, so the work goes where it makes the most difference.',
+      items: [
+        {
+          title: 'Review',
+          text: 'We go through your site the way buyers, search engines and AI assistants see it, and list what to fix first.',
+        },
+        {
+          title: 'Plan',
+          text: 'We agree the site structure, the pages to build, the searches to target and the content plan with you.',
+        },
+        {
+          title: 'Build and fix',
+          text: 'We redesign the pages, make the technical and speed fixes, add structured data and align your company profile.',
+        },
+        {
+          title: 'Measure',
+          text: 'You get before-and-after speed scores, and we track search positions, AI answers and enquiries.',
+        },
+      ],
+    },
+    deliverables: {
+      title: 'What you get',
+      items: [
+        'A prioritised review of your website',
+        'A page for every service, with its own proof',
+        'Enquiry forms matched to each type of buyer',
+        'Technical SEO fixes, metadata and sitemaps',
+        'Keyword-led pages and a content plan',
+        'FAQs and schema markup AI tools can cite',
+        'One company profile across LinkedIn, Clutch and directories',
+        'Before-and-after speed and Core Web Vitals scores',
+      ],
+    },
+    together: {
+      heading: { title: 'Your outreach gets the click. Your site', emphasis: 'wins the meeting.' },
+      support:
+        'The buyers we find for you visit your website before they reply. When the page they land on matches what you offered, shows proof and makes the next step obvious, more of those visits become conversations.',
+      steps: [
+        { title: 'We find the buyer', text: 'Account Map names the accounts to contact, and why now.' },
+        { title: 'They visit your site', text: 'They land on the page for the service they need, with proof.' },
+        { title: 'They get in touch', text: 'A clear next step, matched to who they are.' },
+      ],
+    },
+    related: ['account-map', 'brand-social-presence'] as ServiceId[],
   },
   'custom-engagement': {
     parts: {

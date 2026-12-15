@@ -18,7 +18,7 @@ npm run build      # type-check, client build, SSR build, prerender into dist/
 
 ## Content rules
 
-- **The deck is the source of truth.** Every claim on the site is a fact from the finalised deck: the five services and their numbers, Bengaluru, B2B companies in India. Do not add numbers, clients, testimonials, logos or results. Fictional examples (the ABC Ltd account card, the use cases) must say they are examples.
+- **The deck is the source of truth.** Every claim on the site is a fact from the finalised deck (the five deck services and their numbers, Bengaluru, B2B companies in India) or from the Website & Search Optimisation service line brief, the sixth service. Do not add numbers, clients, testimonials, logos or results. Fictional examples (the ABC Ltd account card, the use cases) must say they are examples.
 - **Brand mark:** visible mentions use `brand.tm` (Databery™). The plain name is fine in URLs, alt text and structured data.
 - **No en or em dashes** anywhere, including titles, meta tags and JSON-LD. Write ranges as "25 to 50".
 - **One call to action:** "Book a free 30-minute call" (`cta.long` in `src/brand.ts`), or "Book a free call" (`cta.short`) in tight spots.
@@ -111,6 +111,7 @@ Set these in the Cloudflare dashboard (Workers & Pages, then site, then Settings
   - `serviceDetails`: each service page's content.
 
   The navbar, footer, contact form, Worker, structured data and llms.txt all read this file.
+- **Website & Search Optimisation** (`/services/website-search-optimisation/`, in the Build your brand group): its record and page content (`serviceDetails['website-search-optimisation']`: where buyers arrive from, the four parts, how it works, what you get) are in `src/content/services.ts`, and the body is `src/components/services/pages/WebsiteSearchPage.tsx`. Its images are scenes 25 to 28 in `public/img/scenes/`. Its questions are the entries in `src/content/faqs.ts` with `service: 'website-search-optimisation'`: they show on its page (with FAQPage structured data there) and on `/faq/`. Any service can have its own questions the same way.
 - **FAQ:** `src/content/faqs.ts`. Questions marked `home: true` show on the home page. The full list shows on `/services/#faq`.
 - **Blog:** add an article to `src/content/blog.ts`. It appears on the blog, in the sitemap and in llms.txt.
 - **Careers:** `src/content/careers.ts`. Applications go by email to `brand.email`.

@@ -6,15 +6,15 @@
  * trust lastmod only while it moves when the content does.
  */
 export const pageUpdated = {
-  home: '2026-12-13',
-  services: '2026-12-12',
-  service: '2026-12-12',
+  home: '2026-12-15',
+  services: '2026-12-15',
+  service: '2026-12-15',
   engine: '2026-12-12',
   contact: '2026-12-12',
   careers: '2026-12-13',
   blog: '2026-12-13',
   useCases: '2026-12-12',
   useCase: '2026-12-12',
-  faq: '2026-12-13',
+  faq: '2026-12-15',
   glossary: '2026-12-13',
 } as const;

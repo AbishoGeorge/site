@@ -170,6 +170,31 @@ export const images = {
     800,
     'An arc of small tiles carries data between two stacks of servers.'
   ),
+  /* Website & Search Optimisation: 25 and 26 portrait 4:5, 27 3:2, 28 square. */
+  scene25WebsiteDoor: scene(
+    '25-website-door',
+    960,
+    1200,
+    'A buyer with a briefcase follows a yellow path up the steps and through the door of a paper website.'
+  ),
+  scene26WebsiteDevices: scene(
+    '26-website-devices',
+    960,
+    1200,
+    'A person holds a phone showing the same website that is open on the laptop in front of them.'
+  ),
+  scene27SearchMagnifier: scene(
+    '27-search-magnifier',
+    1200,
+    800,
+    "A paper magnifying glass hovers over a website's call-to-action button."
+  ),
+  scene28AnswerPlane: scene(
+    '28-answer-plane',
+    1000,
+    1000,
+    'A paper plane flies from a chat bubble through a search bar.'
+  ),
 
   /** Landscape 16:9, an empty centre with coffee cups at the corners: the FinalCTA panel background (decorative). */
   coffeeTable: img('coffee-table-1600.webp', 1600, 900, ''),
@@ -199,6 +224,7 @@ export const serviceImage = {
   'market-entry-program': images.scene05MarketEntry,
   'executive-company-content': images.scene06Interview,
   'brand-social-presence': images.scene07ProductDemo,
+  'website-search-optimisation': images.scene25WebsiteDoor,
   'custom-engagement': images.scene03CombinedProject,
 } as const;
 
@@ -211,5 +237,6 @@ export const serviceImagePosition = {
   'market-entry-program': '55% 52%',
   'executive-company-content': 'center 28%',
   'brand-social-presence': 'center 45%',
+  'website-search-optimisation': 'center 62%',
   'custom-engagement': 'center 50%',
 } as const;

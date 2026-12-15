@@ -1,5 +1,5 @@
 import { brand, cta } from './brand';
-import { faqs, homeFaqs, servicesFaqs, type Faq } from './content/faqs';
+import { faqs, faqsForService, homeFaqs, servicesFaqs, type Faq } from './content/faqs';
 import { CONTACT_PATH } from './content/contact';
 import { BLOG_PATH, plainText, postPath, posts, type Post } from './content/blog';
 import { GLOSSARY_PATH, glossary } from './content/glossary';
@@ -30,7 +30,7 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
  * robots.txt, sitemap.xml and llms.txt files. scripts/prerender.mjs writes them all at build time.
  *
  * SOURCE OF TRUTH: the finalised deck. Every claim below is a deck fact (Bengaluru-based, B2B companies in India,
- * the five services in three groups, and their numbers). Titles stay within 60 characters and descriptions within
+ * the six services in three groups, and their numbers). Titles stay within 60 characters and descriptions within
  * 155, and no copy here uses en or em dashes.
  */
 
@@ -46,7 +46,7 @@ export const HOME_TITLE = `${brand.name} | B2B Account Intelligence & Brand Cont
 const HOME_DESCRIPTION = `${brand.name} is a Bengaluru-based market intelligence and content firm. Find B2B buyers with recent, dated signals and be the name they already know.`;
 
 const SERVICES_DESCRIPTION =
-  'Find buyers with Account Map and Market Entry Program. Build your brand with LinkedIn and social posts in your voice. Or plan a custom project with us.';
+  'Find buyers with Account Map and Market Entry Program. Build your brand with posts in your voice and a website that wins buyers. Or plan a custom project.';
 
 /** Hand-written title and meta description for each service page. */
 const serviceMeta: Record<ServiceId, { title: string; description: string }> = {
@@ -69,6 +69,11 @@ const serviceMeta: Record<ServiceId, { title: string; description: string }> = {
     title: 'Brand & Social Presence: 12 to 16 posts a month',
     description:
       "We turn buyer questions and product demos into 12 to 16 posts a month for your company's social pages, with a brand guide and a monthly report.",
+  },
+  'website-search-optimisation': {
+    title: 'Website & Search Optimisation: SEO, AEO and speed',
+    description:
+      'A website that turns visits into enquiries: redesign around how buyers choose, SEO for Google, AEO for AI assistants and faster pages on every device.',
   },
   'custom-engagement': {
     title: 'Custom Engagement: research, accounts and posts',
@@ -279,6 +284,8 @@ function servicePage(s: ServiceLine): Page {
         { name: 'Services', path: SERVICES_PATH },
         { name: s.name, path },
       ]),
+      // The questions the page shows about this service, if it has its own.
+      ...(faqsForService(s.id).length ? [faqLd(faqsForService(s.id))] : []),
     ],
   };
 }
@@ -735,7 +742,7 @@ function llmsBody() {
 
 ${ABOUT}
 
-We help sales and marketing teams find the right buyers and write about what matters to them. Our services come in three groups: Find buyers, Build your brand and Plan a custom project.
+We help sales and marketing teams find the right buyers, write about what matters to them, and make sure the website those buyers visit turns them into conversations. Our services come in three groups: Find buyers, Build your brand and Plan a custom project.
 
 ${serviceGroups.map(groupBlock).join('\n\n')}
 

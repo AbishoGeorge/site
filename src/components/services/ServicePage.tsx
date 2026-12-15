@@ -1,12 +1,18 @@
 import type { ComponentType } from 'react';
+import { faqsForService } from '../../content/faqs';
 import { serviceById, serviceDetails, type ServiceId } from '../../content/services';
+import FAQ from '../FAQ';
 import FinalCTA from '../FinalCTA';
+import Reveal from '../ui/Reveal';
+import Section from '../ui/Section';
+import SectionHeading from '../ui/SectionHeading';
 import { FactsStrip, ServiceHero, WorksWellWith } from './ServiceParts';
 import AccountMapPage from './pages/AccountMapPage';
 import MarketEntryPage from './pages/MarketEntryPage';
 import ExecutiveContentPage from './pages/ExecutiveContentPage';
 import BrandSocialPage from './pages/BrandSocialPage';
 import CustomEngagementPage from './pages/CustomEngagementPage';
+import WebsiteSearchPage from './pages/WebsiteSearchPage';
 
 /** Each service's deck content, between the facts strip and "Works well with". */
 const bodies: Record<ServiceId, ComponentType> = {
@@ -14,6 +20,7 @@ const bodies: Record<ServiceId, ComponentType> = {
   'market-entry-program': MarketEntryPage,
   'executive-company-content': ExecutiveContentPage,
   'brand-social-presence': BrandSocialPage,
+  'website-search-optimisation': WebsiteSearchPage,
   'custom-engagement': CustomEngagementPage,
 };
 
@@ -30,8 +37,30 @@ export default function ServicePage({ id }: { id: string }) {
       <ServiceHero service={service} />
       <FactsStrip service={service} />
       <Body />
+      <ServiceFAQ id={service.id} />
       <WorksWellWith ids={serviceDetails[service.id].related} />
       <FinalCTA />
     </>
+  );
+}
+
+/** The questions about one service (content/faqs.ts, `service`), when it has any. Also its FAQPage data in seo.ts. */
+function ServiceFAQ({ id }: { id: ServiceId }) {
+  const items = faqsForService(id);
+  if (!items.length) return null;
+  return (
+    <Section id="faq" surface="paper" size="compact" labelledBy="service-faq-title">
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+        <SectionHeading
+          id="service-faq-title"
+          title="Questions about"
+          emphasis="this service."
+          className="lg:col-span-4 lg:!block"
+        />
+        <Reveal index={1} className="lg:col-span-8">
+          <FAQ items={items} />
+        </Reveal>
+      </div>
+    </Section>
   );
 }

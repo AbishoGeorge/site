@@ -20,7 +20,7 @@ export default function ServicesCompact() {
         id="services-title"
         title="Where does your team"
         emphasis="need support?"
-        support="We help sales and marketing teams find the right buyers and write about what matters to them."
+        support="We help sales and marketing teams find the right buyers, write about what matters to them and turn website visits into enquiries."
         action={<TextLink href={SERVICES_PATH}>Compare all services</TextLink>}
       />
       <ul className="grid gap-4 md:gap-6 lg:grid-cols-3">

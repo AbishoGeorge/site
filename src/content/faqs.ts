@@ -1,3 +1,5 @@
+import type { ServiceId } from './services';
+
 export type Faq = {
   q: string;
   a: string;
@@ -8,6 +10,8 @@ export type Faq = {
    * say it. Still printed in llms.txt.
    */
   notOnServices?: boolean;
+  /** Also shown on that service's own page, with FAQPage structured data there. */
+  service?: ServiceId;
 };
 
 /**
@@ -19,7 +23,7 @@ export type Faq = {
 export const faqs: Faq[] = [
   {
     q: 'Which service should I start with?',
-    a: "Need buyers now? Start with Account Map. Entering a new market? Start with Market Entry Program. Want buyers to know your name before you reach out? Add Executive & Company Content or Brand & Social Presence. Not sure? Book a free 30-minute call and we'll help you decide where to start.",
+    a: "Need buyers now? Start with Account Map. Entering a new market? Start with Market Entry Program. Want buyers to know your name before you reach out? Add Executive & Company Content or Brand & Social Presence. Want the buyers who visit your website to get in touch? Add Website & Search Optimisation. Not sure? Book a free 30-minute call and we'll help you decide where to start.",
     home: true,
   },
   {
@@ -45,7 +49,7 @@ export const faqs: Faq[] = [
   {
     q: 'What services does Databery™ offer?',
     notOnServices: true,
-    a: "To find buyers: Account Map and Market Entry Program. To build your brand: Executive & Company Content (LinkedIn posts in your executives' voice) and Brand & Social Presence (posts for your company's social pages). To plan a custom project: Custom Engagement.",
+    a: "To find buyers: Account Map and Market Entry Program. To build your brand: Executive & Company Content (LinkedIn posts in your executives' voice) Brand & Social Presence (posts for your company's social pages) and Website & Search Optimisation (website redesign, SEO, AEO and site speed). To plan a custom project: Custom Engagement.",
   },
   {
     q: 'How does a project start?',
@@ -69,6 +73,35 @@ export const faqs: Faq[] = [
     a: 'We refresh your profile and cover image and create a one-page brand guide. Then, every month, we plan, write and publish 12 to 16 posts and send a performance report. Logo and brand identity design, community management and customer replies are optional.',
   },
   {
+    q: 'What is included in Website & Search Optimisation?',
+    service: 'website-search-optimisation',
+    a: 'Four parts. Website redesign: a page for every service, proof-led content and clear paths to enquire. SEO: technical fixes, keyword-led pages and a content plan so buyers find you on Google. AEO: structured content, evidence-backed claims and one consistent company profile so AI assistants can find and recommend you. Speed: lighter, faster pages on every device, with before-and-after speed scores.',
+  },
+  {
+    q: 'What is the difference between SEO and AEO?',
+    service: 'website-search-optimisation',
+    notOnServices: true,
+    a: 'SEO (Search Engine Optimisation) helps your pages rank when buyers search on Google. AEO (Answer Engine Optimisation) helps AI assistants such as ChatGPT, Gemini, Perplexity and Copilot find, understand and recommend you when a buyer asks them for a suggestion. Both need a technically sound site; AEO leans more on structured content, specific evidence and a consistent company profile across the web.',
+  },
+  {
+    q: 'Do you rebuild the whole website or improve the one we have?',
+    service: 'website-search-optimisation',
+    notOnServices: true,
+    a: 'Either. We start with a review of your site and recommend the better route. Often the current site can stay, with new service pages, technical fixes and speed work. When the structure itself holds you back, we redesign it.',
+  },
+  {
+    q: 'How do you measure the results?',
+    service: 'website-search-optimisation',
+    notOnServices: true,
+    a: 'Before we change anything, we record your speed scores and Core Web Vitals on phones and desktops, which pages search engines index, where you rank for your target searches and how AI assistants answer questions about your field. We measure the same things afterwards, along with enquiries by channel.',
+  },
+  {
+    q: 'Can I take only one part, such as SEO or speed?',
+    service: 'website-search-optimisation',
+    notOnServices: true,
+    a: 'Yes. Website redesign, SEO, AEO and speed work together, but each can be taken on its own. The review shows which part will make the most difference first.',
+  },
+  {
     q: 'Do you guarantee replies, meetings or sales?',
     a: 'No. We replace incorrect signals and bounced emails free of charge, and every signal links to a dated source. Replies, meetings and sales depend on more than our research, so we do not promise them.',
   },
@@ -76,6 +109,9 @@ export const faqs: Faq[] = [
 
 /** The five questions on the home page, in order. */
 export const homeFaqs = faqs.filter((f) => f.home);
+
+/** The questions shown on one service's own page. */
+export const faqsForService = (id: ServiceId) => faqs.filter((f) => f.service === id);
 
 /** The questions shown on the services overview (#faq). */
 export const servicesFaqs = faqs.filter((f) => !f.notOnServices);
