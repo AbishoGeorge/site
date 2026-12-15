@@ -1,7 +1,8 @@
 # Databery content plan (search and AI answers)
 
-Written 13 December 2026. Scope follows the current site: the five current services (Account Map, Market Entry
-Program, Executive & Company Content, Brand & Social Presence, Custom Engagement) and B2B companies in India only.
+Written 13 December 2026 (website row added 15 December). Scope follows the current site: the six services (Account
+Map, Market Entry Program, Executive & Company Content, Brand & Social Presence, Website & Search Optimisation, Custom
+Engagement) and B2B companies in India only. The one-query-per-page keyword map is in `docs/seo-aeo-geo-plan.md`.
 
 Rules for every piece, the same as for the site:
 
@@ -31,6 +32,7 @@ it. Search volumes are not given: we have no keyword tool data, so priorities ar
 | New market entry | `/services/market-entry-program/` | market entry research India, entering a new market B2B | What should I know before entering a new market? How do I size demand? | `/blog/questions-to-answer-before-entering-a-new-market/`, planned posts |
 | Executive content | `/services/executive-company-content/` | LinkedIn ghostwriting for executives, founder LinkedIn posts | How do I post on LinkedIn without sounding like an agency? How often? | `/blog/executive-linkedin-content-that-sounds-like-you/`, planned posts |
 | Company social | `/services/brand-social-presence/` | B2B social media management India, LinkedIn company page | What should a B2B company page post? | planned posts |
+| Website and search | `/services/website-search-optimisation/` | SEO and AEO for B2B India, B2B website redesign India | What is AEO? How do I get recommended by ChatGPT? Should we redesign or fix our site? | FAQ (website questions), planned posts |
 | Custom projects | `/services/custom-engagement/` | market research and outbound project | Can I combine research, accounts and posts? | FAQ |
 
 ## 2. Questions to track in AI assistants (30+)

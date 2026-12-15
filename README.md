@@ -79,7 +79,13 @@ Deep ink bands alternate with warm ivory and sand paper. Berry purple (from the 
   - FAQPage: the home questions on `/`, the full list on `/services/`
   - HowTo, JobPosting (located in Bengaluru), Blog and BlogPosting, CollectionPage, Article for the use cases, and breadcrumbs
 
-The build also writes `robots.txt`, `sitemap.xml` and `llms.txt`.
+The build also writes `robots.txt`, `sitemap.xml` and `llms.txt`, and appends a 301 to `dist/_redirects` for every page address without its trailing slash.
+
+- **robots.txt** (`robotsTxt()` in `src/seo.ts`): every crawler is welcome for search, AI answers and AI training. Each named bot is listed once, every group carries `Content-Signal: search=yes, ai-input=yes, ai-train=yes`, and only `/api/` is closed. Cloudflare's "managed robots.txt" setting must stay off, or Cloudflare prepends its own blocking rules to this file.
+- **One company description**: `brand.description` in `src/brand.ts` is used word for word in the structured data, the home meta description, the home page, the footer and llms.txt. "Databery at a glance" and the Account Map comparison table live in `src/content/company.ts`.
+- **seo:check** also fails the build when structured data does not match the page (FAQ questions and answers, glossary terms, article headlines), or contains a rating, review, offer or price.
+- **IndexNow**: after a deploy that changes content, run `npm run indexnow` (pages whose `lastmod` moved in the last 7 days). The key file is `public/<key>.txt`.
+- Plan, keyword map and owner actions (Search Console, Bing, Cloudflare, profiles, the monthly AI visibility check): `docs/seo-aeo-geo-plan.md`.
 
 Canonical URLs use `brand.siteUrl` in `src/brand.ts`, so update it if the live domain changes. `public/_headers` stops HTML pages being served from a stale cache, and caches `/assets/*` (hashed) for good and `/img/*` for a week. `public/_redirects` sends retired service URLs to their replacements.
 
@@ -113,6 +119,6 @@ Set these in the Cloudflare dashboard (Workers & Pages, then site, then Settings
   The navbar, footer, contact form, Worker, structured data and llms.txt all read this file.
 - **Website & Search Optimisation** (`/services/website-search-optimisation/`, in the Build your brand group): its record and page content (`serviceDetails['website-search-optimisation']`: where buyers arrive from, the four parts, how it works, what you get) are in `src/content/services.ts`, and the body is `src/components/services/pages/WebsiteSearchPage.tsx`. Its images are scenes 25 to 28 in `public/img/scenes/`. Its questions are the entries in `src/content/faqs.ts` with `service: 'website-search-optimisation'`: they show on its page (with FAQPage structured data there) and on `/faq/`. Any service can have its own questions the same way.
 - **How it works** (`/how-it-works/`): all copy is in `src/content/engine.ts`: the four habits every service shares (`principles`), how the services fit together (`journey`), each service's steps (`processes`, in deck group order) and the questions the page shows (`engineFaqQuestions`, by exact wording). The Account Map steps keep their anchors (`#profile` to `#delivery`), and each service's section is anchored by its id (`#account-map` and so on), which the blog links use. The page publishes one HowTo per service and an FAQPage.
-- **FAQ:** `src/content/faqs.ts`. Questions marked `home: true` show on the home page. The full list shows on `/services/#faq`.
-- **Blog:** add an article to `src/content/blog.ts`. It appears on the blog, in the sitemap and in llms.txt.
-- **Careers:** `src/content/careers.ts`. Applications go by email to `brand.email`.
+- **FAQ:** `src/content/faqs.ts`. Questions marked `home: true` show on the home page. The full list shows on `/faq/`. A question's `service` (one id or several) also shows it on those service pages, with FAQPage data there.
+- **Blog:** add an article to `src/content/blog.ts`. It appears on the blog, in the sitemap and in llms.txt. List the official pages it relies on in `sources` (from `src/content/sources.ts`): they show under "Sources and further reading" and become the article's `citation` data.
+- **Careers:** `src/content/careers.ts`. Applications go by email to `brand.email`. `closes` is shown on the page and is the JobPosting's `validThrough`: move it when the role closes or stays open.
