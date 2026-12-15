@@ -28,7 +28,10 @@ declare global {
  * the address bar, so both render the same page and React can take over the prerendered HTML.
  *
  * Layout: the fixed 72 px Navbar, then <main> (which already offsets the navbar with pt-[72px], so page heroes
- * add their own spacing below it), then the Footer. The use case overlay sits on top of everything.
+ * add their own spacing below it), then the Footer. The use case overlay sits on top of everything. It is position:
+ * fixed, so where it sits in the HTML does not change what people see; it comes first inside <main> so that on a use
+ * case's own page the use case is the page's main content in the HTML too (search engines and AI tools that extract
+ * the main text get the example, not the index behind it).
  */
 export default function App({ path }: { path?: string }) {
   const [current, setCurrent] = useState(() => path ?? window.location.pathname);
@@ -52,10 +55,10 @@ export default function App({ path }: { path?: string }) {
     <RouteProvider value={route}>
       <Navbar />
       <main id="top" className="pt-[72px]">
+        <UseCasePage />
         <Page view={route.view} />
       </main>
       <Footer />
-      <UseCasePage />
     </RouteProvider>
   );
 }
