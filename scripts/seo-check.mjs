@@ -109,6 +109,71 @@ for (const [path, html] of pages) {
   refsByPage.set(path, refs);
 }
 
+// Structured data must match what the page shows, and carry no ratings or reviews (owner rule: no fake trust
+// signals). Every FAQ question and answer, glossary term and breadcrumb must be in the visible text; every
+// BlogPosting and JobPosting must have the fields Google documents as required.
+const visibleText = (html) =>
+  decode(
+    html
+      .slice(html.indexOf('<body'))
+      .replace(/<script[\s\S]*?<\/script>/g, ' ')
+      .replace(/<[^>]+>/g, ' ')
+  )
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, ' ');
+const norm = (t) => t.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+for (const [path, html] of pages) {
+  const text = visibleText(html);
+  const nodes = [];
+  for (const [, json] of html.slice(0, html.indexOf('</head>')).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      const data = JSON.parse(json);
+      const walk = (n) => {
+        if (Array.isArray(n)) return n.forEach(walk);
+        if (!n || typeof n !== 'object') return;
+        nodes.push(n);
+        Object.values(n).forEach(walk);
+      };
+      walk(data['@graph'] ?? data);
+    } catch {
+      /* reported above */
+    }
+  }
+  const types = (n) => [].concat(n['@type'] ?? []);
+  for (const n of nodes) {
+    const t = types(n);
+    if (t.some((x) => ['AggregateRating', 'Review', 'Rating'].includes(x)) || n.aggregateRating || n.review)
+      fail(path, 'JSON-LD contains a rating or review');
+    if (n.offers || n.price || n.priceRange) fail(path, 'JSON-LD states an offer or price');
+    if (t.includes('Question')) {
+      const plainName = n.name.replace(/\s?\u2122/g, '');
+      if (!text.replace(/\s?\u2122/g, '').includes(norm(plainName))) fail(path, `FAQ question not shown on the page: "${n.name}"`);
+      const answer = norm(n.acceptedAnswer?.text ?? '').replace(/\s?\u2122/g, '');
+      if (!answer || !text.replace(/\s?\u2122/g, '').includes(answer.slice(0, 80))) fail(path, `FAQ answer not shown on the page: "${n.name}"`);
+    }
+    if (t.includes('DefinedTerm') && !text.includes(norm(n.name))) fail(path, `glossary term not shown: "${n.name}"`);
+    if (t.includes('BlogPosting') && n.mainEntityOfPage) {
+      for (const k of ['headline', 'datePublished', 'dateModified', 'author', 'publisher', 'image'])
+        if (!n[k]) fail(path, `BlogPosting has no ${k}`);
+      if (n.headline && n.headline.length > 110) fail(path, 'BlogPosting headline is over 110 characters');
+      if (n.author && !n.author.name) fail(path, 'BlogPosting author has no name');
+      if (n.headline && !text.includes(norm(n.headline))) fail(path, 'BlogPosting headline is not the visible title');
+    }
+    if (t.includes('JobPosting')) {
+      for (const k of ['title', 'description', 'datePosted', 'validThrough', 'hiringOrganization', 'jobLocation', 'employmentType'])
+        if (!n[k]) fail(path, `JobPosting has no ${k}`);
+      if (n.validThrough && n.validThrough.slice(0, 10) < new Date().toISOString().slice(0, 10))
+        fail(path, `JobPosting validThrough ${n.validThrough} has passed: update openRole.closes in content/careers.ts`);
+    }
+    if (t.includes('BreadcrumbList')) {
+      const items = n.itemListElement ?? [];
+      items.forEach((it, i) => it.position !== i + 1 && fail(path, 'breadcrumb positions are not 1, 2, 3...'));
+      const last = items[items.length - 1];
+      if (last && path !== '/404.html' && last.item !== `${SITE}${path}`) fail(path, `last breadcrumb is ${last.item}, not this page`);
+    }
+  }
+}
+
 // An @id reference may point at a node defined on another page (a use case's Article names the Account Map service).
 for (const [path, refs] of refsByPage) {
   for (const ref of refs) if (!allIds.has(ref)) fail(path, `JSON-LD references ${ref}, which no page defines`);

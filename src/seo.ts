@@ -429,7 +429,13 @@ function blogPage(): Page {
         url: abs(BLOG_PATH),
         inLanguage: 'en-IN',
         publisher: { '@id': `${site}/#organization` },
-        blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: abs(postPath(p.slug)), datePublished: p.date })),
+        blogPost: posts.map((p) => ({
+          '@type': 'BlogPosting',
+          '@id': `${abs(postPath(p.slug))}#article`,
+          headline: p.title,
+          url: abs(postPath(p.slug)),
+          datePublished: p.date,
+        })),
       },
       breadcrumbs([{ name: 'Blog', path: BLOG_PATH }]),
     ],
@@ -448,6 +454,7 @@ function postPage(p: Post): Page {
       organization,
       {
         '@type': 'BlogPosting',
+        '@id': `${abs(path)}#article`,
         headline: p.title,
         description: p.excerpt,
         datePublished: p.date,
