@@ -1,4 +1,5 @@
 import type { Post } from '../blog';
+import { sources } from '../sources';
 
 const post: Post = {
   slug: 'what-are-buying-signals',
@@ -8,9 +9,10 @@ const post: Post = {
     'A buying signal is a public, dated event that suggests a company may be ready to buy. Here is what counts, where to find them and how to use them.',
   category: 'Account intelligence',
   date: '2026-12-13',
-  updated: '2026-12-13',
+  updated: '2026-12-15',
   author: 'The Databery™ team',
   service: 'account-map',
+  sources: [sources.bse, sources.nse, sources.gem, sources.cppp, sources.rbi, sources.sebi],
   tldr: [
     'A buying signal is a public, dated event that makes your product more relevant to a company right now.',
     'Strong signals are relevant, recent, verifiable and ideally backed by a second signal.',

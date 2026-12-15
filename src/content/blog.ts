@@ -1,4 +1,5 @@
 import type { ServiceId } from './services';
+import type { Source } from './sources';
 import whatAreBuyingSignals from './posts/what-are-buying-signals';
 import b2bTriggerEvents from './posts/b2b-trigger-events';
 import signalBasedSellingVsIntentData from './posts/signal-based-selling-vs-intent-data';
@@ -48,6 +49,11 @@ export interface Post {
   related?: string[];
   /** The service the article relates to, linked at its foot. */
   service: ServiceId;
+  /**
+   * Official sources the article relies on (exchanges, regulators, laws), listed under "Sources and further reading"
+   * and given as `citation` in the article's structured data.
+   */
+  sources?: Source[];
   sections: PostSection[];
 }
 
@@ -72,20 +78,28 @@ export const posts: Post[] = [
       'Funding rounds, new hires and expansion news are everywhere. Here is how to tell the signals that point to a real reason to buy from the noise.',
     category: 'Account intelligence',
     date: '2026-12-12',
+    updated: '2026-12-15',
     author: 'The Databery™ team',
     service: 'account-map',
+    tldr: [
+      'A buying signal is worth acting on when it connects to what you sell, not just to growth in general.',
+      'Four tests: it is relevant, recent, verifiable from a dated source and backed by a second signal.',
+      'Score fit and timing separately, then let the signal choose what you talk about.',
+    ],
+    related: ['what-are-buying-signals', 'b2b-trigger-events', 'first-message-from-a-buying-signal'],
     sections: [
       {
         paragraphs: [
+          'A buying signal is worth acting on when it passes four tests: it is relevant to what you sell, recent, verifiable from a dated source and, ideally, backed by a second independent signal. Even then, timing matters as much as fit, and the signal should decide what you talk about.',
           'Most sales teams have more data than they can use. Lists of companies that match a filter are easy to buy. What is hard to find is the short list of accounts that have a reason to buy now, and the evidence to prove it.',
-          'That is what a buying signal is for. A signal is a public event that suggests a company’s priorities, budget or team are changing in a way that makes your product more relevant. Not every signal is equal, though. Here is how we decide which ones are worth acting on.',
+          'That is what a [buying signal](/glossary/#buying-signal) is for. A signal is a public event that suggests a company’s priorities, budget or team are changing in a way that makes your product more relevant. Not every signal is equal, though. Here is how we decide which ones are worth acting on.',
         ],
       },
       {
         heading: 'Start from your target profile, not a generic list',
         paragraphs: [
-          'The best signals for your business are the ones that connect to what you sell. Start with your target profile: what you sell and who you want to reach. Then ask what usually changes at a company before it needs you. A new leader? A round of funding? A wave of hiring in a particular team?',
-          'Those changes, not a generic list of triggers, are what you should be watching for in your market.',
+          'The best signals for your business are the ones that connect to what you sell. Start with your target profile: what you sell and who you want to reach. If you do not have one written down, [build it from your past wins](/blog/build-an-icp-from-past-wins/). Then ask what usually changes at a company before it needs you. A new leader? A round of funding? A wave of hiring in a particular team?',
+          'Those changes, not a generic list of triggers, are what you should be watching for in your market. Our list of [12 B2B trigger events](/blog/b2b-trigger-events/) is a starting point to adapt.',
         ],
       },
       {
@@ -94,14 +108,14 @@ export const posts: Post[] = [
         list: [
           'It is relevant: the event connects to a problem your product solves, not just to growth in general.',
           'It is recent: a signal from last month means far more than one from last year. Buying windows close.',
-          'It is verifiable: you can link to the original source and date it. If you cannot show it, do not use it.',
+          'It is verifiable: you can link to the original source and date it, a [dated source](/glossary/#dated-source). If you cannot show it, do not use it.',
           'It is corroborated: two or more independent signals pointing the same way are much stronger than one on its own.',
         ],
       },
       {
         heading: 'Timing matters as much as fit',
         paragraphs: [
-          'A company can match your target profile perfectly and still have no reason to buy this quarter. That is why we score every account on two things: fit, meaning how closely it matches your target profile, and timing, meaning how recent its signals are.',
+          'A company can match your target profile perfectly and still have no reason to buy this quarter. That is why we score every account on two things, [fit and timing](/glossary/#fit-and-timing): fit, meaning how closely it matches your target profile, and timing, meaning how recent its signals are.',
           'An account with average fit and strong timing is often a better use of a salesperson’s week than a perfect-fit account with nothing happening.',
         ],
       },
@@ -109,7 +123,7 @@ export const posts: Post[] = [
         heading: 'Let the signal choose the topic',
         paragraphs: [
           'A signal is only useful if it changes what you say. If a company has just announced 40 job openings, the conversation should be about how it will hire and train those people, not your standard pitch. That is why every account we deliver comes with a suggested topic based on its signal.',
-          'Done well, the signal tells your team who to reach and what to say. That is the difference between a list and a plan.',
+          'Done well, the signal tells your team who to reach and what to say. That is the difference between a list and a plan. For worked examples, see [how to write a first message from a buying signal](/blog/first-message-from-a-buying-signal/).',
         ],
       },
     ],
@@ -121,11 +135,19 @@ export const posts: Post[] = [
       'A new region or segment can be the biggest growth move a business makes. These are the questions worth answering before the budget is spent.',
     category: 'Market entry',
     date: '2026-12-12',
+    updated: '2026-12-15',
     author: 'The Databery™ team',
     service: 'market-entry-program',
+    tldr: [
+      'Size the part of the market you can realistically serve, not the headline figure.',
+      'Map how buyers buy, who you compete with, what buyers care about and what it takes to enter.',
+      'End with a named list of target accounts and contacts, so the team starts with a pipeline.',
+    ],
+    related: ['build-an-icp-from-past-wins', 'what-are-buying-signals', 'how-many-accounts-small-outbound-team'],
     sections: [
       {
         paragraphs: [
+          'Before you enter a new market, answer six questions: how big the opportunity you can realistically serve is, how the market is structured, who you are up against, what buyers there care about, what it will take to enter, and who to talk to first. The last one, a named list of target accounts and contacts, is the one teams most often skip.',
           'Entering a new market is exciting, expensive and easy to get wrong. Teams often commit to a launch date, a hire or a campaign before they know who they will sell to, who they will compete with, and whether buyers there want what they offer.',
           'These six questions are worth answering before you enter a new region or segment. Answering them early saves months later.',
         ],
@@ -163,12 +185,18 @@ export const posts: Post[] = [
       {
         heading: '6. Who should you talk to first?',
         paragraphs: [
-          'The final step is the one teams most often skip. A good entry plan ends with a named list of target accounts and the people to contact at each, so your team arrives with a pipeline instead of a blank page.',
+          'The final step is the one teams most often skip. A good entry plan ends with a [named list of target accounts](/glossary/#named-account-list) and the people to contact at each, so your team arrives with a pipeline instead of a blank page.',
         ],
         list: [
-          'Start with accounts that fit well and show recent buying signals',
+          'Start with accounts that fit well and show recent [buying signals](/blog/what-are-buying-signals/)',
           'Find the key contacts at each account',
           'Give each account a reason to reach out',
+        ],
+      },
+      {
+        heading: 'Where does the Market Entry Program fit?',
+        paragraphs: [
+          'Databery’s [Market Entry Program](/services/market-entry-program/) answers these questions for one market: it assesses demand and barriers to entry, compares 5 to 8 competitors on pricing and positioning, recommends target segments, pricing and sales channels, and ends with 50 target accounts. [How it works](/how-it-works/#market-entry-program) shows each step.',
         ],
       },
     ],
@@ -180,11 +208,19 @@ export const posts: Post[] = [
       'Buyers can tell when a post was written by committee. Here is how we write executive content that sounds like a real person and earns attention.',
     category: 'Build your brand',
     date: '2026-12-12',
+    updated: '2026-12-15',
     author: 'The Databery™ team',
     service: 'executive-company-content',
+    tldr: [
+      'Build posts from a 45 to 60-minute interview, not a template.',
+      'Write about the problems buyers face, seen through the executive’s experience.',
+      'A steady rhythm beats bursts, and nothing goes out without the executive’s approval.',
+    ],
+    related: ['questions-to-answer-before-entering-a-new-market', 'first-message-from-a-buying-signal', 'build-an-icp-from-past-wins'],
     sections: [
       {
         paragraphs: [
+          'Executive LinkedIn content sounds like the executive when it is built from their own words. Start with an interview, write about what buyers worry about, post on a steady rhythm and let the executive approve every post.',
           'Long before a buyer replies to an email or takes a call, they look you up. For many B2B buyers, what they find on LinkedIn, especially from the people who lead your company, shapes whether your name feels familiar and credible.',
           'The problem is that a lot of executive content sounds the same: generic lessons, borrowed opinions and a tone no one would use in a real conversation. Here is how we approach it differently.',
         ],
@@ -209,7 +245,7 @@ export const posts: Post[] = [
       {
         heading: 'Consistency beats volume',
         paragraphs: [
-          'A steady rhythm of good posts does more than a burst of activity followed by silence. That is why we write 8 to 12 LinkedIn posts per executive each month, with a minimum term of three months.',
+          'A steady rhythm of good posts does more than a burst of activity followed by silence. That is why, in our [Executive & Company Content](/services/executive-company-content/) service, we write 8 to 12 LinkedIn posts per executive each month, with a minimum term of three months.',
         ],
       },
       {

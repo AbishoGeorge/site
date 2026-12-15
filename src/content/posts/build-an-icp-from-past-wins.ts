@@ -1,4 +1,5 @@
 import type { Post } from '../blog';
+import { sources } from '../sources';
 
 const post: Post = {
   slug: 'build-an-icp-from-past-wins',
@@ -7,9 +8,10 @@ const post: Post = {
     'A practical, step-by-step method for turning your closed-won deals into a written ideal customer profile and a list of trigger events to watch.',
   category: 'Account intelligence',
   date: '2026-12-13',
-  updated: '2026-12-13',
+  updated: '2026-12-15',
   author: 'The Databery™ team',
   service: 'account-map',
+  sources: [sources.bse, sources.nse],
   tldr: [
     'Build your ICP from evidence: the deals you actually won, not the customers you wish you had.',
     'For each win, record the company, the event that came before the deal and the people who made it happen.',

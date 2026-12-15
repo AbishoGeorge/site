@@ -1,4 +1,5 @@
 import type { Post } from '../blog';
+import { sources } from '../sources';
 
 const post: Post = {
   slug: 'b2b-trigger-events',
@@ -8,9 +9,10 @@ const post: Post = {
     'Twelve public events that often come before a B2B purchase, why each one matters and the dated sources in India where you can find them.',
   category: 'Account intelligence',
   date: '2026-12-13',
-  updated: '2026-12-13',
+  updated: '2026-12-15',
   author: 'The Databery™ team',
   service: 'account-map',
+  sources: [sources.bse, sources.nse, sources.sebiFilings, sources.gem, sources.cppp, sources.rbi, sources.sebi, sources.irdai],
   tldr: [
     'A trigger event is a public, dated change at a company that gives it a reason to look at its options now.',
     'Leadership changes, hiring pushes, acquisitions, new facilities, tenders and new regulation are among the most useful.',

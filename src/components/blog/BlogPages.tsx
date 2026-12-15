@@ -242,11 +242,37 @@ export function PostPage({ slug }: { slug: string }) {
               </section>
             ))}
 
+            {post.sources && post.sources.length > 0 && (
+              <section aria-labelledby="sources-title" className="mt-14 border-t border-line pt-8">
+                <h2 id="sources-title" className="font-display text-h3 text-ink">
+                  Sources and further reading
+                </h2>
+                <p className="mt-2 text-small text-ink-muted">
+                  The official pages behind the facts in this article. Check them for the current position.
+                </p>
+                <ul className="mt-5 space-y-4">
+                  {post.sources.map((src) => (
+                    <li key={src.url} className="text-body text-ink-soft">
+                      <a
+                        href={src.url}
+                        rel="noopener"
+                        className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700"
+                      >
+                        {src.name}
+                      </a>
+                      <span className="block text-small text-ink-muted">{src.note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* The two asides are labelled panels, not part of the article's outline, so their titles are not headings. */}
             <aside aria-labelledby="related-title" className="mt-14 rounded-2xl border border-line bg-white p-6 lg:p-7">
               <p className="text-label text-berry-700">Related service</p>
-              <h2 id="related-title" className="mt-1.5 font-display text-h3 text-ink">
+              <p id="related-title" className="mt-1.5 font-display text-h3 text-ink">
                 {service.name}
-              </h2>
+              </p>
               <p className="mt-2 text-body text-ink-soft">{service.line}</p>
               <TextLink href={pathToService(service.id)} className="mt-4">
                 See what&apos;s included
@@ -257,9 +283,9 @@ export function PostPage({ slug }: { slug: string }) {
               aria-labelledby="post-cta-title"
               className="bg-ink-glow mt-4 overflow-hidden rounded-3xl p-7 text-white sm:p-9"
             >
-              <h2 id="post-cta-title" className="font-display text-h2 text-white">
+              <p id="post-cta-title" className="font-display text-h2 text-white">
                 Let&apos;s talk.
-              </h2>
+              </p>
               <p className="mt-3 max-w-[48ch] text-lead text-mist">
                 Tell us what you sell and who you want to reach. We&apos;ll help you decide where to start.
               </p>

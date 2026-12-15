@@ -1,4 +1,5 @@
 import type { Post } from '../blog';
+import { sources } from '../sources';
 
 const post: Post = {
   slug: 'choosing-an-account-intelligence-provider',
@@ -8,9 +9,10 @@ const post: Post = {
     'A neutral checklist for buyers: sources and dates, recency, contact verification, scoring, coverage, refreshes, CRM fit and data protection.',
   category: 'Account intelligence',
   date: '2026-12-13',
-  updated: '2026-12-13',
+  updated: '2026-12-15',
   author: 'The Databery™ team',
   service: 'account-map',
+  sources: [sources.dpdp],
   tldr: [
     'Every signal should come with a source and a date you can check yourself.',
     'Ask how contacts are verified, what happens on bounces and how scores are worked out.',

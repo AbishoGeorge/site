@@ -1,4 +1,5 @@
 import type { Post } from '../blog';
+import { sources } from '../sources';
 
 const post: Post = {
   slug: 'signal-based-selling-vs-intent-data',
@@ -8,9 +9,10 @@ const post: Post = {
     'Intent data infers interest from online research. Signal-based selling acts on public, dated events. Here is how they differ and when to use each.',
   category: 'Account intelligence',
   date: '2026-12-13',
-  updated: '2026-12-13',
+  updated: '2026-12-15',
   author: 'The Databery™ team',
   service: 'account-map',
+  sources: [sources.bse, sources.nse, sources.gem],
   tldr: [
     'Intent data estimates which companies are researching a topic, based on aggregated online behaviour.',
     'Signal-based selling acts on observable public events, each with a source you can open and date.',

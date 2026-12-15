@@ -1,4 +1,5 @@
 import type { Post } from '../blog';
+import { sources } from '../sources';
 
 const post: Post = {
   slug: 'nis2-dora-sales-triggers-cybersecurity',
@@ -8,9 +9,10 @@ const post: Post = {
     'EU rules on cybersecurity and resilience reach suppliers through contracts. Here is how to turn them into dated, verifiable sales triggers.',
   category: 'Account intelligence',
   date: '2026-12-13',
-  updated: '2026-12-13',
+  updated: '2026-12-15',
   author: 'The Databery™ team',
   service: 'account-map',
+  sources: [sources.nis2, sources.nis2Commission, sources.dora, sources.certIn],
   tldr: [
     'A regulation on its own is not a trigger; a company visibly acting on it is.',
     'Look for dated evidence: new security leaders, third-party risk job openings, named programmes, tenders.',
