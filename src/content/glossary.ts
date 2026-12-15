@@ -43,7 +43,7 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'A buying signal is a public, dated event that suggests a company’s priorities, budget or team are changing in a way that makes your product more relevant. Examples include new funding, a leadership change, a wave of job openings or a new office. A signal is only useful if it is recent and you can check its source.',
     atDatabery:
-      'Every account we deliver starts with a recent buying signal, linked to a dated source you can check. See [how it works](/how-it-works/).',
+      'Every account we deliver starts with a recent buying signal, linked to a dated source you can check. See [how it works](/how-it-works/#account-map).',
     related: ['trigger-event', 'dated-source', 'intent-data'],
   },
   {

@@ -86,7 +86,7 @@ const post: Post = {
       heading: 'A short checklist to take into provider calls',
       paragraphs: [
         'Whichever provider you speak to, the questions in the list below cover the essentials. Hold every provider to the same standard, including us.',
-        'For transparency, here is how our own [Account Map](/services/account-map/) answers them. It covers India only. Each delivery has 25 to 50 accounts with recent buying signals, each linked to a dated source and scored for fit and timing, with 3 to 5 verified contacts per account. Researchers verify every signal, source and contact, and incorrect signals and bounced emails are replaced free of charge. An optional monthly refresh adds 25 to 50 new accounts each month and a weekly update. You can read [how Account Map research works](/how-it-works/) in full.',
+        'For transparency, here is how our own [Account Map](/services/account-map/) answers them. It covers India only. Each delivery has 25 to 50 accounts with recent buying signals, each linked to a dated source and scored for fit and timing, with 3 to 5 verified contacts per account. Researchers verify every signal, source and contact, and incorrect signals and bounced emails are replaced free of charge. An optional monthly refresh adds 25 to 50 new accounts each month and a weekly update. You can read [how Account Map research works](/how-it-works/#account-map) in full.',
       ],
       list: [
         'Does every signal link to a source with a date?',

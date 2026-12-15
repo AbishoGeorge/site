@@ -287,7 +287,7 @@ function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
           Compare all services
         </TextLink>
         <a href={ENGINE_PATH} onClick={onNavigate} className="text-mist hover:text-white">
-          How we find buyers
+          How every service works
         </a>
       </div>
     </div>

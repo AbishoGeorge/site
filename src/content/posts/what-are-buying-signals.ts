@@ -106,7 +106,7 @@ const post: Post = {
       heading: 'What does a signal-led account list look like in practice?',
       paragraphs: [
         'Here is an illustrative example. A cybersecurity company in Bengaluru sells to banks. The signals it watches are a new CISO appointment, a cluster of security job openings and new regulator guidance on cyber resilience. When a mid-sized bank announces a new CISO and posts several security roles in the same month, that bank moves to the top of the list. The salesperson contacts the security team with a topic tied to the new leader’s likely priorities. Our [cybersecurity use case for banks reviewing their security](/use-cases/cybersecurity/) walks through a similar scenario.',
-        'For a deeper look at judging individual signals, read [what makes a buying signal worth acting on](/blog/what-makes-a-buying-signal-worth-acting-on/). To see the full process from target profile to delivered list, see [how Databery builds an account list](/how-it-works/).',
+        'For a deeper look at judging individual signals, read [what makes a buying signal worth acting on](/blog/what-makes-a-buying-signal-worth-acting-on/). To see the full process from target profile to delivered list, see [how Databery builds an account list](/how-it-works/#account-map).',
         'If you would rather have the research done for you, Databery’s [Account Map](/services/account-map/) delivers 25 to 50 accounts with recent buying signals. Each signal is linked to a dated source, each account is scored for fit and timing, and each comes with 3 to 5 [verified contacts](/glossary/#verified-contact) and a suggested topic based on the signal. Researchers verify every signal, source and contact.',
       ],
     },

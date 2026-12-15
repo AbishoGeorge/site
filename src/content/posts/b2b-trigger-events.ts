@@ -78,7 +78,7 @@ const post: Post = {
       paragraphs: [
         'As recent as possible. A trigger event opens a window, and windows close. A leadership change from last month is a reason to reach out. The same change from two years ago is background.',
         'That is why it helps to score accounts on [fit and timing](/glossary/#fit-and-timing): fit is how well an account matches your target profile, and timing is how recent its signals are. It also helps to keep a [dated source](/glossary/#dated-source) for every event, so anyone on your team can check what happened and when before they get in touch.',
-        'Tracking all twelve events across a market by hand takes time. Databery’s [Account Map](/services/account-map/) does this research for you: 25 to 50 accounts with recent buying signals, each signal linked to a dated source, each account scored for fit and timing, with 3 to 5 verified contacts and a suggested topic. You can see each step on [how Databery builds an account list](/how-it-works/).',
+        'Tracking all twelve events across a market by hand takes time. Databery’s [Account Map](/services/account-map/) does this research for you: 25 to 50 accounts with recent buying signals, each signal linked to a dated source, each account scored for fit and timing, with 3 to 5 verified contacts and a suggested topic. You can see each step on [how Databery builds an account list](/how-it-works/#account-map).',
       ],
     },
   ],
