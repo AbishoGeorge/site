@@ -4,7 +4,7 @@ import { CONTACT_PATH } from './content/contact';
 import { BLOG_PATH, plainText, postPath, posts, type Post } from './content/blog';
 import { GLOSSARY_PATH, glossary } from './content/glossary';
 import { CAREERS_PATH, openRole, people } from './content/careers';
-import { ENGINE_NAME, ENGINE_PATH, engineSteps, verification } from './content/engine';
+import { ACCOUNT_MAP_PROCESS, ENGINE_NAME, ENGINE_PATH, engineFaqQuestions, principles, processes, verification } from './content/engine';
 import {
   SERVICES_PATH,
   serviceById,
@@ -292,26 +292,42 @@ function servicePage(s: ServiceLine): Page {
 
 function enginePage(): Page {
   const description =
-    'Every account starts with a recent buying signal, a dated source and a verified contact. See how we score fit and timing before anything reaches you.';
+    'How each Databery service works, step by step: Account Map, Market Entry Program, LinkedIn and social posts, website and search, and custom projects.';
+  const engineFaqs = engineFaqQuestions.map((q) => faqs.find((f) => f.q === q)).filter((f): f is Faq => !!f);
   return {
     path: ENGINE_PATH,
-    title: pageTitle(ENGINE_NAME),
+    title: pageTitle('How it works: from research to conversations'),
     description: clip(description),
     lastmod: pageUpdated.engine,
     jsonLd: [
       organization,
       {
-        '@type': 'HowTo',
-        name: `${ENGINE_NAME}: how ${brand.name} builds an ${USE_CASE_SERVICE}`,
+        '@type': 'WebPage',
+        '@id': `${abs(ENGINE_PATH)}#webpage`,
+        url: abs(ENGINE_PATH),
+        name: `${ENGINE_NAME}: how ${brand.name} services work`,
         description,
-        step: engineSteps.map((st, i) => ({
-          '@type': 'HowToStep',
-          position: i + 1,
-          name: st.title,
-          text: st.text,
-          url: `${abs(ENGINE_PATH)}#${st.id}`,
-        })),
+        isPartOf: { '@id': `${site}/#website` },
       },
+      // One HowTo per service, each step anchored to its row on the page.
+      ...processes.map((pr) => {
+        const s = serviceById(pr.id)!;
+        return {
+          '@type': 'HowTo',
+          '@id': `${abs(ENGINE_PATH)}#${pr.id}`,
+          name: pr.id === 'account-map' ? `${ACCOUNT_MAP_PROCESS}: how ${brand.name} builds an ${USE_CASE_SERVICE}` : `How ${s.name} works`,
+          description: pr.lead,
+          about: { '@id': `${abs(servicePath(pr.id))}#service` },
+          step: pr.steps.map((st, i) => ({
+            '@type': 'HowToStep',
+            position: i + 1,
+            name: st.title,
+            text: st.text,
+            url: `${abs(ENGINE_PATH)}#${st.id}`,
+          })),
+        };
+      }),
+      faqLd(engineFaqs),
       breadcrumbs([{ name: 'How it works', path: ENGINE_PATH }]),
     ],
   };
@@ -753,9 +769,19 @@ ${serviceGroups.map(groupBlock).join('\n\n')}
 
 ## ${ENGINE_NAME}
 
-How an ${USE_CASE_SERVICE} is built ([details](${abs(ENGINE_PATH)})):
+How each service works, step by step ([details](${abs(ENGINE_PATH)})). The same four habits sit behind every service:
 
-${engineSteps.map((st, i) => `${i + 1}. ${st.title}: ${st.text.charAt(0).toLowerCase()}${st.text.slice(1)}`).join('\n')}
+${principles.map((pr) => `- **${pr.title}**: ${pr.text}`).join('\n')}
+
+${processes
+  .map((pr) => {
+    const sv = serviceById(pr.id)!;
+    const steps = pr.steps
+      .map((st, i) => `${i + 1}. ${st.title}: ${st.text.charAt(0).toLowerCase()}${st.text.slice(1)}`)
+      .join('\n');
+    return `### How ${sv.name} works ([details](${abs(ENGINE_PATH)}#${pr.id}))\n\n${pr.lead}\n\n${steps}`;
+  })
+  .join('\n\n')}
 
 ${verification.title} ${verification.text}
 

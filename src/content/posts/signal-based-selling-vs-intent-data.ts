@@ -99,7 +99,7 @@ const post: Post = {
       paragraphs: [
         'Start with what you need the data to do. If you run large advertising programmes and want to spot early research across many accounts, intent data may fit. If you have a small outbound team that needs a short list of accounts and a credible reason to contact each one, signals are usually the more practical starting point.',
         'Here is an illustrative example. A finance software company in Mumbai sells to mid-sized businesses outgrowing spreadsheets. It watches for a new CFO, finance job openings and a recent acquisition, because each one tends to stretch existing finance processes. Our [B2B software use case for finance teams outgrowing spreadsheets](/use-cases/b2b-software/) describes a similar approach.',
-        'Databery works on the signal side. Its [Account Map](/services/account-map/) delivers 25 to 50 accounts with recent buying signals, each linked to a dated source and scored for [fit and timing](/glossary/#fit-and-timing), with 3 to 5 verified contacts per account and a suggested topic based on the signal. You can see each step on [how Databery builds an account list](/how-it-works/).',
+        'Databery works on the signal side. Its [Account Map](/services/account-map/) delivers 25 to 50 accounts with recent buying signals, each linked to a dated source and scored for [fit and timing](/glossary/#fit-and-timing), with 3 to 5 verified contacts per account and a suggested topic based on the signal. You can see each step on [how Databery builds an account list](/how-it-works/#account-map).',
       ],
     },
   ],

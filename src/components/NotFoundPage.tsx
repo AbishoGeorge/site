@@ -10,7 +10,7 @@ import { Container, SectionHeading } from './ui';
 const destinations = [
   { href: '/', label: 'Home page' },
   { href: SERVICES_PATH, label: 'Our services' },
-  { href: ENGINE_PATH, label: 'How we find and verify accounts' },
+  { href: ENGINE_PATH, label: 'How each service works' },
   { href: USE_CASES_PATH, label: 'Example buying signals by industry' },
   { href: BLOG_PATH, label: 'Blog' },
   { href: CONTACT_PATH, label: 'Contact us' },

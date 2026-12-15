@@ -80,7 +80,7 @@ const post: Post = {
       heading: 'Where does Account Map fit?',
       paragraphs: [
         'The hardest part of this method is not the writing. It is finding a recent, relevant signal for each account and confirming that it is real. Databery’s [Account Map](/services/account-map/) delivers 25 to 50 accounts with recent buying signals, each linked to a dated source, with 3 to 5 verified contacts per account and a suggested topic based on the signal.',
-        'The suggested topic is a starting point, not a finished message. Your team writes the message, in your own voice, using the method above. You can see [how Account Map research works](/how-it-works/), from your target profile to delivery.',
+        'The suggested topic is a starting point, not a finished message. Your team writes the message, in your own voice, using the method above. You can see [how Account Map research works](/how-it-works/#account-map), from your target profile to delivery.',
       ],
     },
   ],

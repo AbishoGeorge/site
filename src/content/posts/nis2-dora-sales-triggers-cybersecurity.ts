@@ -94,7 +94,7 @@ const post: Post = {
       paragraphs: [
         'Start with your target profile: the sectors, company sizes and regions you serve, and the problem you solve. Decide which of the signals above connect to that problem. Then check a defined set of sources on a regular rhythm rather than reading every news item. For event types beyond regulation, see our guide to [B2B trigger events](/blog/b2b-trigger-events/).',
         'When you do reach out, name the change you saw, connect it to a likely piece of work and ask one useful question. Our article on [how to write a first message from a buying signal](/blog/first-message-from-a-buying-signal/) covers that step.',
-        'If you would rather not run the research in-house, Databery’s [Account Map](/services/account-map/) delivers 25 to 50 accounts with recent buying signals, each linked to a dated source and scored for fit and timing, with 3 to 5 verified contacts per account and a suggested topic based on the signal. Researchers verify every signal, source and contact. You can see [how Account Map research works](/how-it-works/), step by step.',
+        'If you would rather not run the research in-house, Databery’s [Account Map](/services/account-map/) delivers 25 to 50 accounts with recent buying signals, each linked to a dated source and scored for fit and timing, with 3 to 5 verified contacts per account and a suggested topic based on the signal. Researchers verify every signal, source and contact. You can see [how Account Map research works](/how-it-works/#account-map), step by step.',
       ],
     },
     {
