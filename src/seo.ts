@@ -20,6 +20,7 @@ import { pathToUseCase } from './components/usecases/links';
 import { FAQ_PATH, USE_CASES_PATH } from './route';
 import { pageUpdated } from './content/updated';
 import type { Source } from './content/sources';
+import { accountMapComparison, atAGlance } from './content/company';
 import { postCover } from './content/postCovers';
 import { industryImage } from './components/usecases/industryImage';
 // The self-hosted fonts' latin files, preloaded on every page. Vite resolves these to the same hashed /assets/ files
@@ -834,7 +835,19 @@ ${ABOUT}
 
 We help sales and marketing teams find the right buyers, write about what matters to them, and make sure the website those buyers visit turns them into conversations. Our services come in three groups: Find buyers, Build your brand and Plan a custom project.
 
+## At a glance
+
+${atAGlance.map((f) => `- ${f.label}: ${f.value}`).join('\n')}
+
 ${serviceGroups.map(groupBlock).join('\n\n')}
+
+## How an Account Map compares with a lead database and intent data
+
+The last two columns describe each approach in general, not any particular provider.
+
+| | ${accountMapComparison.columns.join(' | ')} |
+|---|${accountMapComparison.columns.map(() => '---').join('|')}|
+${accountMapComparison.rows.map((r) => `| ${r.question} | ${r.values.join(' | ')} |`).join('\n')}
 
 ## How a project starts
 

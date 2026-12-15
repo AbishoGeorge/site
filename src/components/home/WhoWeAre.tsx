@@ -1,5 +1,6 @@
 import { brand } from '../../brand';
 import { CAREERS_PATH } from '../../content/careers';
+import { atAGlance } from '../../content/company';
 import { images } from '../../content/images';
 import Photo from '../ui/Photo';
 import Reveal from '../ui/Reveal';
@@ -9,8 +10,8 @@ import { TextLink } from '../ui/Button';
 
 /**
  * "Researchers who check. Writers who listen." (spec section 8, home section 5; deck slide 2, About). The Bengaluru
- * pop-up book illustration (a yellow auto on its way to Vidhana Soudha) and the deck's About sentence (the second one is said
- * elsewhere on the page already).
+ * pop-up book illustration (a yellow auto on its way to Vidhana Soudha), the canonical one-sentence description, and
+ * "Databery at a glance": the company's plain facts in one block (content/company.ts), also given in llms.txt.
  */
 export default function WhoWeAre() {
   return (
@@ -37,9 +38,19 @@ export default function WhoWeAre() {
             className="mb-6 lg:!block lg:mb-6"
           />
           <Reveal index={1}>
-            <p className="max-w-[58ch] text-body text-ink-soft">
-              {brand.tm} is a Bengaluru-based market intelligence and content firm working with B2B companies in India.
-            </p>
+            {/* The canonical description (brand.description), as everywhere else, then the facts in one place. */}
+            <p className="max-w-[58ch] text-body text-ink-soft">{brand.description.replace(brand.name, brand.tm)}</p>
+            <div className="mt-6 rounded-3xl border border-line bg-white p-6 sm:p-7">
+              <h3 className="font-display text-h3 text-ink">{brand.tm} at a glance</h3>
+              <dl className="mt-4 divide-y divide-line">
+                {atAGlance.map((f) => (
+                  <div key={f.label} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                    <dt className="text-small font-semibold text-ink">{f.label}</dt>
+                    <dd className="text-small text-ink-soft">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
               <TextLink href={brand.linkedin} external>
                 Follow us on LinkedIn

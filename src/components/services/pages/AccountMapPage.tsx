@@ -1,4 +1,5 @@
 import { CalendarClock, RefreshCw } from 'lucide-react';
+import { accountMapComparison } from '../../../content/company';
 import { images } from '../../../content/images';
 import { serviceDetails } from '../../../content/services';
 import AccountCard from '../../AccountCard';
@@ -82,6 +83,72 @@ export default function AccountMapPage() {
             </div>
           </Reveal>
         </div>
+      </Section>
+
+      {/* A plain comparison table: the question buyers ask before choosing ("why not just buy a database?"),
+          answered in one place that search engines and AI assistants can quote. On phones each row stacks into a
+          card, with the column name shown in front of each value. */}
+      <Section surface="sand" labelledBy="am-compare-title">
+        <SectionHeading
+          id="am-compare-title"
+          title="Account Map, lead database or"
+          emphasis="intent data?"
+          support="Databery’s Account Map delivers 25 to 50 accounts with recent buying signals, each linked to a dated source and scored for fit and timing, with 3 to 5 verified contacts per account. Here is how that compares with the two usual alternatives."
+        />
+        <Reveal>
+          <div className="overflow-hidden rounded-3xl border border-line bg-white">
+            <table className="w-full border-collapse text-left max-md:block">
+              <caption className="sr-only">
+                Account Map compared with a lead database and intent data. The last two columns describe each approach in
+                general, not any particular provider.
+              </caption>
+              <thead className="max-md:sr-only">
+                <tr className="border-b border-line">
+                  <th scope="col" className="p-5 text-small font-semibold text-ink-muted lg:p-6">
+                    <span className="sr-only">Question</span>
+                  </th>
+                  {accountMapComparison.columns.map((c, i) => (
+                    <th
+                      key={c}
+                      scope="col"
+                      className={`p-5 font-display text-h3 lg:p-6 ${i === 0 ? 'text-berry-700' : 'text-ink'}`}
+                    >
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="max-md:block">
+                {accountMapComparison.rows.map((r) => (
+                  <tr key={r.question} className="border-b border-line last:border-b-0 max-md:block max-md:p-5">
+                    <th scope="row" className="p-5 align-top text-body font-semibold text-ink max-md:block max-md:p-0 lg:p-6">
+                      {r.question}
+                    </th>
+                    {r.values.map((v, i) => (
+                      <td
+                        key={accountMapComparison.columns[i]}
+                        className={`p-5 align-top text-body max-md:block max-md:px-0 max-md:pb-0 max-md:pt-2 lg:p-6 ${
+                          i === 0 ? 'bg-berry-50/60 font-semibold text-ink max-md:bg-transparent' : 'text-ink-soft'
+                        }`}
+                      >
+                        <span className={`font-semibold md:hidden ${i === 0 ? 'text-berry-700' : 'text-ink'}`}>
+                          {accountMapComparison.columns[i]}:{' '}
+                        </span>
+                        {v}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 text-small text-ink-muted">
+            The lead database and intent data columns describe each approach in general, not any particular provider.
+            More in our glossary: <a className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700" href="/glossary/#lead-database">lead database</a>,{' '}
+            <a className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700" href="/glossary/#intent-data">intent data</a>, and the article{' '}
+            <a className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700" href="/blog/signal-based-selling-vs-intent-data/">signal-based selling vs intent data</a>.
+          </p>
+        </Reveal>
       </Section>
     </>
   );
