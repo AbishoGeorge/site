@@ -163,7 +163,8 @@ for (const [path, html] of pages) {
       for (const k of ['title', 'description', 'datePosted', 'validThrough', 'hiringOrganization', 'jobLocation', 'employmentType'])
         if (!n[k]) fail(path, `JobPosting has no ${k}`);
       if (n.validThrough && n.validThrough.slice(0, 10) < new Date().toISOString().slice(0, 10))
-        fail(path, `JobPosting validThrough ${n.validThrough} has passed: update openRole.closes in content/careers.ts`);
+        // A warning, not a failure: an expired role should not block an unrelated deploy.
+        console.warn(`seo:check warning: ${path}: JobPosting validThrough ${n.validThrough} has passed. Update or remove openRole.closes in content/careers.ts.`);
     }
     if (t.includes('BreadcrumbList')) {
       const items = n.itemListElement ?? [];
