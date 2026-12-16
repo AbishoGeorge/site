@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CalendarClock, CalendarDays, Check, Clock, MapPin, Mail, type LucideIcon } from 'lucide-react';
+import { Check, Clock, MapPin, Mail, type LucideIcon } from 'lucide-react';
 import { brand } from '../../brand';
 import { images } from '../../content/images';
 import { applyHref, hiringSteps, openRole, people, teamAbout } from '../../content/careers';
@@ -12,27 +12,6 @@ import Reveal from '../ui/Reveal';
 import Section from '../ui/Section';
 import SectionHeading from '../ui/SectionHeading';
 import Steps from '../ui/Steps';
-
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-/** "2026-12-12" to "12 December 2026", without Intl, so the server and the browser always agree. */
-function formatDate(iso: string) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-}
 
 /**
  * /careers/: an ink hero with the glass berry, the team (deck About sentence and three trait cards), the one open
@@ -138,12 +117,9 @@ function Team() {
 /* Open role */
 
 function OpenRole() {
-  // `shown`: the label is printed too (two dates side by side would be ambiguous without it).
-  const facts: { icon: LucideIcon; label: string; value: string; shown?: boolean }[] = [
+  const facts: { icon: LucideIcon; label: string; value: string }[] = [
     { icon: MapPin, label: 'Location', value: openRole.location },
     { icon: Clock, label: 'Type', value: openRole.type },
-    { icon: CalendarDays, label: 'Posted', value: formatDate(openRole.posted), shown: true },
-    { icon: CalendarClock, label: 'Open until', value: formatDate(openRole.closes), shown: true },
   ];
   return (
     <Section id="open-role" surface="paper" labelledBy="role-title">
@@ -166,10 +142,10 @@ function OpenRole() {
               </h3>
               <p className="mt-3 max-w-[60ch] text-body text-ink-soft">{openRole.summary}</p>
               <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-small text-ink-soft">
-                {facts.map(({ icon: Icon, label, value, shown }) => (
+                {facts.map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-center gap-1.5">
+                    <dt className="sr-only">{label}</dt>
                     <Icon aria-hidden="true" className="h-4 w-4 text-berry-700" strokeWidth={1.75} />
-                    <dt className={shown ? '' : 'sr-only'}>{label}</dt>
                     <dd>{value}</dd>
                   </div>
                 ))}

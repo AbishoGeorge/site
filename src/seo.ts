@@ -398,8 +398,8 @@ function careersPage(): Page {
         ]
           .map((t) => `<p>${t}</p>`)
           .join(''),
+        // No validThrough: the role has no closing date. Remove the JobPosting when the role is filled.
         datePosted: openRole.posted,
-        validThrough: `${openRole.closes}T23:59:59+05:30`,
         employmentType: 'FULL_TIME',
         hiringOrganization: { '@id': `${site}/#organization` },
         // A hybrid role based in Bengaluru (content/careers.ts openRole.location and type).

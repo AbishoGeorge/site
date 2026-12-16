@@ -80,14 +80,12 @@ export const openRole = {
     'A portfolio or examples of work you are proud of',
     `A few lines on the value you would add to ${brand.tm} and to our clients`,
   ],
-  /** When the role was posted, for the JobPosting structured data. */
-  posted: '2026-12-12',
   /**
-   * When applications close: shown on the page and given as the JobPosting's validThrough, so the listing drops out
-   * of job search instead of going stale. Set to 90 days after posting (DECISION for the owner: change or extend it
-   * here when the role is filled or stays open).
+   * When the role was posted, for the JobPosting structured data only (Google requires datePosted). The page itself
+   * shows no date (owner decision, 16 Dec 2026), and there is no closing date: the role stays open until it is
+   * removed from this file.
    */
-  closes: '2027-03-12',
+  posted: '2026-12-12',
 };
 
 /** The Apply link: an email to the team with the role in the subject line. */

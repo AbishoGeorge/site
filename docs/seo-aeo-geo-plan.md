@@ -31,12 +31,12 @@ you suspected. No code change can remove the prepended block; it is a dashboard 
 | **Account Map, lead database or intent data?** A comparison table on the Account Map page, also in llms.txt. It opens with a quotable sentence: "Databery's Account Map delivers 25 to 50 accounts with recent buying signals…". | It answers the question buyers ask before buying ("why not just buy a database?") in one place. It describes approaches in general and names no other company. |
 | **An FAQ on every service page** (questions already on the site, each tied to its services, plus one new question built from existing facts: how much of an executive's time the content service takes), with matching FAQPage data. | It gives answer-first, question-shaped content on the pages that should rank. Before this, only the website service had one. |
 | **Keyword-led titles** for the home page, services overview and five service pages: one India-focused buyer query each. | See the [keyword map](#keyword-map). H1s are unchanged (the service names). |
-| **Structured data**, one `@id` graph on every page: Organization gains `knowsAbout`. Each Service gains `isRelatedTo` and still has no offers or prices. BlogPosting gains a named author (the Organization, ready to swap for a Person), `isPartOf` the blog, `about` its service, `wordCount`, `citation` (its sources) and an `#article` id. The blog gets an `@id`. JobPosting gains `validThrough`. | It matches what the page shows and closes the gaps in Google's documented fields. |
+| **Structured data**, one `@id` graph on every page: Organization gains `knowsAbout`. Each Service gains `isRelatedTo` and still has no offers or prices. BlogPosting gains a named author (the Organization, ready to swap for a Person), `isPartOf` the blog, `about` its service, `wordCount`, `citation` (its sources) and an `#article` id. The blog gets an `@id`. | It matches what the page shows and closes the gaps in Google's documented fields. |
 | **seo:check enforces rule 3.** The build fails if a FAQ question or answer, glossary term or article headline in the structured data is not visible on the page. It also fails on any rating, review, offer or price, if a BlogPosting or JobPosting lacks a required field, or if breadcrumbs are out of order. | It makes "structured data must match the page" and "no fake trust signals" automatic. |
 | **Blog**: six articles now list their official sources under "Sources and further reading": BSE, NSE, SEBI, GeM, CPPP, RBI, IRDAI, the EUR-Lex texts of NIS2 and DORA, the government release on CERT-In's 2022 directions, and the DPDP Act on India Code. They show "Updated 15 December 2026". The three older, shorter articles gained a TL;DR, an opening that answers the title, glossary and article links, chosen related articles and (market entry) a short "Where does the Market Entry Program fit?" section. | The brief said sources were mentioned but not linked. Linked primary sources are what assistants and readers check. |
 | **Headings**: footer column titles, the closing "Let's talk." panel and the two panels under each article ("Related service", "Let's talk.") are no longer headings. Footer columns are now named `<nav>` landmarks. | They repeated the same 6 to 8 headings on every page and cluttered each page's outline. No visual change. |
 | **Use case pages**: the use case is now the first content inside `<main>`; before, it sat after the footer, behind the full index. | Tools that extract a page's main text now get the example, not the list. No visual change (the overlay is fixed). |
-| **Careers**: "Posted" and "Open until 12 March 2027" are labelled on the page. | The JobPosting's validThrough must be visible. |
+| **Careers**: the open role no longer shows a date (owner decision, 16 December). The JobPosting keeps `datePosted` in its structured data only, because Google requires it, and has no closing date. | A posting date on a standing invitation to apply makes the role look stale. |
 
 ### Verification (on the final build of this branch)
 
@@ -97,8 +97,9 @@ you suspected. No code change can remove the prepended block; it is a dashboard 
    AI training bots stay blocked whatever robots.txt says.
 3. **"12 to 15" vs "12 to 16"** company page posts: are the Executive & Company Content add-on and Brand & Social
    Presence meant to give different numbers? If not, tell me which number is right.
-4. **Job closing date**: I set `validThrough` to 12 March 2027 (90 days after posting) and show it on the page. Change
-   `closes` in `src/content/careers.ts` if the role should close sooner or later. The build warns once it has passed.
+4. **Job posting date (decided 16 December)**: no date on the page and no closing date. The structured data keeps
+   `datePosted` (12 December 2026) because Google's job search requires it. Remove the role from
+   `src/content/careers.ts` when it is filled, so the JobPosting goes with it.
 5. **Titles**: the new search titles lead with the buyer's search ("LinkedIn ghostwriting for executives in India")
    rather than the service name. Say if you prefer the service name first on any of them.
 6. **Top-level nav item** for Website & Search Optimisation: it is in the Services menu already. A sixth top-level item
@@ -117,6 +118,7 @@ Each would strengthen the knowledge panel, AI descriptions or rich results. None
 - A phone number for the Organization's contactPoint, if you want calls.
 - Official profile URLs (Crunchbase, Clutch, GoodFirms, G2, Tracxn, X, YouTube) for `sameAs`. Only LinkedIn today.
 - A salary range for the open role (`baseSalary` is recommended by Google for job search).
+- A closing date for the role, only if you want one (Google asks for `validThrough` when a job expires).
 - Team size and founder names, when the About page comes off hold.
 - Any real, permissioned customer result or quote (on hold).
 - Typical price ranges, if you ever want a pricing page.
@@ -135,7 +137,7 @@ on 12 pages served by `wrangler dev` (the same asset rules as production).
 | Trailing slash | `/services` → 307 to `/services/`. | Low | Fixed: 301 |
 | Titles and descriptions | All present, unique, within limits. Home and service titles were brand or slogan led, with no buyer query. | Medium | Fixed: keyword map |
 | Headings | One H1 everywhere. Footer column titles (5) and "Let's talk." were H2 on every page; article side panels too. | Low | Fixed |
-| Structured data | Valid linked graph on every page. Gaps: no validThrough, BlogPosting author by reference only, no citations, FAQPage only on one service page. | Medium | Fixed |
+| Structured data | Valid linked graph on every page. Gaps: BlogPosting author by reference only, no citations, FAQPage only on one service page. | Medium | Fixed |
 | Raw HTML content | Full text without JavaScript on every page type. Use case pages: the example came after the footer, behind the index. | Medium | Fixed |
 | Blog | 11 articles dated 12 and 13 December. Official sources named but not linked. Three older articles short (720 to 840 words), with no TL;DR or opening answer. | Medium | Fixed (sources, updated dates, TL;DRs, links) |
 | Cannibalisation | "What are buying signals?" (hub) and "What makes a buying signal worth acting on" overlap on "buying signals". Different intents (definition vs qualification); now linked both ways, with distinct openings. | Low | Watch in Search Console |
