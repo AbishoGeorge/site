@@ -270,7 +270,7 @@ export function PostPage({ slug }: { slug: string }) {
             {/* The two asides are labelled panels, not part of the article's outline, so their titles are not headings. */}
             <aside aria-labelledby="related-title" className="mt-14 rounded-2xl border border-line bg-white p-6 lg:p-7">
               <p className="text-label text-berry-700">Related service</p>
-              <p id="related-title" className="mt-1.5 font-display text-h3 text-ink">
+              <p id="related-title" className="mt-1.5 text-balance font-display text-h3 text-ink">
                 {service.name}
               </p>
               <p className="mt-2 text-body text-ink-soft">{service.line}</p>
@@ -283,7 +283,7 @@ export function PostPage({ slug }: { slug: string }) {
               aria-labelledby="post-cta-title"
               className="bg-ink-glow mt-4 overflow-hidden rounded-3xl p-7 text-white sm:p-9"
             >
-              <p id="post-cta-title" className="font-display text-h2 text-white">
+              <p id="post-cta-title" className="text-balance font-display text-h2 text-white">
                 Let&apos;s talk.
               </p>
               <p className="mt-3 max-w-[48ch] text-lead text-mist">

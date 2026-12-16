@@ -26,7 +26,7 @@ you suspected. No code change can remove the prepended block; it is a dashboard 
 | **seo:check** now fails the build if a bot is named twice, a group lacks the signal or `/api/` is open. | Stops it drifting back. |
 | **301s for addresses without the trailing slash** (`/services` → `/services/`, generated for every page). | Cloudflare answered with a temporary 307. A 301 tells search engines which URL is the real one. |
 | **IndexNow**: key file `public/cd2e8d91d894b814031310327d31bdd7.txt` and `npm run indexnow`. | Bing, Yandex, Seznam, Naver and Yep recrawl changed pages within hours. Bing's index feeds Copilot and other AI answers. |
-| **One canonical description**: "Databery is a Bengaluru-based market intelligence and content firm for B2B companies in India." (`brand.description`). | Search engines and assistants trust a description they meet in the same words everywhere. It is now used word for word in the Organization data, the home meta description, the home page, the footer and llms.txt. Copy it to every profile. |
+| **One canonical description**: "Databery is a Bengaluru-based market intelligence and content firm for B2B companies in India." (`brand.description`). | Search engines and assistants trust a description they meet in the same words everywhere. It is now used word for word in the Organization data, the home meta description, the home page and llms.txt (the footer keeps its original wording, so the footer looks exactly as before). Copy it to every profile. |
 | **Databery at a glance** on the home page and in llms.txt: what we do, who for, where, the six services, how a project starts, contact. | A plain facts block is the easiest thing for an assistant to quote correctly. Every line is a fact the site already states. |
 | **Account Map, lead database or intent data?** A comparison table on the Account Map page, also in llms.txt. It opens with a quotable sentence: "Databery's Account Map delivers 25 to 50 accounts with recent buying signals…". | It answers the question buyers ask before buying ("why not just buy a database?") in one place. It describes approaches in general and names no other company. |
 | **An FAQ on every service page** (questions already on the site, each tied to its services, plus one new question built from existing facts: how much of an executive's time the content service takes), with matching FAQPage data. | It gives answer-first, question-shaped content on the pages that should rank. Before this, only the website service had one. |
@@ -58,6 +58,13 @@ you suspected. No code change can remove the prepended block; it is a dashboard 
   FAQ answers, use case text) is present and visible.
 - **Visual**: home, Account Map, Market Entry, an article and careers checked at 1440 px and 390 px. Use case
   overlays open, close and deep-link as before. No console errors.
+- **No change to the existing UI**: every page (35) was screenshotted section by section at 1440 px and 390 px on the
+  live build and on this branch, and the two were compared pixel by pixel. Existing sections are identical (the only
+  differences were anti-aliasing and images still loading). The only visible differences are the additions listed
+  above: "at a glance" on the home page, the comparison table on Account Map, the FAQ bands on five service pages, an
+  extra question on /faq/, the TL;DR and sources on articles, and no dates on the open role. Labels that stopped being
+  headings keep the headings' balanced line wrapping (`text-balance`), and the footer keeps its original wording, so
+  they look exactly as before.
 - **Lighthouse**: before and after below.
 
 ### What was checked and already fine (no change needed)

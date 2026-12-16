@@ -57,8 +57,7 @@ export default function Footer() {
           <Logo variant="light" />
           <p className="mt-6 max-w-[18ch] font-display text-2xl font-bold leading-tight text-white">{brand.positioning}</p>
           <p className="mt-4 max-w-[36ch] text-small text-mist">
-            {/* The canonical description (brand.description), with the ™ sign people read. */}
-            {brand.description.replace(brand.name, brand.tm)}
+            Market intelligence and brand content for B2B companies in India. Based in Bengaluru.
           </p>
         </div>
 
@@ -67,7 +66,7 @@ export default function Footer() {
             <div key={groups[0].title} className="space-y-8">
               {groups.map((c) => (
                 <nav key={c.title} aria-label={c.title}>
-                  <p className="font-sans text-small font-semibold text-white">{c.title}</p>
+                  <p className="text-balance font-sans text-small font-semibold text-white">{c.title}</p>
                   <ul className={listClass}>
                     {c.links.map((l) => (
                       <li key={l.href}>
@@ -82,7 +81,7 @@ export default function Footer() {
             </div>
           ))}
           <div>
-            <p className="font-sans text-small font-semibold text-white">Get in touch</p>
+            <p className="text-balance font-sans text-small font-semibold text-white">Get in touch</p>
             <ul className={listClass}>
               <li>
                 <a href={`mailto:${brand.email}`} className={`gap-2 ${linkClass}`}>

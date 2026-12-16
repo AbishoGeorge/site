@@ -82,7 +82,7 @@ Deep ink bands alternate with warm ivory and sand paper. Berry purple (from the 
 The build also writes `robots.txt`, `sitemap.xml` and `llms.txt`, and appends a 301 to `dist/_redirects` for every page address without its trailing slash.
 
 - **robots.txt** (`robotsTxt()` in `src/seo.ts`): every crawler is welcome for search, AI answers and AI training. Each named bot is listed once, every group carries `Content-Signal: search=yes, ai-input=yes, ai-train=yes`, and only `/api/` is closed. Cloudflare's "managed robots.txt" setting must stay off, or Cloudflare prepends its own blocking rules to this file.
-- **One company description**: `brand.description` in `src/brand.ts` is used word for word in the structured data, the home meta description, the home page, the footer and llms.txt. "Databery at a glance" and the Account Map comparison table live in `src/content/company.ts`.
+- **One company description**: `brand.description` in `src/brand.ts` is used word for word in the structured data, the home meta description, the home page and llms.txt (the footer keeps its original wording, so the footer looks exactly as before). "Databery at a glance" and the Account Map comparison table live in `src/content/company.ts`.
 - **seo:check** also fails the build when structured data does not match the page (FAQ questions and answers, glossary terms, article headlines), or contains a rating, review, offer or price.
 - **IndexNow**: after a deploy that changes content, run `npm run indexnow` (pages whose `lastmod` moved in the last 7 days). The key file is `public/<key>.txt`.
 - Plan, keyword map and owner actions (Search Console, Bing, Cloudflare, profiles, the monthly AI visibility check): `docs/seo-aeo-geo-plan.md`.

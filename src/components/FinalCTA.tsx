@@ -38,7 +38,7 @@ export default function FinalCTA() {
             <Logo variant="dark" className="text-[15px]" />
             {/* Not a heading: the same closing panel sits on every page, and a repeated "Let's talk." heading would add
                 nothing to each page's outline. The section is still named by this text (aria-labelledby). */}
-            <p id="contact-title" className="mt-6 font-display text-display text-ink">
+            <p id="contact-title" className="mt-6 text-balance font-display text-display text-ink">
               Let&apos;s talk.
             </p>
             <p className="mx-auto mt-4 max-w-[40ch] text-lead text-ink-soft">
