@@ -67,8 +67,13 @@ console.log('checked dist/index.html: prerendered homepage');
 await writeFile(join(dist, 'robots.txt'), robotsTxt());
 await writeFile(join(dist, 'sitemap.xml'), sitemapXml());
 await writeFile(join(dist, 'llms.txt'), llmsTxt());
-await writeFile(join(dist, 'blog', 'rss.xml'), rssXml());
-console.log('wrote robots.txt, sitemap.xml, llms.txt, blog/rss.xml');
+// rssXml() is empty while the blog is hidden (BLOG_VISIBLE in src/content/blog.ts): no feed is written then.
+const rss = rssXml();
+if (rss) {
+  await mkdir(join(dist, 'blog'), { recursive: true });
+  await writeFile(join(dist, 'blog', 'rss.xml'), rss);
+}
+console.log(`wrote robots.txt, sitemap.xml, llms.txt${rss ? ', blog/rss.xml' : ' (blog hidden: no RSS feed)'}`);
 
 // Every page lives at an address ending in "/". The same address without the slash gets a permanent (301) redirect,
 // so search engines see one URL per page. (Cloudflare's own trailing-slash handling answers with a temporary 307.)

@@ -2,7 +2,7 @@ import { Linkedin, Mail } from 'lucide-react';
 import { brand, cta, demoHref, demoLinkProps } from '../brand';
 import { CONTACT_PATH } from '../content/contact';
 import { ENGINE_PATH } from '../content/engine';
-import { BLOG_PATH } from '../content/blog';
+import { BLOG_PATH, BLOG_VISIBLE } from '../content/blog';
 import { CAREERS_PATH } from '../content/careers';
 import { servicePath, servicesInGroup } from '../content/services';
 import { GLOSSARY_PATH } from '../content/glossary';
@@ -40,7 +40,7 @@ export default function Footer() {
         links: [
           { href: ENGINE_PATH, label: 'How it works' },
           { href: CAREERS_PATH, label: 'Careers' },
-          { href: BLOG_PATH, label: 'Blog' },
+          ...(BLOG_VISIBLE ? [{ href: BLOG_PATH, label: 'Blog' }] : []),
           { href: USE_CASES_PATH, label: 'Use cases' },
           { href: FAQ_PATH, label: 'FAQ' },
           { href: GLOSSARY_PATH, label: 'Glossary' },

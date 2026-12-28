@@ -13,6 +13,20 @@ import howManyAccountsSmallOutboundTeam from './posts/how-many-accounts-small-ou
  * The blog at /blog/, with each article at /blog/<slug>/. Articles are written as plain sections so they can be
  * rendered on the page, in structured data and in llms.txt from the same text. Newest first.
  */
+/**
+ * The blog is hidden for now. While this is false, /blog/ and every article are not built (their addresses show the
+ * "page not found" page), the navbar, footer and 404 page do not link to them, links to articles elsewhere on the
+ * site are left out, and the sitemap, llms.txt and RSS feed leave the blog out. Set it to true to bring it all back.
+ */
+export const BLOG_VISIBLE = false;
+
+/** The articles, once the blog is visible again. */
+export const visiblePosts = (): Post[] => (BLOG_VISIBLE ? posts : []);
+
+/** While the blog is hidden, drops "See [an article](/blog/...)." sentences from text that links to an article. */
+export const withoutBlogLinks = (text: string) =>
+  BLOG_VISIBLE ? text : text.replace(/\s*See \[[^\]]+\]\(\/blog\/[^)]*\)\./g, '');
+
 export const BLOG_PATH = '/blog/';
 export const postPath = (slug: string) => `${BLOG_PATH}${slug}/`;
 
@@ -259,7 +273,7 @@ export const posts: Post[] = [
   },
 ];
 
-export const postBySlug = (slug: string) => posts.find((p) => p.slug === slug);
+export const postBySlug = (slug: string) => visiblePosts().find((p) => p.slug === slug);
 
 /** Matches an inline link written as [anchor text](/path/). */
 export const INLINE_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;

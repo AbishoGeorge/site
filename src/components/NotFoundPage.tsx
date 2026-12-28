@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { BLOG_PATH } from '../content/blog';
+import { BLOG_PATH, BLOG_VISIBLE } from '../content/blog';
 import { CONTACT_PATH } from '../content/contact';
 import { ENGINE_PATH } from '../content/engine';
 import { SERVICES_PATH } from '../content/services';
@@ -12,7 +12,7 @@ const destinations = [
   { href: SERVICES_PATH, label: 'Our services' },
   { href: ENGINE_PATH, label: 'How each service works' },
   { href: USE_CASES_PATH, label: 'Example buying signals by industry' },
-  { href: BLOG_PATH, label: 'Blog' },
+  ...(BLOG_VISIBLE ? [{ href: BLOG_PATH, label: 'Blog' }] : []),
   { href: CONTACT_PATH, label: 'Contact us' },
 ];
 

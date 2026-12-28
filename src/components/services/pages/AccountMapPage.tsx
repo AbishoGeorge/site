@@ -1,4 +1,5 @@
 import { CalendarClock, RefreshCw } from 'lucide-react';
+import { BLOG_VISIBLE } from '../../../content/blog';
 import { accountMapComparison } from '../../../content/company';
 import { images } from '../../../content/images';
 import { serviceDetails } from '../../../content/services';
@@ -145,8 +146,14 @@ export default function AccountMapPage() {
           <p className="mt-4 text-small text-ink-muted">
             The lead database and intent data columns describe each approach in general, not any particular provider.
             More in our glossary: <a className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700" href="/glossary/#lead-database">lead database</a>,{' '}
-            <a className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700" href="/glossary/#intent-data">intent data</a>, and the article{' '}
-            <a className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700" href="/blog/signal-based-selling-vs-intent-data/">signal-based selling vs intent data</a>.
+            <a className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700" href="/glossary/#intent-data">intent data</a>
+            {BLOG_VISIBLE ? (
+              <>
+                , and the article{' '}
+                <a className="font-semibold text-berry-700 underline decoration-berry-700/30 underline-offset-4 hover:decoration-berry-700" href="/blog/signal-based-selling-vs-intent-data/">signal-based selling vs intent data</a>
+              </>
+            ) : null}
+            .
           </p>
         </Reveal>
       </Section>

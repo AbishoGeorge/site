@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { USE_CASE_PATH } from './components/usecases/links';
 import { CONTACT_PATH } from './content/contact';
 import { ENGINE_PATH } from './content/engine';
-import { BLOG_PATH, postBySlug } from './content/blog';
+import { BLOG_PATH, BLOG_VISIBLE, postBySlug } from './content/blog';
 import { CAREERS_PATH } from './content/careers';
 import { GLOSSARY_PATH } from './content/glossary';
 import { SERVICES_PATH, type ServiceId } from './content/services';
@@ -48,7 +48,7 @@ export function viewFor(path: string): View {
   if (withSlash(path) === ENGINE_PATH) return { kind: 'engine' };
   if (withSlash(path) === CONTACT_PATH) return { kind: 'contact' };
   if (withSlash(path) === CAREERS_PATH) return { kind: 'careers' };
-  if (withSlash(path) === BLOG_PATH) return { kind: 'blog' };
+  if (BLOG_VISIBLE && withSlash(path) === BLOG_PATH) return { kind: 'blog' };
   if (withSlash(path) === FAQ_PATH) return { kind: 'faq' };
   if (withSlash(path) === GLOSSARY_PATH) return { kind: 'glossary' };
   const slug = POST_PATH.exec(path)?.[1];

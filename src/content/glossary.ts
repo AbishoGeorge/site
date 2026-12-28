@@ -4,6 +4,8 @@
  * what the site already says about our own work (content/services.ts, content/engine.ts). No figures beyond those.
  * Like the blog, a definition may hold inline links written as [anchor text](/path/).
  */
+import { withoutBlogLinks } from './blog';
+
 export const GLOSSARY_PATH = '/glossary/';
 
 export interface GlossaryTerm {
@@ -19,7 +21,7 @@ export interface GlossaryTerm {
   related?: string[];
 }
 
-export const glossary: GlossaryTerm[] = [
+const terms: GlossaryTerm[] = [
   {
     id: 'account-intelligence',
     term: 'Account intelligence',
@@ -132,3 +134,6 @@ export const glossary: GlossaryTerm[] = [
 ];
 
 export const termById = (id: string) => glossary.find((t) => t.id === id);
+
+/** The terms, without links to blog articles while the blog is hidden (content/blog.ts, BLOG_VISIBLE). */
+export const glossary: GlossaryTerm[] = terms.map((t) => ({ ...t, definition: withoutBlogLinks(t.definition) }));
