@@ -1,7 +1,7 @@
 import { brand, cta } from './brand';
 import { faqs, faqsForService, homeFaqs, servicesFaqs, type Faq } from './content/faqs';
 import { CONTACT_PATH } from './content/contact';
-import { BLOG_PATH, plainText, postPath, posts, type Post } from './content/blog';
+import { BLOG_PATH, BLOG_VISIBLE, plainText, postPath, visiblePosts, type Post } from './content/blog';
 import { GLOSSARY_PATH, glossary } from './content/glossary';
 import { CAREERS_PATH, openRole, people } from './content/careers';
 import { ACCOUNT_MAP_PROCESS, ENGINE_NAME, ENGINE_PATH, engineFaqQuestions, principles, processes, verification } from './content/engine';
@@ -414,7 +414,7 @@ function blogPage(): Page {
     path: BLOG_PATH,
     title: pageTitle('Blog: notes on buyers, timing and voice'),
     description: clip(description),
-    lastmod: [pageUpdated.blog, ...posts.map((p) => p.updated ?? p.date)].sort().pop()!,
+    lastmod: [pageUpdated.blog, ...visiblePosts().map((p) => p.updated ?? p.date)].sort().pop()!,
     jsonLd: [
       organization,
       {
@@ -425,7 +425,7 @@ function blogPage(): Page {
         url: abs(BLOG_PATH),
         inLanguage: 'en-IN',
         publisher: { '@id': `${site}/#organization` },
-        blogPost: posts.map((p) => ({
+        blogPost: visiblePosts().map((p) => ({
           '@type': 'BlogPosting',
           '@id': `${abs(postPath(p.slug))}#article`,
           headline: p.title,
@@ -658,8 +658,7 @@ export const pages: Page[] = [
   enginePage(),
   contactPage(),
   careersPage(),
-  blogPage(),
-  ...posts.map(postPage),
+  ...(BLOG_VISIBLE ? [blogPage(), ...visiblePosts().map(postPage)] : []),
   faqPage(),
   glossaryPage(),
   caseIndexPage(),
@@ -684,7 +683,7 @@ export function headTags(page: Page) {
     `<title>${esc(page.title)}</title>`,
     `<meta name="description" content="${esc(page.description)}" />`,
     page.noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${url}" />`,
-    `<link rel="alternate" type="application/rss+xml" title="${brand.name} blog" href="${abs(RSS_PATH)}" />`,
+    BLOG_VISIBLE ? `<link rel="alternate" type="application/rss+xml" title="${brand.name} blog" href="${abs(RSS_PATH)}" />` : '',
     `<meta property="og:type" content="${page.type ?? 'website'}" />`,
     `<meta property="og:site_name" content="${brand.name}" />`,
     `<meta property="og:title" content="${esc(page.title)}" />`,
@@ -701,7 +700,7 @@ export function headTags(page: Page) {
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${brand.name}: ${esc(brand.positioning)} ${esc(brand.tagline)}." />`,
     `<script type="application/ld+json">${ld}</script>`,
-  ].join('\n    '));
+  ].filter(Boolean).join('\n    '));
 }
 
 /**
@@ -771,7 +770,8 @@ const rfc822 = (iso: string) => new Date(`${iso}T00:00:00Z`).toUTCString();
 
 /** RSS 2.0: every article, newest first, with its summary and takeaways. */
 export function rssXml() {
-  const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+  if (!BLOG_VISIBLE) return '';
+  const sorted = [...visiblePosts()].sort((a, b) => b.date.localeCompare(a.date));
   const items = sorted
     .map((p) => {
       const url = abs(postPath(p.slug));
@@ -895,11 +895,11 @@ These show how an ${USE_CASE_SERVICE} could work in different industries. The co
 
 ${stories.map((st) => `- [${st.useCase.title}](${abs(pathToUseCase(st.id))}): ${st.tag}.`).join('\n')}
 
-## Blog
+${BLOG_VISIBLE ? `## Blog
 
-${posts.map((p) => `- [${p.title}](${abs(postPath(p.slug))}): ${p.excerpt}`).join('\n')}
+${visiblePosts().map((p) => `- [${p.title}](${abs(postPath(p.slug))}): ${p.excerpt}`).join('\n')}
 
-## Careers
+` : ''}## Careers
 
 One open role: ${openRole.title} (${openRole.kind}; ${openRole.type.toLowerCase()}; ${openRole.location}). ${openRole.summary} Our people: ${people.map((x) => x.title.toLowerCase()).join('; ')}. Apply at ${abs(CAREERS_PATH)}.
 
@@ -916,8 +916,7 @@ ${services.map((sv) => `- [${sv.name}](${abs(servicePath(sv.id))})`).join('\n')}
 - [FAQ](${abs(FAQ_PATH)})
 - [Glossary](${abs(GLOSSARY_PATH)})
 - [Use cases](${abs(USE_CASES_PATH)})
-- [Blog](${abs(BLOG_PATH)})
-- [Careers](${abs(CAREERS_PATH)})
+${BLOG_VISIBLE ? `- [Blog](${abs(BLOG_PATH)})\n` : ''}- [Careers](${abs(CAREERS_PATH)})
 - [${cta.long}](${abs(CONTACT_PATH)})
 - [LinkedIn](${brand.linkedin})
 

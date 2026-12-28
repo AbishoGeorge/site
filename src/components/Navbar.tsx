@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboard
 import { BookA, BookOpen, ChevronDown, MessageCircleQuestion, LayoutGrid, Menu, X, type LucideIcon } from 'lucide-react';
 import { cta, demoHref, demoLinkProps } from '../brand';
 import { ENGINE_PATH } from '../content/engine';
-import { BLOG_PATH } from '../content/blog';
+import { BLOG_PATH, BLOG_VISIBLE } from '../content/blog';
 import { CAREERS_PATH } from '../content/careers';
 import { GLOSSARY_PATH } from '../content/glossary';
 import { groupImage } from '../content/images';
@@ -47,7 +47,7 @@ const pageLink = (view: View): LinkId | undefined => {
 };
 
 const resources: { href: string; label: string; text: string; icon: LucideIcon }[] = [
-  { href: BLOG_PATH, label: 'Blog', text: 'Notes on buyers, timing and voice.', icon: BookOpen },
+  ...(BLOG_VISIBLE ? [{ href: BLOG_PATH, label: 'Blog', text: 'Notes on buyers, timing and voice.', icon: BookOpen }] : []),
   { href: USE_CASES_PATH, label: 'Use cases', text: 'Example buying signals by industry.', icon: LayoutGrid },
   { href: FAQ_PATH, label: 'FAQ', text: 'What we do and how a project starts.', icon: MessageCircleQuestion },
   { href: GLOSSARY_PATH, label: 'Glossary', text: 'B2B sales terms in plain words.', icon: BookA },
