@@ -208,9 +208,9 @@ export const posts: Post[] = [
       'Buyers can tell when a post was written by committee. Here is how we write executive content that sounds like a real person and earns attention.',
     category: 'Build your brand',
     date: '2026-12-12',
-    updated: '2026-12-15',
+    updated: '2026-12-28',
     author: 'The Databery™ team',
-    service: 'executive-company-content',
+    service: 'brand-linkedin-content',
     tldr: [
       'Build posts from a 45 to 60-minute interview, not a template.',
       'Write about the problems buyers face, seen through the executive’s experience.',
@@ -245,7 +245,7 @@ export const posts: Post[] = [
       {
         heading: 'Consistency beats volume',
         paragraphs: [
-          'A steady rhythm of good posts does more than a burst of activity followed by silence. That is why, in our [Executive & Company Content](/services/executive-company-content/) service, we write 8 to 12 LinkedIn posts per executive each month, with a minimum term of three months.',
+          'A steady rhythm of good posts does more than a burst of activity followed by silence. That is why, in our [Brand & LinkedIn Content](/services/brand-linkedin-content/) service, we write 8 to 12 LinkedIn posts per executive each month. It starts with a one-month pilot, then continues on a three-month term.',
         ],
       },
       {

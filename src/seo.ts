@@ -33,7 +33,7 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
  * robots.txt, sitemap.xml and llms.txt files. scripts/prerender.mjs writes them all at build time.
  *
  * SOURCE OF TRUTH: the finalised deck. Every claim below is a deck fact (Bengaluru-based, B2B companies in India,
- * the six services in three groups, and their numbers). Titles stay within 60 characters and descriptions within
+ * the five services in three groups, and their numbers). Titles stay within 60 characters and descriptions within
  * 155, and no copy here uses en or em dashes.
  */
 
@@ -69,15 +69,10 @@ const serviceMeta: Record<ServiceId, { title: string; description: string }> = {
     description:
       'Who should you target in a new market? We assess demand and barriers to entry, compare 5 to 8 competitors and give you 50 target accounts.',
   },
-  'executive-company-content': {
-    title: 'LinkedIn ghostwriting for executives in India',
+  'brand-linkedin-content': {
+    title: 'Brand & LinkedIn Content: B2B LinkedIn posts in India',
     description:
-      'We interview you for 45 to 60 minutes, then turn your answers into 8 to 12 LinkedIn posts a month in your voice. Every post needs your approval.',
-  },
-  'brand-social-presence': {
-    title: 'Brand & Social Presence: B2B social media posts in India',
-    description:
-      "We turn buyer questions and product demos into 12 to 16 posts a month for your company's social pages, with a brand guide and a monthly report.",
+      'Company page and executive LinkedIn posts, banner and profile refreshes, one look across channels. Pick what you need and start with a one-month pilot.',
   },
   'website-search-optimisation': {
     title: 'Website & Search Optimisation: SEO and AEO in India',
@@ -165,13 +160,14 @@ const organization = {
   image: `${site}/og-image.png`,
   slogan: brand.positioning,
   description: ABOUT,
-  // What the company works on, in the words of its six services.
+  // What the company works on, in the words of its five services.
   knowsAbout: [
     'Account intelligence',
     'B2B buying signals',
     'Market entry research',
+    'B2B LinkedIn content',
     'Executive LinkedIn content',
-    'B2B social media content',
+    'Brand consistency across social channels',
     'Website redesign',
     'Search engine optimisation (SEO)',
     'Answer engine optimisation (AEO)',

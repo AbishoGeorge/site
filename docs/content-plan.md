@@ -1,7 +1,7 @@
 # Databery content plan (search and AI answers)
 
-Written 13 December 2026 (website row added 15 December). Scope follows the current site: the six services (Account
-Map, Market Entry Program, Executive & Company Content, Brand & Social Presence, Website & Search Optimisation, Custom
+Written 13 December 2026 (website row added 15 December). Scope follows the current site: the five services (Account
+Map, Market Entry Program, Brand & LinkedIn Content, Website & Search Optimisation, Custom
 Engagement) and B2B companies in India only. The one-query-per-page keyword map is in `docs/seo-aeo-geo-plan.md`.
 
 Rules for every piece, the same as for the site:
@@ -30,8 +30,8 @@ it. Search volumes are not given: we have no keyword tool data, so priorities ar
 | Outbound messaging | `/blog/first-message-from-a-buying-signal/` | cold email from a trigger event, first outreach message | How do I reference a signal without sounding creepy? What should the first message ask? | Account Map page, glossary |
 | Industry triggers | `/blog/nis2-dora-sales-triggers-cybersecurity/` | NIS2 sales trigger, DORA sales, CERT-In reporting | Which regulations create buying windows in my sector? | `/use-cases/cybersecurity/`, other use cases, planned industry posts |
 | New market entry | `/services/market-entry-program/` | market entry research India, entering a new market B2B | What should I know before entering a new market? How do I size demand? | `/blog/questions-to-answer-before-entering-a-new-market/`, planned posts |
-| Executive content | `/services/executive-company-content/` | LinkedIn ghostwriting for executives, founder LinkedIn posts | How do I post on LinkedIn without sounding like an agency? How often? | `/blog/executive-linkedin-content-that-sounds-like-you/`, planned posts |
-| Company social | `/services/brand-social-presence/` | B2B social media management India, LinkedIn company page | What should a B2B company page post? | planned posts |
+| Executive content | `/services/brand-linkedin-content/#executive-posts` | LinkedIn ghostwriting for executives, founder LinkedIn posts | How do I post on LinkedIn without sounding like an agency? How often? | `/blog/executive-linkedin-content-that-sounds-like-you/`, planned posts |
+| Company social | `/services/brand-linkedin-content/#company-page-posts` | B2B social media management India, LinkedIn company page | What should a B2B company page post? | planned posts |
 | Website and search | `/services/website-search-optimisation/` | SEO and AEO for B2B India, B2B website redesign India | What is AEO? How do I get recommended by ChatGPT? Should we redesign or fix our site? | FAQ (website questions), planned posts |
 | Custom projects | `/services/custom-engagement/` | market research and outbound project | Can I combine research, accounts and posts? | FAQ |
 
@@ -90,9 +90,9 @@ publishing; drafts that need facts we do not have are marked TODO.
 | 11 Jan 2027 | Buying signals in logistics and distribution | Industry triggers | `/use-cases/logistics/` |
 | 18 Jan 2027 | Before you enter a new Indian state or city: a demand checklist | New market entry | Market Entry Program |
 | 25 Jan 2027 | How to verify a B2B contact before you write | Account intelligence | `/glossary/#verified-contact` |
-| 1 Feb 2027 | How a busy founder can post on LinkedIn every week: the interview method | Executive content | Executive & Company Content |
+| 1 Feb 2027 | How a busy founder can post on LinkedIn every week: the interview method | Executive content | Brand & LinkedIn Content |
 | 8 Feb 2027 | Buying signals in fintech and cross-border payments | Industry triggers | `/use-cases/fintech/` |
-| 15 Feb 2027 | What a B2B company page should post each month | Company social | Brand & Social Presence |
+| 15 Feb 2027 | What a B2B company page should post each month | Company social | Brand & LinkedIn Content |
 | 22 Feb 2027 | Champion, budget owner, decision-maker: mapping who buys | ICP and targeting | glossary |
 | 1 Mar 2027 | SAP S/4HANA migrations as a sales trigger | Industry triggers | `/use-cases/erp-testing/` |
 | 8 Mar 2027 | Combining market research, accounts and posts in one project | Custom projects | Custom Engagement |

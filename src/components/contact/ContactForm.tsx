@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
 import { brand } from '../../brand';
 import { teamSizes } from '../../content/contact';
-import { serviceGroups, services, type ServiceId } from '../../content/services';
+import { retiredServiceIds, serviceById, serviceGroups, services, type ServiceId } from '../../content/services';
 import FloatField, { FloatTextArea } from '../overlay/FloatField';
 import Honeypot from '../overlay/Honeypot';
 import { HONEYPOT_FIELD, submitLead } from '../overlay/lead';
@@ -43,7 +43,7 @@ export default function ContactForm() {
   // and the browser agree on that render.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('service');
-    const service = services.find((s) => s.id === id);
+    const service = id ? serviceById(retiredServiceIds[id] ?? id) : undefined;
     if (service) setInterests([service.id]);
   }, []);
 
