@@ -9,8 +9,7 @@ import SectionHeading from '../ui/SectionHeading';
 import { FactsStrip, ServiceHero, WorksWellWith } from './ServiceParts';
 import AccountMapPage from './pages/AccountMapPage';
 import MarketEntryPage from './pages/MarketEntryPage';
-import ExecutiveContentPage from './pages/ExecutiveContentPage';
-import BrandSocialPage from './pages/BrandSocialPage';
+import BrandLinkedInPage from './pages/BrandLinkedInPage';
 import CustomEngagementPage from './pages/CustomEngagementPage';
 import WebsiteSearchPage from './pages/WebsiteSearchPage';
 
@@ -18,8 +17,7 @@ import WebsiteSearchPage from './pages/WebsiteSearchPage';
 const bodies: Record<ServiceId, ComponentType> = {
   'account-map': AccountMapPage,
   'market-entry-program': MarketEntryPage,
-  'executive-company-content': ExecutiveContentPage,
-  'brand-social-presence': BrandSocialPage,
+  'brand-linkedin-content': BrandLinkedInPage,
   'website-search-optimisation': WebsiteSearchPage,
   'custom-engagement': CustomEngagementPage,
 };
@@ -51,8 +49,7 @@ export default function ServicePage({ id }: { id: string }) {
 const bodyEnds: Record<ServiceId, 'paper' | 'sand' | 'ink-glow'> = {
   'account-map': 'sand',
   'market-entry-program': 'paper',
-  'executive-company-content': 'paper',
-  'brand-social-presence': 'paper',
+  'brand-linkedin-content': 'ink-glow',
   'website-search-optimisation': 'ink-glow',
   'custom-engagement': 'ink-glow',
 };

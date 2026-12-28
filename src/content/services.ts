@@ -15,8 +15,7 @@
 export type ServiceId =
   | 'account-map'
   | 'market-entry-program'
-  | 'executive-company-content'
-  | 'brand-social-presence'
+  | 'brand-linkedin-content'
   | 'website-search-optimisation'
   | 'custom-engagement';
 
@@ -86,43 +85,24 @@ export const services: ServiceLine[] = [
     ],
   },
   {
-    id: 'executive-company-content',
-    name: 'Executive & Company Content',
+    id: 'brand-linkedin-content',
+    name: 'Brand & LinkedIn Content',
     group: 'Build your brand',
-    tagline: 'LinkedIn posts in your voice.',
-    line: '8 to 12 LinkedIn posts per executive each month.',
-    outcome: 'We interview you for 45 to 60 minutes, then turn your answers into LinkedIn posts in your voice.',
+    tagline: 'How your business looks and sounds online.',
+    line: 'Company and executive LinkedIn posts, banners and one look. Pick what you need.',
+    outcome:
+      'One flexible service for how your business looks and sounds online. Choose only what you need, or combine several, and start with a one-month pilot.',
     summary:
-      'We interview you for 45 to 60 minutes, then turn your answers into LinkedIn posts in your voice: 8 to 12 posts per executive each month. Each post includes one round of revisions and needs your approval. The minimum term is three months, and you can add 12 to 15 company page posts per month.',
+      "Brand & LinkedIn Content is one flexible service for how your business looks and sounds online. Choose only what you need, or combine several: LinkedIn posts for your company page, interview-led posts for your executives, LinkedIn banners and profile refreshes, and a consistent look and feel across your other social channels. Whatever you choose, we start with what's changing for your buyers, so your brand looks credible and gives them a reason to pay attention. Start with a one-month pilot, then continue on a three-month term, and add more as you grow. Nothing goes live without your approval.",
     highlights: [
-      '8 to 12 LinkedIn posts per executive each month',
-      '45 to 60-minute interview',
-      'One round of revisions and your approval on every post',
+      'Pick only what you need, or combine several',
+      'Start with a one-month pilot, then a three-month term',
+      'Nothing goes live without your approval',
     ],
     facts: [
-      { value: '8 to 12', label: 'LinkedIn posts per executive each month' },
-      { value: '1 round', label: 'of revisions on every post, then your approval' },
-      { value: '3 months', label: 'minimum term' },
-    ],
-  },
-  {
-    id: 'brand-social-presence',
-    name: 'Brand & Social Presence',
-    group: 'Build your brand',
-    tagline: "Posts for your company's social pages.",
-    line: "12 to 16 posts per month for your company's social pages.",
-    outcome: "We turn buyer questions and product demos into posts for your company's social pages.",
-    summary:
-      "We turn buyer questions and product demos into posts for your company's social pages. Page setup: we refresh your profile and cover image, then create a one-page brand guide. Each month: we plan, write and publish 12 to 16 posts, then send a performance report.",
-    highlights: [
-      '12 to 16 posts per month',
-      'Profile and cover image refresh, and a one-page brand guide',
-      'We plan, write and publish, then send a performance report',
-    ],
-    facts: [
-      { value: '12 to 16', label: 'posts per month' },
-      { value: '1 page', label: 'brand guide' },
-      { value: 'Monthly', label: 'performance report' },
+      { value: 'Pick & mix', label: 'company posts, executive posts, banners and profiles, one look across channels' },
+      { value: '1 month', label: 'pilot to start, then a three-month term' },
+      { value: 'You approve', label: 'every post and design before it goes live' },
     ],
   },
   {
@@ -178,8 +158,8 @@ export const serviceGroups: { group: ServiceGroupName; description: string; ids:
   },
   {
     group: 'Build your brand',
-    description: 'Posts in your voice, and a website that turns visits into enquiries.',
-    ids: ['executive-company-content', 'brand-social-presence', 'website-search-optimisation'],
+    description: 'How you look and sound online, and a website that turns visits into enquiries.',
+    ids: ['brand-linkedin-content', 'website-search-optimisation'],
   },
   {
     group: 'Plan a custom project',
@@ -187,6 +167,15 @@ export const serviceGroups: { group: ServiceGroupName; description: string; ids:
     ids: ['custom-engagement'],
   },
 ];
+
+/**
+ * Service ids from earlier lineups, and the service that replaced each. public/_redirects sends their old pages to
+ * the new one, and /contact/?service=<old id> still selects the replacement.
+ */
+export const retiredServiceIds: Record<string, ServiceId> = {
+  'executive-company-content': 'brand-linkedin-content',
+  'brand-social-presence': 'brand-linkedin-content',
+};
 
 export const serviceById = (id: string) => services.find((s) => s.id === id);
 
@@ -223,7 +212,7 @@ export const serviceDetails = {
       title: 'Optional monthly refresh',
       text: '25 to 50 new accounts each month and a weekly update.',
     },
-    related: ['market-entry-program', 'executive-company-content'] as ServiceId[],
+    related: ['market-entry-program', 'brand-linkedin-content'] as ServiceId[],
   },
   'market-entry-program': {
     plan: {
@@ -244,44 +233,97 @@ export const serviceDetails = {
     },
     related: ['account-map', 'custom-engagement'] as ServiceId[],
   },
-  'executive-company-content': {
-    quote: { title: 'What did a customer ask you', emphasis: 'this week?' },
-    quoteLabel: 'Sample interview question',
-    steps: {
-      heading: { title: 'How a post', emphasis: 'gets made.' },
+  'brand-linkedin-content': {
+    /** Where every part starts: what is changing for your buyers. */
+    buyers: {
+      heading: { title: "We start with what's changing", emphasis: 'for your buyers.' },
+      support:
+        'Whatever you choose, the work starts from the questions your buyers are asking now, so your brand looks credible and gives them a reason to pay attention.',
+      quote: 'What did a customer ask you this week?',
+      quoteLabel: 'Sample interview question',
+      samplePost: { label: 'Sample post for an automation supplier', text: 'Can one robot handle three box sizes?' },
+    },
+    /** The four parts. Each can be taken on its own or combined. */
+    parts: {
+      heading: { title: 'Choose only what you need,', emphasis: 'or combine several.' },
+      support: 'Four parts, one service. Start with one piece and add more as you grow.',
       items: [
-        { title: 'Interview', text: 'Built around questions like the one above.' },
-        { title: 'Posts in your voice', text: 'We write each LinkedIn post from your answers.' },
-        { title: 'Revisions, then your approval', text: 'Nothing is published until you approve it.' },
+        {
+          id: 'company-page-posts',
+          name: 'LinkedIn posts for your company page',
+          heading: { title: 'A company page buyers', emphasis: 'want to follow.' },
+          text: 'We turn buyer questions and product demos into posts for your company page, then plan, write and publish them every month.',
+          points: [
+            { title: '12 to 16 posts a month', text: 'Planned and written from buyer questions and product demos.' },
+            { title: 'Published for you', text: 'We publish each post once you approve it.' },
+            { title: 'A monthly report', text: 'A performance report at the end of every month.' },
+          ],
+        },
+        {
+          id: 'executive-posts',
+          name: 'Interview-led posts for your executives',
+          heading: { title: 'Posts in your', emphasis: 'own voice.' },
+          text: 'We interview each executive for 45 to 60 minutes, then turn their answers into LinkedIn posts that sound like them, not like an agency.',
+          points: [
+            { title: '8 to 12 posts a month', text: 'Per executive, written from the interview.' },
+            { title: 'One round of revisions', text: 'On every post, before it is final.' },
+            { title: 'The executive approves', text: 'Nothing is posted until they say yes.' },
+          ],
+        },
+        {
+          id: 'banners-profiles',
+          name: 'LinkedIn banners and profile refreshes',
+          heading: { title: 'Profiles that look', emphasis: 'credible.' },
+          text: 'Buyers check your company page and your executives’ profiles before they reply. We refresh them so they say clearly what you do and who you do it for.',
+          points: [
+            { title: 'Company page refresh', text: 'A new banner and an updated profile for your company page.' },
+            { title: 'Executive profile refresh', text: 'Banners and profiles that match the company page.' },
+          ],
+        },
+        {
+          id: 'look-and-feel',
+          name: 'A consistent look across your other social channels',
+          heading: { title: 'One look on', emphasis: 'every channel.' },
+          text: 'A one-page brand guide, applied to the other social channels you use, so buyers recognise you wherever they find you.',
+          points: [
+            { title: 'A one-page brand guide', text: 'How your brand looks and sounds, on one page.' },
+            { title: 'Applied everywhere', text: 'The same look on every social channel you use.' },
+            { title: 'Logo and brand identity', text: 'Designed for you, if you need them.' },
+          ],
+        },
       ],
     },
-    companyPage: {
-      heading: { title: 'Add your', emphasis: 'company page.' },
-      text: 'You can add 12 to 15 company page posts per month.',
+    /** How an engagement runs: a pilot first, then a three-month term. */
+    steps: {
+      heading: { title: 'Start small.', emphasis: 'Prove it first.' },
+      support: 'A one-month pilot lets you judge the work before you commit to more.',
+      items: [
+        { title: 'A free 30-minute call', text: 'Tell us which parts you need, who your buyers are and what is changing for them.' },
+        { title: 'A one-month pilot', text: 'We deliver the parts you chose for one month, so you can see the work before you commit.' },
+        { title: 'Then a three-month term', text: 'If the pilot works for you, we continue on a three-month term.' },
+        { title: 'Add more as you grow', text: 'Start with one piece and add the others when you are ready.' },
+      ],
     },
-    related: ['brand-social-presence', 'account-map'] as ServiceId[],
-  },
-  'brand-social-presence': {
-    setup: {
-      heading: { title: 'Start with a', emphasis: 'sharper page.' },
-      title: 'Page setup',
-      text: 'We refresh your profile and cover image, then create a one-page brand guide.',
+    terms: {
+      title: 'The terms, plainly',
+      items: [
+        'A one-month pilot to start',
+        'A three-month term after the pilot',
+        'Take one part or combine several',
+        'Your approval before anything goes live',
+      ],
     },
-    monthly: {
-      heading: { title: 'Every month,', emphasis: 'handled.' },
+    /** The approval promise. */
+    approval: {
+      heading: { title: 'Nothing goes live without', emphasis: 'your approval.' },
+      support: 'You see every post and every design before anyone else does.',
       steps: [
-        { title: 'Plan', text: 'We plan your posts.' },
-        { title: 'Write', text: 'We write 12 to 16 posts from buyer questions and product demos.' },
-        { title: 'Publish', text: "We publish them on your company's social pages." },
-        { title: 'Performance report', text: 'Then we send a performance report.' },
+        { title: 'We draft', text: 'Posts and designs built from what your buyers are asking.' },
+        { title: 'You revise', text: 'One round of revisions on every post.' },
+        { title: 'You approve', text: 'Only then does it go live.' },
       ],
     },
-    samplePost: { label: 'Sample post for an automation supplier', text: 'Can one robot handle three box sizes?' },
-    optional: {
-      heading: { title: 'Need', emphasis: 'more?' },
-      items: ['Logo and brand identity design', 'Community management', 'Customer replies'],
-    },
-    related: ['executive-company-content', 'custom-engagement'] as ServiceId[],
+    related: ['website-search-optimisation', 'account-map'] as ServiceId[],
   },
   'website-search-optimisation': {
     /** Where buyers come from before they land on your site, and what each needs to find there. */
@@ -441,7 +483,7 @@ export const serviceDetails = {
         { title: 'They get in touch', text: 'A clear next step, matched to who they are.' },
       ],
     },
-    related: ['account-map', 'brand-social-presence'] as ServiceId[],
+    related: ['account-map', 'brand-linkedin-content'] as ServiceId[],
   },
   'custom-engagement': {
     parts: {
@@ -462,7 +504,7 @@ export const serviceDetails = {
         },
       ],
     },
-    related: ['market-entry-program', 'executive-company-content'] as ServiceId[],
+    related: ['market-entry-program', 'brand-linkedin-content'] as ServiceId[],
   },
 } as const;
 

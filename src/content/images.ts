@@ -222,8 +222,7 @@ export const groupImage = {
 export const serviceImage = {
   'account-map': images.scene04AccountMap,
   'market-entry-program': images.scene05MarketEntry,
-  'executive-company-content': images.scene06Interview,
-  'brand-social-presence': images.scene07ProductDemo,
+  'brand-linkedin-content': images.scene06Interview,
   'website-search-optimisation': images.scene25WebsiteDoor,
   'custom-engagement': images.scene03CombinedProject,
 } as const;
@@ -235,8 +234,7 @@ export const serviceImage = {
 export const serviceImagePosition = {
   'account-map': 'center 50%',
   'market-entry-program': '55% 52%',
-  'executive-company-content': 'center 28%',
-  'brand-social-presence': 'center 45%',
+  'brand-linkedin-content': 'center 28%',
   'website-search-optimisation': 'center 62%',
   'custom-engagement': 'center 50%',
 } as const;

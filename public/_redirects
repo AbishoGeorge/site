@@ -9,3 +9,7 @@
 /services/signal-watch /services/account-map/ 301
 /services/icp-trigger-discovery /services/account-map/ 301
 /services/market-entry-research /services/market-entry-program/ 301
+/services/executive-company-content/ /services/brand-linkedin-content/ 301
+/services/brand-social-presence/ /services/brand-linkedin-content/ 301
+/services/executive-company-content /services/brand-linkedin-content/ 301
+/services/brand-social-presence /services/brand-linkedin-content/ 301

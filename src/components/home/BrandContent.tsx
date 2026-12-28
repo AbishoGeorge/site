@@ -43,8 +43,9 @@ export default function BrandContent() {
           />
           <Reveal index={1}>
             <p className="max-w-[56ch] text-body text-ink-soft">
-              We interview you for 45 to 60 minutes, then turn your answers into LinkedIn posts in your voice. For
-              your company&apos;s social pages, we turn buyer questions and product demos into posts.
+              Posts for your company page, interview-led posts for your executives, sharper LinkedIn banners and
+              profiles, and one look across your social channels. Choose only what you need, start with a one-month
+              pilot, and nothing goes live without your approval.
             </p>
 
             <div className="mt-8 flex max-w-[460px] items-center gap-4 rounded-2xl border border-line bg-white p-4 pr-6">
@@ -64,8 +65,7 @@ export default function BrandContent() {
             </div>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
-              <TextLink href={servicePath('executive-company-content')}>Executive &amp; Company Content</TextLink>
-              <TextLink href={servicePath('brand-social-presence')}>Brand &amp; Social Presence</TextLink>
+              <TextLink href={servicePath('brand-linkedin-content')}>Brand &amp; LinkedIn Content</TextLink>
             </div>
           </Reveal>
         </div>

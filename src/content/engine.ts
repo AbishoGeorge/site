@@ -93,12 +93,12 @@ export const principles: { icon: PrincipleIcon; title: string; text: string }[] 
   {
     icon: 'voice',
     title: 'Written in your voice',
-    text: 'We interview you and write from your answers. Every executive post gets one round of revisions and needs your approval.',
+    text: 'We interview you and write from your answers. Every post gets one round of revisions, and nothing goes live without your approval.',
   },
   {
     icon: 'measured',
     title: 'Measured, not claimed',
-    text: 'Social pages come with a monthly performance report, and website work with before-and-after speed scores.',
+    text: 'Company page posts come with a monthly performance report, and website work with before-and-after speed scores.',
   },
 ];
 
@@ -114,8 +114,8 @@ export const journey: { title: string; text: string; services: ServiceId[] }[] =
   },
   {
     title: 'Be the name they know',
-    text: 'Posts in your voice, so buyers recognise you before you reach out.',
-    services: ['executive-company-content', 'brand-social-presence'],
+    text: 'A credible LinkedIn presence and one look everywhere, so buyers recognise you before you reach out.',
+    services: ['brand-linkedin-content'],
   },
   {
     title: 'Win the visit',
@@ -148,7 +148,7 @@ const numbered = (id: ServiceId, steps: readonly { title: string; text: string }
   steps.map((st, i) => ({ id: `${id}-step-${i + 1}`, ...st }));
 
 const ms = serviceDetails['market-entry-program'];
-const ec = serviceDetails['executive-company-content'];
+const bl = serviceDetails['brand-linkedin-content'];
 const ws = serviceDetails['website-search-optimisation'];
 
 /** Each service's process, in the order of the deck groups (Find buyers, Build your brand, Plan a custom project). */
@@ -173,33 +173,25 @@ export const processes: ServiceProcess[] = [
     includes: ['Demand and barriers to entry', '5 to 8 competitors compared', 'Target segments, pricing and sales channels', '50 target accounts'],
   },
   {
-    id: 'executive-company-content',
-    lead: 'We interview you, then turn your answers into LinkedIn posts in your voice. Nothing is published until you approve it.',
-    steps: numbered('executive-company-content', [
+    id: 'brand-linkedin-content',
+    lead: "Choose the parts you need. Whatever you choose, we start with what's changing for your buyers, and nothing goes live without your approval.",
+    steps: numbered('brand-linkedin-content', [
+      { title: 'Pick your parts', text: 'Company page posts, executive posts, banners and profiles, or one look across your channels. One or several.' },
       {
-        title: 'A 45 to 60-minute interview',
-        text: `Built around questions like "${ec.quote.title} ${ec.quote.emphasis}"`,
+        title: "Start from what's changing for your buyers",
+        text: `Executives start with a 45 to 60-minute interview, built around questions like "${bl.buyers.quote}" Company page posts start from buyer questions and product demos.`,
       },
-      { title: 'Posts in your voice', text: 'We write 8 to 12 LinkedIn posts per executive each month from your answers.' },
-      { title: 'One round of revisions', text: 'On every post.' },
-      { title: 'Your approval', text: 'Nothing is published until you approve it.' },
+      { title: 'Draft, revise, approve', text: 'One round of revisions on every post. Nothing goes live until you approve it.' },
+      { title: 'A one-month pilot', text: 'See the work for a month before you commit to more.' },
+      { title: 'Then a three-month term', text: 'Continue on a three-month term, with a monthly performance report, and add more as you grow.' },
     ]),
-    includes: ['8 to 12 posts per executive each month', 'Three-month minimum term', 'Add 12 to 15 company page posts per month'],
-  },
-  {
-    id: 'brand-social-presence',
-    lead: "We turn buyer questions and product demos into posts for your company's social pages, and handle them every month.",
-    steps: numbered('brand-social-presence', [
-      {
-        title: 'Page setup',
-        text: 'We refresh your profile and cover image, then create a one-page brand guide.',
-      },
-      { title: 'Plan', text: 'Each month, we plan your posts.' },
-      { title: 'Write', text: 'We write 12 to 16 posts from buyer questions and product demos.' },
-      { title: 'Publish', text: "We publish them on your company's social pages." },
-      { title: 'Performance report', text: 'Then we send a performance report.' },
-    ]),
-    includes: ['12 to 16 posts per month', 'One-page brand guide', 'Optional: logo and brand identity, community management, customer replies'],
+    includes: [
+      'Company page: 12 to 16 posts a month',
+      'Executives: 8 to 12 posts each a month',
+      'Banner and profile refreshes',
+      'One-page brand guide',
+      'One-month pilot, then a three-month term',
+    ],
   },
   {
     id: 'website-search-optimisation',

@@ -23,7 +23,7 @@ export type Faq = {
 export const faqs: Faq[] = [
   {
     q: 'Which service should I start with?',
-    a: "Need buyers now? Start with Account Map. Entering a new market? Start with Market Entry Program. Want buyers to know your name before you reach out? Add Executive & Company Content or Brand & Social Presence. Want the buyers who visit your website to get in touch? Add Website & Search Optimisation. Not sure? Book a free 30-minute call and we'll help you decide where to start.",
+    a: "Need buyers now? Start with Account Map. Entering a new market? Start with Market Entry Program. Want buyers to know your name before you reach out? Add Brand & LinkedIn Content, starting with a one-month pilot. Want the buyers who visit your website to get in touch? Add Website & Search Optimisation. Not sure? Book a free 30-minute call and we'll help you decide where to start.",
     home: true,
   },
   {
@@ -40,8 +40,8 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Who approves the posts?',
-    service: ['executive-company-content', 'brand-social-presence'],
-    a: 'You do. Each post includes one round of revisions and needs your approval. The minimum term for Executive & Company Content is three months.',
+    service: 'brand-linkedin-content',
+    a: 'You do. Nothing goes live without your approval, and each post includes one round of revisions.',
     home: true,
   },
   {
@@ -53,7 +53,7 @@ export const faqs: Faq[] = [
   {
     q: 'What services does Databery™ offer?',
     notOnServices: true,
-    a: "To find buyers: Account Map and Market Entry Program. To build your brand: Executive & Company Content (LinkedIn posts in your executives' voice) Brand & Social Presence (posts for your company's social pages) and Website & Search Optimisation (website redesign, SEO, AEO and site speed). To plan a custom project: Custom Engagement.",
+    a: "To find buyers: Account Map and Market Entry Program. To build your brand: Brand & LinkedIn Content (company page posts, executive posts, LinkedIn banners and profiles, and one look across your social channels) and Website & Search Optimisation (website redesign, SEO, AEO and site speed). To plan a custom project: Custom Engagement.",
   },
   {
     q: 'How does a project start?',
@@ -77,15 +77,20 @@ export const faqs: Faq[] = [
     a: 'We assess demand and barriers to entry, compare 5 to 8 competitors on pricing and positioning, then recommend target segments, pricing strategies and sales channels. You also get 50 target accounts, each with a buying signal, key contacts and a reason to reach out.',
   },
   {
-    q: 'How much of an executive’s time does Executive & Company Content take?',
-    service: 'executive-company-content',
+    q: 'How much of an executive’s time do executive posts take?',
+    service: 'brand-linkedin-content',
     notOnServices: true,
     a: 'It starts with a 45 to 60-minute interview. After that, the executive reviews the posts written from it: each post includes one round of revisions and needs their approval before it is published.',
   },
   {
-    q: 'What is included in Brand & Social Presence?',
-    service: 'brand-social-presence',
-    a: 'We refresh your profile and cover image and create a one-page brand guide. Then, every month, we plan, write and publish 12 to 16 posts and send a performance report. Logo and brand identity design, community management and customer replies are optional.',
+    q: 'What is included in Brand & LinkedIn Content?',
+    service: 'brand-linkedin-content',
+    a: 'Four parts, and you choose only what you need. LinkedIn posts for your company page: 12 to 16 a month, with a monthly performance report. Interview-led posts for your executives: 8 to 12 per executive each month. LinkedIn banners and profile refreshes for your company page and executives. A consistent look across your other social channels, from a one-page brand guide, with logo and brand identity design if you need it.',
+  },
+  {
+    q: 'Do I have to commit for three months?',
+    service: 'brand-linkedin-content',
+    a: 'Not at first. Brand & LinkedIn Content starts with a one-month pilot, so you can judge the work before you commit. If it works for you, we continue on a three-month term, and you can add more parts as you grow.',
   },
   {
     q: 'What is included in Website & Search Optimisation?',

@@ -72,12 +72,9 @@ export default function UseCasesIndex({ behindOverlay = false }: { behindOverlay
               className="hero-in hero-in-lead lg:col-span-5"
             />
           </div>
-          <p className="hero-in hero-in-lead mb-10 inline-flex max-w-full items-start gap-2.5 rounded-2xl bg-marigold-100 px-4 py-3 text-small text-marigold-700 lg:mb-14">
-            <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
-            <span>
-              <strong className="font-semibold">Illustrative examples.</strong> The companies and situations are
-              fictional, and none of them are our clients.
-            </span>
+          <p className="hero-in hero-in-lead mb-10 inline-flex max-w-full items-center gap-2 rounded-full bg-marigold-100 px-4 py-2 text-small text-marigold-700 lg:mb-14">
+            <Info aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2} />
+            <strong className="font-semibold">Illustrative examples</strong>
           </p>
           <ul className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {stories.map((s, i) => {

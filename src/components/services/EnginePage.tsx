@@ -43,14 +43,13 @@ const principleIcon: Record<PrincipleIcon, LucideIcon> = {
 const processSurface: Record<string, Surface> = {
   'account-map': 'paper',
   'market-entry-program': 'paper',
-  'executive-company-content': 'sand',
-  'brand-social-presence': 'paper',
-  'website-search-optimisation': 'sand',
-  'custom-engagement': 'paper',
+  'brand-linkedin-content': 'sand',
+  'website-search-optimisation': 'paper',
+  'custom-engagement': 'white',
 };
 
 /**
- * /how-it-works/: how every service works. The hero with a jump list of the six services, the four habits they
+ * /how-it-works/: how every service works. The hero with a jump list of the five services, the four habits they
  * share, how the services fit together (ink), then each service's process step by step, the verification promise
  * after Account Map, the questions people ask about how we work, "How it starts" and the FinalCTA. Static HTML with
  * the shared reveal system; no scroll effects.
@@ -106,7 +105,7 @@ function EngineHero() {
             emphasis="conversations."
           />
           <p className="hero-in hero-in-lead mt-6 max-w-[46ch] text-lead text-ink-soft lg:text-[1.3125rem] lg:leading-[1.5]">
-            Six services, one way of working. We start from who you sell to, verify every fact before it reaches you,
+            Five services, one way of working. We start from who you sell to, verify every fact before it reaches you,
             and show you exactly what happens at each step.
           </p>
           <div className="hero-in hero-in-actions mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
