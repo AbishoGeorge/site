@@ -208,9 +208,21 @@ export function startVenom(el: VenomElements, opts: VenomOptions): () => void {
 
   /* ---------- pointer (a mouse only) ---------- */
   const ptr = { x: -999, y: -999, present: false, down: false };
+  /*
+   * When the mouse last really moved, and when the page last scrolled. Scrolling carries the button past a cursor
+   * that is standing still; the button answers only once the mouse moves again (aimed, in frame()), so it never
+   * tilts, swells or gets caught just because the page scrolled under the cursor.
+   */
+  let movedAt = -1;
+  let scrolledAt = 0;
   if (venom) {
+    on(window, 'scroll', () => {
+      scrolledAt = performance.now();
+    }, { passive: true, capture: true });
     on(window, 'pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
+      // Browsers may send a move without motion after a scroll; only a real move counts.
+      if (e.clientX !== ptr.x || e.clientY !== ptr.y || !ptr.present) movedAt = performance.now();
       ptr.x = e.clientX;
       ptr.y = e.clientY;
       ptr.present = true;
@@ -858,6 +870,8 @@ export function startVenom(el: VenomElements, opts: VenomOptions): () => void {
   let raf = 0;
   let running = false;
   let last = 0;
+  /** Where the button leans: the cursor's offset from it, as a share of the screen (-1 to 1). */
+  const look = { x: 0, y: 0 };
   function wake() {
     if (running || reduceMotion || !visible) return;
     running = true;
@@ -972,8 +986,10 @@ export function startVenom(el: VenomElements, opts: VenomOptions): () => void {
     if (q) a = nearest(p, q.x, q.y);
 
     const over = distM < 3;
+    // The mouse has moved since the page last scrolled (see movedAt). Until it does, the button stays put.
+    const aimed = movedAt > scrolledAt;
     breakCd -= dt;
-    if (venom && state === 'idle' && ptr.present && !over && distM < ENGAGE && a) {
+    if (venom && state === 'idle' && ptr.present && aimed && !over && distM < ENGAGE && a) {
       state = 'attached';
       stateT = 0;
     }
@@ -1131,7 +1147,8 @@ export function startVenom(el: VenomElements, opts: VenomOptions): () => void {
     const pull = state === 'attached' && a ? (2 + 8 * strain + 3 * heave) * amt : 0;
     const tgx = a ? a.nx * pull : 0;
     const tgy = a ? a.ny * pull : 0;
-    const tgs = consumed ? 1.05 + heave * 0.02 : (over ? 1.04 : 1) * (ptr.down && over ? 0.95 : 1);
+    const hovered = over && (aimed || state !== 'idle');
+    const tgs = consumed ? 1.05 + heave * 0.02 : (hovered ? 1.04 : 1) * (ptr.down && hovered ? 0.95 : 1);
     tug.vx += (220 * (tgx - tug.x) - 13 * tug.vx) * dt;
     tug.x += tug.vx * dt;
     tug.vy += (220 * (tgy - tug.y) - 13 * tug.vy) * dt;
@@ -1141,8 +1158,13 @@ export function startVenom(el: VenomElements, opts: VenomOptions): () => void {
     const cxB = (p.x1 + p.x2) / 2;
     const lookX = ptr.present ? C.x : cxB;
     const lookY = ptr.present ? C.y : p.cy;
-    const ndx = clamp((lookX - cxB) / (W * 0.45), -1, 1);
-    const ndy = clamp((lookY - p.cy) / (H * 0.45), -1, 1);
+    // Lean toward the cursor, but hold the lean while the page scrolls under a still mouse.
+    if (!ptr.present || aimed || fakeOn || state !== 'idle') {
+      look.x = clamp((lookX - cxB) / (W * 0.45), -1, 1);
+      look.y = clamp((lookY - p.cy) / (H * 0.45), -1, 1);
+    }
+    const ndx = look.x;
+    const ndy = look.y;
     const trx = -ndy * 8 + pressAmt * 6;
     const try_ = ndx * 11;
     tilt.vrx += (60 * (trx - tilt.rx) - 11 * tilt.vrx) * dt;
@@ -1161,7 +1183,7 @@ export function startVenom(el: VenomElements, opts: VenomOptions): () => void {
 
     /* ---------- the living surface ---------- */
     let antic = 0;
-    if (venom && state === 'idle' && ptr.present && distM > 0 && a) antic = clamp(1 - (distM - ENGAGE) / 90, 0, 1);
+    if (venom && state === 'idle' && ptr.present && aimed && distM > 0 && a) antic = clamp(1 - (distM - ENGAGE) / 90, 0, 1);
     let pu = 0.5;
     let pv = 0.5;
     if (a) {
